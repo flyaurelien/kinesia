@@ -106,6 +106,23 @@ class LocalRunnerTest(unittest.TestCase):
         time.sleep(0.2)
         self.assertFalse(pipeline.is_process(pid))
 
+    def test_a_report_written_over_a_cancel_does_not_undo_it(self):
+        path = self.folder / "status.json"
+        worker = Status(path)
+        worker.update("running", "Tracking")
+        stale = dict(worker.data)  # what the worker held when the cancel arrived
+        time.sleep(0.01)
+        Status(path).update("cancelled", "Cancelled")
+        path.write_text(json.dumps(stale))  # its report lands just after the cancel
+        self.assertTrue(worker.cancelled)
+        worker.update(None, progress={"done": 4, "total": 10})
+        self.assertEqual(self.state()["state"], "cancelled")
+        self.assertEqual(self.state()["progress"], {"done": 4, "total": 10})  # fields still land
+        worker.update(None, job_pid=4321)
+        self.assertEqual(self.state()["job_pid"], 4321)
+        time.sleep(0.05)  # Windows' clock ticks every 15.6 ms
+        self.assertFalse(Status(path).cancelled)  # a new run of the same clip starts afresh
+
     def test_a_computer_without_an_nvidia_gpu_refuses_with_the_reason(self):
         refusal = {"ok": False, "label": "Apple M4 Max (MPS)", "detail": pipeline.VIEWER_ONLY}
         with mock.patch.object(LocalRunner, "check", return_value=refusal), self.assertRaisesRegex(RuntimeError, "NVIDIA GPU"):

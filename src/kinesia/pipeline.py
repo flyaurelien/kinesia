@@ -76,6 +76,22 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def replace_file(partial: Path, path: Path) -> None:
+    """Move ``partial`` over ``path``, retrying while Windows refuses to replace
+    a file another process is reading."""
+    for _ in range(40):
+        try:
+            partial.replace(path)
+            return
+        except PermissionError:
+            time.sleep(0.05)
+    try:
+        partial.replace(path)
+    except OSError:
+        partial.unlink(missing_ok=True)
+        raise
+
+
 class Status:
     """``status.json``: what the web app shows while an analysis runs."""
 
@@ -94,17 +110,37 @@ class Status:
                 pass
 
     @property
+    def marker(self) -> Path:
+        """Where a cancel is also written: a file no progress report rewrites, so a
+        report racing the cancel cannot erase it."""
+        return self.path.with_name("cancel")
+
+    def cancelled_at(self) -> float:
+        try:
+            return float(self.marker.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return 0.0
+
+    @property
     def cancelled(self) -> bool:
         """Whether a cancel arrived after this process started working on the run."""
         self.reload()
-        return self.data.get("state") == "cancelled" and float(self.data.get("cancelled_at") or 0) >= self.opened
+        return self.cancelled_at() >= self.opened
 
     def update(self, state: str | None = None, message: str | None = None, **fields) -> None:
         self.reload()
-        if state not in (None, "cancelled") and self.cancelled:
-            return  # a concurrent cancel wins over this process's progress reports
-        if state == "cancelled":
+        if state != "cancelled" and self.cancelled:
+            # A concurrent cancel wins over this process's state, and undoes a
+            # report written over it; the report's fields (the GPU job's pid,
+            # which the cancel needs) are still kept.
+            restore = self.data.get("state") != "cancelled"
+            state, message = "cancelled", "Cancelled" if restore else None
+            fields["cancelled_at"] = self.cancelled_at()
+        elif state == "cancelled":
             fields["cancelled_at"] = time.time()
+            marker = self.marker.with_name(f"cancel.{os.getpid()}-{threading.get_ident()}.part")
+            marker.write_text(repr(fields["cancelled_at"]), encoding="utf-8")
+            replace_file(marker, self.marker)
         if state is not None and state != self.data.get("state"):
             self.data.setdefault("history", []).append({"t": now(), "state": state, "message": message})
             self.data["state"] = state
@@ -115,14 +151,7 @@ class Status:
         # One partial file per writer: a cancel and the worker may write at the same moment.
         partial = self.path.with_name(f"{self.path.name}.{os.getpid()}-{threading.get_ident()}.part")
         partial.write_text(json.dumps(self.data, indent=1))
-        for _ in range(40):  # Windows refuses to replace a file another process is reading
-            try:
-                partial.replace(self.path)
-                break
-            except PermissionError:
-                time.sleep(0.05)
-        else:
-            partial.replace(self.path)
+        replace_file(partial, self.path)
 
     def get(self, key: str, default=None):
         return self.data.get(key, default)
@@ -276,13 +305,16 @@ class LocalRunner(Runner):
                 prepare(self.folder)
                 self._gpu_stages()
                 if self.status.cancelled:
+                    self.status.update()  # shows the cancel, even if a report was written over it
                     return
                 computed = True
             if computed or not (self.folder / "scene" / "scene.json").is_file():
                 self.build_scene()
             self.status.update("done", "Ready", finished_at=now(), progress=None, stage=None)
         except Exception as error:
-            if not self.status.cancelled:
+            if self.status.cancelled:
+                self.status.update()
+            else:
                 self.status.update("failed", str(error).splitlines()[0][:300], error=str(error)[-4000:])
             raise
 
