@@ -136,15 +136,22 @@ BEDLAM: DETRAM, CoMotion and MaQ train on BEDLAM; SAM 3D Body does not.
 
 **Where Kinesia is behind, measured causes.**
 
-- **Absolute placement** (MuPoTS-3D MRPE 405 mm, 3DPCK_abs 7.8). About half
-  of the root error is one scale per scene: rescaling each sequence by one
-  factor (N-MRPE) brings it to 213 mm, level with Veges & Lorincz (221). With
-  the camera's calibrated focal length (`--focal`), MRPE is 249 mm.
-- **BEDLAM pose** (MPJPE 66.6 against 48.7 mm). The per-frame estimate of SAM
-  3D Body scores the same, so the gap is the body model's, not the video
-  stage's. Joints outside the picture (19%) err by 70.7 mm against 41.3 inside;
-  MoGe-2 reads the renders' focal length 28–38% short (with the true one,
-  MPJPE 69.4 → 64.6 mm on six videos); bodies come out 4% small.
+- **Absolute placement** (MuPoTS-3D MRPE 405 mm, 3DPCK_abs 7.8) follows the
+  focal length estimated from the image. MoGe-2 misses it by 8% on average
+  (−21% to +10% per sequence); over the 20 sequences, MRPE correlates with
+  that miss (r = 0.86): 258 mm where it is under 5%, 642 mm where it is over
+  10%. With the calibrated focal length (`--focal`), MRPE is 249 mm.
+- **BEDLAM pose** (PA-MPJPE 48.2, MPJPE 66.6 mm). BEDLAM frames its people
+  tightly: in 91% of the matched person-frames at least one of the 14 joints
+  is outside the picture (88% of ankles), and 18% are more than 60% covered by
+  a nearer person. Joints outside the picture err by 74.5 mm against 40.6
+  inside; people more than 60% covered by 62.9 mm. On people seen whole and
+  uncovered, PA-MPJPE is 32.1 mm (DETRAM, all people: 31.2). The error is SAM
+  3D Body's: its per-frame estimate is 0.7–1.4 mm better than the scene on
+  30 videos. It is not a joint-definition offset (removing each joint's mean
+  offset gains 2 mm). Bodies come out 5% small whatever the focal length;
+  MoGe-2 reads the renders' focal length 28–38% short, and the true one lowers
+  MPJPE from 69.4 to 64.6 mm on six videos.
 - **TrackID3x3** (72.0 against 85.5). Every player keeps the right label (249
   of 252 first-frame matches); the loss is position. Kinesia's box is the
   person's mask, whose bottom sits about 3 px above the annotated box, some
