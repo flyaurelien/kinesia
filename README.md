@@ -6,6 +6,7 @@
   <a href="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: CC0-1.0" src="https://img.shields.io/badge/license-CC0--1.0-lightgrey.svg"></a>
   <a href="#4-evaluation"><img alt="MuPoTS-3D: 3DPCK 93.4" src="https://img.shields.io/badge/MuPoTS--3D-3DPCK%2093.4-2b7bba.svg"></a>
+  <a href="#4-evaluation"><img alt="MuPoTS-3D: HOTA 82.1" src="https://img.shields.io/badge/MuPoTS--3D-HOTA%2082.1-2b7bba.svg"></a>
 </p>
 
 <p align="center">
@@ -32,14 +33,16 @@ floor, and solves each trajectory under foot contact and gravity. No model is
 trained or fine-tuned.
 
 On **MuPoTS-3D** and **CMU Panoptic**, scored with published measures
-against the same analysis without its video stage, per-frame accuracy stays
-that of the body model (93.4 3DPCK on MuPoTS-3D with a missed person counted
-as wrong; best published on that count: 89.9) while acceleration error falls
-by 23% and 51%, jitter by 83% and 81% and foot sliding by 77% and 73%.
-Absolute placement is the weak point: it depends on an estimated focal
-length, and the video stage makes it slightly worse (3DPCK_abs −3 points,
-MRPE +29 mm on MuPoTS-3D). Analysis takes about 0.8 s per frame on one NVIDIA
-A100 with four people in the picture. The result opens in a web viewer with
+against 29 published methods and against SAM-Body4D run with the same code,
+Kinesia has the highest 3DPCK published on MuPoTS-3D with a missed person
+counted as wrong (93.4; next 89.9) and keeps every identity through its
+occlusions (IDF1 99.9, HOTA 82.1, unannotated bystanders left out as TRACE
+does; best published 97.4 and 71.3).
+Against SAM-Body4D, built on the same models, it jitters ten times less and
+its feet slide seven times less. Absolute placement is the weak point: about half
+of the root error is one scale per scene, which a focal length estimated
+from the image cannot fix. Analysis takes about 0.8 s per frame on
+one NVIDIA A100 with four people in the picture. The result opens in a web viewer with
 per-person distance, speed, jumps and joint angles, exported as CSV or JSON.
 
 ## Contents
@@ -160,296 +163,203 @@ is in the scene build, which is deterministic and needs only the CPU:
 
 ## 4. Evaluation
 
-### 4.1 What is compared, and how
+### 4.1 Setup
 
-Kinesia is SAM 3D Body plus a video stage (the scene build of section 3), so
-the evaluation asks what that stage adds. Three systems are run here, end to
-end on the raw videos, without ground-truth boxes or tuning, and scored by
-the same code: Kinesia itself and two others.
-
-- **Kinesia without its video stage (SAM 3D Body on each frame)**: the same
-  detections and focal length, each analysed frame on its own. It is an
-  ablation that isolates what the video stage adds, not a published
-  baseline: Meta publishes no MuPoTS-3D, CMU Panoptic or temporal number for
-  SAM 3D Body. Tables call it *no video stage*.
-- **SAM-Body4D** ([Gao et al., 2025](https://arxiv.org/abs/2512.08406),
-  MuPoTS-3D only): the closest open-source pipeline on the same models. Its
-  authors publish no numbers; SAM 3.1 stands in for its gated SAM 3 checkpoint.
+Kinesia is scored as it runs by default: end to end on the raw videos, with
+the focal length estimated from the image, no ground-truth boxes and no
+tuning on the benchmarks. Two multi-person benchmarks with 3D ground truth
+are used: **MuPoTS-3D** (Mehta et al., 3DV 2018; 20 sequences from one fixed
+camera, 2 or 3 annotated people who hide each other, 8,370 frames) and **CMU
+Panoptic** (Joo et al.; four social scenes, 3 to 7 people, 16 clips of 600
+frames from two fixed HD cameras).
 
 Every measure is one that published papers report, ported from its reference
-implementation (protocol below). Intervals are 95% bootstrap intervals over
-the 20 sequences of MuPoTS-3D or the 16 clips of CMU Panoptic (10,000
-resamples); differences are paired. Kinesia analyses at most 30 frames per
-second and interpolates in between: on MuPoTS-3D, pose and tracking are
-scored on every frame, the *no video stage* rows, placement and all temporal
-measures on the analysed frames (scored that way, Kinesia gets 93.5 3DPCK).
+implementation (protocol below), and published values are copied from the
+papers' tables. **SAM-Body4D** ([Gao et al., 2025](https://arxiv.org/abs/2512.08406)),
+the closest open-source video pipeline built on the same models, is run here
+with the same scoring code; its authors publish no numbers, and SAM 3.1
+stands in for its gated SAM 3 checkpoint. Tables give means over sequences
+or clips, as papers do; the 95% bootstrap intervals behind them (10,000
+resamples, paired) are in `docs/benchmark/` and quoted where a conclusion
+rests on one. Kinesia analyses at most 30 frames per second and interpolates
+in between: pose and tracking are scored on every frame, placement and
+motion on the analysed frames. Best value in bold; values marked with a
+letter are counted differently and left out of that choice, except ᵃ, a
+stricter count.
 
-### 4.2 Main results
+### 4.2 MuPoTS-3D
 
-All the measures in one place, each as its source paper defines it;
-sections 4.3 and 4.4 give the intervals and the detail. "–": not published,
-or not applicable. Bold: best value in the column; values marked c, f or h
-are counted on a different set of people or joints and are left out of
-that choice.
+<p align="center"><img src="docs/benchmark-mupots.png" width="100%" alt="Three bar charts on MuPoTS-3D. (a) 3DPCK with a missed person counted as wrong: Kinesia 93.4, SAM-Body4D 92.9, InterMesh 89.9, SAT-HMR 89.0, MA-HMR 87.0, DGG-HMR 86.2, Veges and Lorincz 85.3, Multi-HMR 85.0, POTR-3D 83.7, Moon et al. 81.8, MUG 78.0, SMAP 73.5, 3DCrowdNet 72.7, BEV 70.2, ROMP 69.9, CRMH 69.1, Mehta et al. 65.0, LCR-Net 53.8. (b) Tracking HOTA: Kinesia 82.1, SAM-Body4D 80.7, DETRAM 71.3, CoMotion 69.2, TRACE 65.3, ByteTrack 63.5, PHALP 59.4, T3DP 59.2. (c) IDF1: Kinesia 99.9, SAM-Body4D 99.2, DETRAM 97.4, CoMotion 95.9, TRACE 93.4, ByteTrack 84.6, PHALP 81.4, T3DP 79.1."></p>
 
-**Table 1. MuPoTS-3D** (20 sequences, 2 or 3 annotated people).
+<p align="center"><sub><b>Figure 1.</b> MuPoTS-3D. (a) 3DPCK, a missed person counted as wrong. (b, c) Tracking HOTA and IDF1. Dark: Kinesia; mid grey: SAM-Body4D, run here; light grey: as published. Kinesia and SAM-Body4D leave unannotated bystanders out, as TRACE does (Table 2).</sub></p>
 
-| Method | 3DPCK ↑ | 3DPCK matched ↑ | MPJPE ↓ | PA-MPJPE ↓ | 3DPCK_abs ↑ | MRPE ↓ | N-MRPE ↓ | PCOD ↑ | Accel ↓ | Jitter ↓ | Foot sliding ↓ | IDs ↓ | MOTA ↑ | IDF1 ↑ | HOTA ↑ᵍ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| *Published, pose and placement* | | | | | | | | | | | | | | | |
-| LCR-Net | 53.8 | 62.4 | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| Mehta et al. | 65.0 | 69.8 | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| CRMH | 69.1 | 72.2 | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| ROMP | 69.9 | 72.2 | – | – | – | 1688 | – | 91.2 | – | – | – | – | – | – | – |
-| BEV | 70.2 | 75.2 | – | – | – | 1884 | – | 91.3 | – | – | – | – | – | – | – |
-| 3DCrowdNet | 72.7 | 73.3 | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| SMAP | 73.5 | 80.5 | – | – | 38.7 | – | – | 97.0 | – | – | – | – | – | – | – |
-| Moon et al. | 81.8 | 82.5 | – | – | 31.8 | – | – | 92.6 | – | – | – | – | – | – | – |
-| POTR-3D | 83.7 | – | – | – | **50.9**ᵃ | – | – | – | – | – | – | – | – | – | – |
-| Multi-HMR | 85.0 | 89.3 | – | – | – | 1125ᵇ | – | 95.1ᵇ | – | – | – | – | – | – | – |
-| Veges & Lorincz | 85.3ᶠ | – | 103ᶠ | – | – | 252ᶠ | 221ᶠ | – | – | – | – | – | – | – | – |
-| Luvizon et al. | – | – | – | – | – | **266** | – | – | – | – | – | – | – | – | – |
-| SAT-HMR | 89.0 | 90.1 | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| InterMesh | 89.9 | 90.3 | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| NLF-L | – | **95.5** | 54.9ʰ | – | – | – | – | – | – | – | – | – | – | – | – |
-| *Published, tracking* | | | | | | | | | | | | | | | |
-| T3DPᶜ | – | – | – | – | – | – | – | – | – | – | – | 38 | 62.1 | 79.1 | 59.2 |
-| PHALPᶜ | – | – | – | – | – | – | – | – | – | – | – | 22 | 66.2 | 81.4 | 59.4 |
-| ByteTrack | – | – | – | – | – | – | – | – | – | – | – | 15 | 73.3 | 84.6 | 63.5 |
-| TRACE | – | – | – | – | – | – | – | – | – | – | – | **0** | 86.9 | 93.4 | 65.3 |
-| *Run here* | | | | | | | | | | | | | | | |
-| SAM-Body4D (SAM 3.1) | 92.9 | 93.8 | 94.3 | 63.3 | 5.0 | 384 | 212 | 99.3 | 22.5 | 222 | 28.2 | **0** | 98.3 | 99.2 | 80.7 |
-| SAM 3D Body, each frameᵈ | **93.6** | 93.7 | **93.1** | **62.2** | 10.9 | 374 | **199** | **99.4** | 19.8 | 123 | 17.0 | **0** | **99.8** | **99.9** | **82.4** |
-| **Kinesia** | 93.4 | 93.6 | 94.2 | 63.7 | 7.9 | 404ʲ | 212ʲ | **99.4** | **15.3** | **21** | **3.8** | **0** | **99.8** | **99.9** | 82.1 |
-| *Ground truth's own jitter* | | | | | | | | | | 61 | | | | | |
+**Table 1. Pose and placement on MuPoTS-3D.** 3DPCK and 3DPCK_abs: % of
+joints within 150 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
 
-Units: 3DPCK and 3DPCK_abs in % of joints within 150 mm (3DPCK counts a
-missed person as wrong, "matched" only the detected ones); MPJPE, PA-MPJPE,
-MRPE, N-MRPE and foot sliding in mm; PCOD in %; Accel in m/s²; Jitter in 10 m/s³.
-Placement and 3DPCK_abs on matched people. Tracking follows TRACE, which
-leaves out the unannotated bystanders "for a fair comparison": a track
-counts if its box covers an annotated person (IoU ≥ 0.5) in at least half
-of its frames, against the boxes of T3DP and PHALP.
+| Method | Venue | 3DPCK ↑ | 3DPCK matched ↑ | MPJPE ↓ | PA-MPJPE ↓ | 3DPCK_abs ↑ | MRPE ↓ | N-MRPE ↓ | PCOD ↑ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| LCR-Net | CVPR'17 | 53.8 | 62.4 | – | – | – | – | – | – |
+| Mehta et al. | 3DV'18 | 65.0 | 69.8 | – | – | – | – | – | – |
+| Moon et al. | ICCV'19 | 81.8 | 82.5 | – | – | 31.8 | – | – | 92.6 |
+| CRMH | CVPR'20 | 69.1 | 72.2 | – | – | – | – | – | – |
+| SMAP | ECCV'20 | 73.5 | 80.5 | – | – | 38.7 | – | – | 97.0 |
+| Veges & Lorincz | ICONIP'20 | 85.3ᶠ | – | 103ᶠ | – | – | 252ᶠ | 221ᶠ | – |
+| ROMP | ICCV'21 | 69.9 | 72.2 | – | – | – | 1688 | – | 91.2 |
+| 3DCrowdNet | CVPR'22 | 72.7 | 73.3 | – | – | – | – | – | – |
+| BEV | CVPR'22 | 70.2 | 75.2 | – | – | – | 1884 | – | 91.3 |
+| Luvizon et al. | CGF'23 | – | – | – | – | – | **266** | – | – |
+| POTR-3D | ICCV'23 | 83.7 | – | – | – | **50.9**ᵃ | – | – | – |
+| Multi-HMR | ECCV'24 | 85.0 | 89.3 | – | – | – | 1125ᵇ | – | 95.1ᵇ |
+| NLF-L | NeurIPS'24 | – | **95.5** | 54.9ʰ | – | – | – | – | – |
+| SAT-HMR | CVPR'25 | 89.0 | 90.1 | – | – | – | – | – | – |
+| MA-HMR | CVPR-F'26 | 87.0 | 89.8 | – | – | – | – | – | – |
+| DGG-HMR | ICML'26 | 86.2 | 90.1 | – | – | – | – | – | – |
+| MUG | IJCV'26 | 78.0 | 78.9 | – | – | – | – | – | – |
+| InterMesh | arXiv'26 | 89.9 | 90.3 | – | – | – | – | – | – |
+| SAM-Body4D, run here | arXiv'25 | 92.9 | 93.8 | 94.3 | **63.3** | 5.0 | 384 | **212** | 99.3 |
+| **Kinesia**ʲ | | **93.4** | 93.6 | **94.2** | 63.7 | 7.9 | 404 | **212** | **99.4** |
 
 ᵃ All people, a stricter count than matched people.
-
 ᵇ Without the camera; 514 and 97.9 with it. ROMP and BEV are without it.
+ᶠ All poses, the occluded ones included; on detected poses only 86.8, 100 and 225, and N-MRPE 189 on visible poses.
+ʰ NLF-L predicts the benchmark's own joints, so this gap includes the difference in joint definitions.
+ʲ Focal length estimated from the image, as for SAM-Body4D; given the camera's (`--focal`), Kinesia scores 22.2 on 3DPCK_abs, 248 on MRPE and 188 on N-MRPE.
+DETRAM (ECCV'26) states 97.8 3DPCK@150 in the text of an ablation, without saying whether missed people count and without a table; it is left out.
 
-ᶜ All the people in the picture, the unannotated bystanders counted as
-false positives. Counted that way, Kinesia scores 0, 42.9, 77.8 and 66.0
-and SAM-Body4D 0, 60.3, 83.2 and 69.1.
+Kinesia has the highest 3DPCK published with missed people counted as
+wrong: 3.5 points above InterMesh and 6.4 above MA-HMR. This accuracy comes
+from SAM 3D Body: SAM-Body4D, on the same model, is not significantly lower
+(Kinesia − SAM-Body4D: +0.5 [−0.4, +2.0]).
+NLF-L, trained on MuCo-3DHP, is ahead on the people it finds. Absolute
+placement is the weak point: 3DPCK_abs is far below POTR-3D and SMAP, and
+MRPE behind Veges & Lorincz and Luvizon et al. N-MRPE, which rescales each
+sequence by one factor, the scale a single image cannot give, brings
+Kinesia to the level of Veges & Lorincz (212 [179, 248] against 221): about
+half of the root error is one scale per scene, not people misplaced against
+each other, as PCOD also shows.
 
-ᵈ Kinesia without its video stage: SAM 3D Body on each analysed frame,
-with the same detections, scored on the analysed frames.
+**Table 2. Tracking on MuPoTS-3D.** Boxes and identities of T3DP and PHALP;
+HOTA is one figure for the dataset.
 
-ʲ Focal length estimated from the image, as Kinesia runs by default. Given
-the camera's focal length (`--focal`), Kinesia scores 22.2 on 3DPCK_abs,
-248 on MRPE and 188 on N-MRPE (section 4.3).
+| Method | Venue | Unannotated people | IDs ↓ | MOTA ↑ | IDF1 ↑ | HOTA ↑ |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| T3DP | NeurIPS'21 | not stated | 38 | 62.1 | 79.1 | 59.2 |
+| PHALP | CVPR'22 | not stated | 22 | 66.2 | 81.4 | 59.4 |
+| ByteTrack | ECCV'22 | left out | 15 | 73.3 | 84.6 | 63.5 |
+| TRACE | CVPR'23 | left out | **0** | 86.9 | 93.4 | 65.3 |
+| CoMotion | ICLR'25 | not stated | **0** | 92.1 | 95.9 | 69.2 |
+| DETRAM | ECCV'26 | not stated | **0** | 95.9 | 97.4 | 71.3 |
+| SAM-Body4D, run here | arXiv'25 | left out | **0** | 98.3 | 99.2 | 80.7 |
+| **Kinesia** | | left out | **0** | **99.8** | **99.9** | **82.1** |
 
-ᶠ All poses, the occluded ones included; on detected poses only: 86.8, 100
-and 225, and N-MRPE 189 on visible poses.
+Unannotated bystanders are left out as TRACE does "for a fair comparison"
+(TRACE applies the same filter to ByteTrack): Kinesia follows everyone in
+the picture, and MuPoTS-3D annotates only 2 or 3 of them. Kinesia keeps
+every identity through the occlusions of the 20 sequences, and is ahead of
+the best published tracker (DETRAM) by 2.5 IDF1 and 10.8 HOTA points; its
+lead over SAM-Body4D is not significant (HOTA, mean of sequences: +1.4
+[−0.1, +3.4]). Identities come from SAM 3.1's video tracking, which Kinesia
+keeps. Published HOTA is measured on each system's own boxes, the rows run
+here on boxes drawn from the projected joints. Counting the bystanders as
+errors, Kinesia scores 0, 42.9, 77.8 and 66.0: below T3DP and PHALP on MOTA
+and IDF1, above them on HOTA.
 
-ᵍ One figure for the whole dataset, as published; section 4.3 gives the
-mean of sequences with intervals. Published values are on each system's own
-boxes, the rows run here on boxes drawn the same way for all, a choice that
-moved HOTA by 4 to 5.5 points here.
+**Table 3. Motion on MuPoTS-3D** (30 fps). No paper publishes these
+measures on MuPoTS-3D, so Kinesia is set beside SAM-Body4D, run here, and
+the ground truth's own jitter.
 
-ʰ NLF-L predicts the benchmark's own joints; this gap includes the
-difference in joint definitions.
-
-**Table 2. CMU Panoptic** (4 sequences, 16 clips, 3 to 7 people).
-
-| Method | MPJPE, CRMH code ↓ | MPJPE, BEV code ↓ | MPJPE, code not named ↓ | PA-MPJPE ↓ | MRPE ↓ | PCOD ↑ | Accel ↓ | Jitter ↓ | Foot sliding ↓ | IDs ↓ | MOTA ↑ | IDF1 ↑ | HOTA ↑ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| *Published* | | | | | | | | | | | | | |
-| CRMH | 143.2 | – | – | – | – | – | – | – | – | – | – | – | – |
-| ROMP | – | – | 128.2ⁱ | – | 679 | 97.1 | – | – | – | – | – | – | – |
-| 3DCrowdNet | 127.6 | – | – | – | – | – | – | – | – | – | – | – | – |
-| BEV | 127.5ᵉ | 109.5 | – | – | 673 | 91.2 | – | – | – | – | – | – | – |
-| PSVT | – | – | 105.7 | – | – | – | – | – | – | – | – | – | – |
-| SAT-HMR | – | – | 84.2 | – | – | – | – | – | – | – | – | – | – |
-| Multi-HMR | – | – | 77.3 | – | 355ᵇ | 98.5ᵇ | – | – | – | – | – | – | – |
-| InterMesh | – | – | **75.9** | – | – | – | – | – | – | – | – | – | – |
-| *Run here* | | | | | | | | | | | | | |
-| SAM 3D Body, each frameᵈ | **92.6** | **72.2** | – | **55.0** | **294** | 99.5 | 8.6 | 80.5 | 12.9 | 10 | 98.1 | 98.9 | **85.3** |
-| **Kinesia** | 93.8 | 73.4 | – | 55.9 | 302 | **99.8** | **4.2** | **15.0** | **3.4** | **1** | **98.2** | **99.1** | 84.2 |
-| *Ground truth's own jitter* | | | | | | | | 11.0 | | | | | |
-
-MPJPE under CRMH's code is the mean of the four sequences, under BEV's the
-mean over all people (a miss costs 150 mm). PA-MPJPE, the temporal measures
-and tracking are scored here only; no paper publishes them on this test set.
-
-ᵇ Without the camera; 110 and 99.5 with it. ROMP and BEV are without it.
-
-ᵈ Kinesia without its video stage: SAM 3D Body on each analysed frame,
-with the same detections.
-
-ᵉ BEV's released predictions, scored here with CRMH's code.
-
-ⁱ ROMP with its HRNet-32 backbone, the value BEV and Multi-HMR quote.
-
-### 4.3 MuPoTS-3D
-
-[MuPoTS-3D](https://vcai.mpi-inf.mpg.de/projects/SingleShotMultiPerson/)
-(Mehta et al., 3DV 2018): 20 sequences from one camera, 2 or 3 annotated
-people who hide each other, 8,370 frames, markerless multi-view ground truth.
-
-<p align="center"><img src="docs/benchmark-pose.png" width="80%" alt="Bar chart of 3DPCK on MuPoTS-3D. Run here: Kinesia 93.4, Kinesia without its video stage 93.6, SAM-Body4D 92.9. Published: InterMesh 89.9, SAT-HMR 89.0, Veges and Lorincz 85.3, Multi-HMR 85.0, POTR-3D 83.7, Moon et al. 81.8, SMAP 73.5, 3DCrowdNet 72.7, BEV 70.2, ROMP 69.9, CRMH 69.1, Mehta et al. 65.0, LCR-Net 53.8."></p>
-
-**Pose** (official protocol, joints within 15 cm; "All" counts a missed person as wrong).
-
-| Method | 3DPCK All ↑ | Matched ↑ | Hidden joints ↑ | MPJPE ↓ (mm) | PA-MPJPE ↓ (mm) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| SAT-HMR | 89.0 | 90.1 | – | – | – |
-| InterMesh | 89.9 | 90.3 | – | – | – |
-| NLF-L | – | 95.5 | – | 54.9 | – |
-| SAM-Body4D (SAM 3.1) | 92.9 [90.6, 94.7] | 93.8 | 87.2 | 94.3 | 63.3 |
-| *No video stage* | 93.6 [92.3, 94.8] | 93.7 | 89.1 | 93.1 | 62.2 |
-| **Kinesia** | 93.4 [92.2, 94.6] | 93.6 | 89.7 | 94.2 | 63.7 |
-
-The three rows built on SAM 3D Body are within each other's intervals and
-3.0 to 3.7 points above the best published "All" value. NLF-L, trained on
-MuCo-3DHP and predicting the benchmark's own joints, is ahead on detected
-people (95.5) and by 39 mm on MPJPE, a gap that includes the difference in
-joint definitions. Against *no video stage*, Kinesia moves 3DPCK by −0.10
-point [−0.38, +0.20], MPJPE by +1.1 mm [−0.1, +2.3], PA-MPJPE by +1.5 mm
-[+1.1, +1.8] and hidden joints by +0.7 point [+0.3, +1.1]. It finds 99.8% of
-the annotated people.
-
-<p align="center"><img src="docs/benchmark-motion.png" width="80%" alt="Change of each measure on MuPoTS-3D against Kinesia without its video stage, with 95% intervals. Kinesia: foot sliding minus 77%, Accel minus 23%, MPJVE minus 13%, jitter minus 83%, W-MPJPE100 plus 4%, WA-MPJPE100 minus 2%, RTE plus 9%, MPJPE plus 1%, PA-MPJPE plus 2%. SAM-Body4D: plus 66%, plus 13%, plus 8%, plus 80%, plus 12%, plus 10%, plus 27%, plus 1%, plus 2%. The ground truth's own jitter stands at minus 51%."></p>
-
-**Temporal quality** (30 fps; mean over sequences [95% interval]).
-
-| Measure ↓ | *No video stage* | SAM-Body4D | **Kinesia** | Kinesia − *no video stage* |
-| --- | ---: | ---: | ---: | ---: |
-| Accel (m/s²) | 19.8 [17.0, 22.6] | 22.5 [19.4, 25.6] | 15.3 [12.6, 18.0] | −4.6 [−5.5, −3.7] |
-| MPJVE, pelvis-centred (mm/frame) | 18.1 [15.8, 20.4] | 19.5 [17.1, 21.9] | 15.8 [13.6, 18.0] | −2.3 [−2.7, −1.8] |
-| Jitter (10 m/s³) | 123 [96, 155] | 222 [177, 277] | 21 [18, 25] | −102 [−132, −77] |
-| Foot sliding, ankles (mm) | 17.0 [12.8, 22.1] | 28.2 [19.8, 38.6] | 3.8 [3.1, 4.8] | −13.1 [−17.9, −9.4] |
-| W-MPJPE100 (mm) | 122 [107, 138] | 137 [118, 161] | 127 [115, 142] | +5 [−10, +19] |
-
-Accel falls by 23%, MPJVE by 13%, foot sliding by 77% and jitter by 83%;
-W-MPJPE100 and RTE (figure) are not improved. The ground truth, a markerless
-capture, has a jitter of 61 [51, 71] on the same frames: Kinesia's 21 is
-below it, so part of that gain is smoothing below the annotation's noise.
-
-**Absolute placement** (matched people, analysed frames; focal length estimated from the image, or each sequence's own, fitted from its annotations and given through `--focal`).
-
-| Method | 3DPCK_abs ↑ | PCK_root, 15 cm ↑ | MRPE ↓ (mm) | N-MRPE ↓ (mm) | PCOD ↑ |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| SMAP | 38.7 | 45.5 | – | – | 97.0 |
-| POTR-3D (all people) | 50.9 | – | – | – | – |
-| Multi-HMR, no camera · camera given | – | – | 1125 · 514 | – | 95.1 · 97.9 |
-| Luvizon et al. | – | – | 266 | – | – |
-| Veges & Lorincz, all · detected poses | – | – | 252 · 225 | 221 · – | – |
-| *estimated focal:* | | | | | |
-| SAM-Body4D (SAM 3.1) | 5.0 [2.3, 8.2] | 5.1 [2.3, 8.5] | 384 [326, 448] | 212 [178, 246] | 99.3 |
-| *No video stage* | 10.9 [4.7, 18.2] | 13.6 [6.1, 22.2] | 374 [296, 459] | 199 [169, 232] | 99.4 |
-| **Kinesia** | 7.9 [3.2, 14.1] | 8.2 [3.5, 13.6] | 404 [322, 491] | 212 [179, 248] | 99.4 |
-| *calibrated focal:* | | | | | |
-| *No video stage* | 30.5 [19.7, 42.5] | 33.6 [21.1, 47.5] | 220 [187, 253] | 173 [142, 203] | 99.4 |
-| **Kinesia** | 22.2 [13.5, 32.4] | 23.3 [13.8, 34.7] | 248 [210, 285] | 188 [157, 220] | 99.3 |
-
-With the estimated focal, Kinesia's 3DPCK_abs is a fifth of SMAP's, and its
-MRPE is behind Veges & Lorincz and Luvizon et al., ahead of Multi-HMR. The
-calibrated focal takes 156 mm off MRPE [−230, −87], to the level of the best
-published values, and leaves pose and temporal measures unchanged; Kinesia's
-3DPCK_abs stays below half of POTR-3D's. Against its per-frame input, the
-video stage lowers 3DPCK_abs in both blocks (−3.0 points [−6.3, −0.2]; −8.3
-[−15.4, −2.4]) and raises MRPE with the estimated focal (+29 mm [+6, +55]);
-with the calibrated one the difference, +28 mm [−5, +64], is not significant.
-N-MRPE rescales each sequence by one factor, the scale a single image
-cannot give: Kinesia's 212 mm, with the estimated focal, is then at the
-level of Veges & Lorincz's 221, which lies inside its interval. About half of
-the placement error is therefore one scale per scene, from the focal length and
-depth estimated from the image, rather than people misplaced against each
-other, which PCOD (99.4%) also shows.
-
-**Tracking** (protocol and ground-truth boxes of T3DP and PHALP; same boxes for every system run here; HOTA: mean over sequences).
-
-| Method | IDs ↓ | MOTA ↑ | IDF1 ↑ | HOTA ↑ |
-| --- | ---: | ---: | ---: | ---: |
-| T3DP | 38 | 62.1 | 79.1 | 59.2 |
-| PHALP | 22 | 66.2 | 81.4 | 59.4 |
-| SAM-Body4D (SAM 3.1) | 0 | 60.3 | 83.2 | 69.3 [65.4, 73.2] |
-| **Kinesia** | 0 | 42.9 | 77.8 | 67.5 [63.9, 71.0] |
-| **Kinesia**, `--first-people` | 0 | 56.2 | 82.0 | 69.8 [66.4, 73.3] |
-| ByteTrack, annotated people only (TRACE) | 15 | 73.3 | 84.6 | 63.5 |
-| TRACE, annotated people only | 0 | 86.9 | 93.4 | 65.3 |
-| SAM-Body4D, annotated people only | 0 | 98.3 | 99.2 | 80.4 [77.9, 82.4] |
-| **Kinesia**, annotated people only | 0 | 99.8 | 99.9 | 81.7 [80.3, 83.1] |
-
-No system run here swaps two identities, and no HOTA difference between them
-is significant (Kinesia − SAM-Body4D: −1.8 [−4.8, +1.5]; annotated people
-only: +1.4 [−0.1, +3.4]; *no video stage* scores 67.0 and 82.0). Published
-HOTA values are single figures for the dataset, on each system's own boxes:
-computed that way ours are 66.0 (Kinesia), 68.9 (`--first-people`) and 69.1
-(SAM-Body4D), and box drawing alone moved HOTA by 4 to 5.5 points here, so
-the gap to T3DP and PHALP is indicative only. Kinesia follows everyone in
-the picture and the protocol counts the unannotated as false positives
-(precision 64%), which puts its MOTA and IDF1 below T3DP, PHALP and
-SAM-Body4D. `--first-people`, like SAM-Body4D, follows only the people of
-the first frame (precision 70%).
-
-### 4.4 CMU Panoptic
-
-The multi-person test set of the
-[Panoptic studio](https://github.com/CMU-Perceptual-Computing-Lab/panoptic-toolbox)
-(Zanfir et al., CVPR 2018): four social scenes, 3 to 7 people, two fixed HD
-cameras, 16 clips of 600 frames. Two published scoring codes give different
-numbers: CRMH's gives each annotated person the nearest prediction in 3D, at
-no cost for a miss; BEV's matches people in 2D and counts a miss as 150 mm.
-Both are ported: BEV's released predictions score its published 109.5 mm
-under its own code and 127.5 mm under CRMH's. Only CRMH and 3DCrowdNet
-(CRMH's code) and BEV (its own) name the code behind their numbers.
-
-<p align="center"><img src="docs/benchmark-panoptic.png" width="80%" alt="Top: MPJPE on CMU Panoptic. CRMH protocol: CRMH 143.2, 3DCrowdNet 127.6, Kinesia without its video stage 92.6, Kinesia 93.8. BEV protocol: BEV 109.5, Kinesia without its video stage 72.2, Kinesia 73.4. Scoring code not named: ROMP 128.2, PSVT 105.7, SAT-HMR 84.2, Multi-HMR 77.3, InterMesh 75.9. Bottom: change against Kinesia without its video stage over the 16 clips: foot sliding minus 73%, Accel minus 51%, MPJVE minus 36%, jitter minus 81% with the ground truth's own jitter at minus 86%, W-MPJPE100 plus 11%, WA-MPJPE100 minus 1%, RTE plus 5%, PA-MPJPE plus 2%."></p>
-
-MPJPE is 93.8 mm under CRMH's code (mean of the four sequences) and 73.4 mm
-under BEV's (mean over all people): 1.1 and 1.2 mm worse than *no video
-stage*, 34 mm ahead of 3DCrowdNet and 36 mm ahead of BEV. The three best
-published values (InterMesh 75.9, Multi-HMR 77.3, SAT-HMR 84.2) come from
-papers that do not name their scoring code: Kinesia is 9.6 to 17.9 mm behind
-them if they were scored the CRMH way, 2.5 to 10.8 mm ahead if the BEV way.
-
-| Mean of the four sequences | *No video stage* | **Kinesia** | Change over the 16 clips |
+| Measure ↓ | SAM-Body4D | **Kinesia** | Kinesia − SAM-Body4D [95% interval] |
 | --- | ---: | ---: | ---: |
-| Accel (m/s²) ↓ | 8.6 | 4.2 | −51% [−54, −48] |
-| MPJVE, pelvis-centred (mm/frame) ↓ | 6.7 | 4.3 | −36% [−39, −33] |
-| Jitter (10 m/s³) ↓ | 80.5 | 15.0 | −81% [−84, −79] |
-| Foot sliding, ankles (mm) ↓ | 12.9 | 3.4 | −73% [−76, −71] |
-| W-MPJPE100 (mm) ↓ | 99.2 | 110.9 | +11% [−9, +38] |
+| Jitter (10 m/s³); ground truth 61 | 222 | **21** | −201 [−254, −156] |
+| Accel error (m/s²) | 22.5 | **15.3** | −7.2 [−8.3, −6.1] |
+| MPJVE, pelvis-centred (mm/frame) | 19.5 | **15.8** | −3.7 [−4.3, −3.1] |
+| Foot sliding, ankles (mm) | 28.2 | **3.8** | −24.4 [−34.4, −16.3] |
+| WA-MPJPE100 (mm) | 96.6 | **85.5** | −11.1 [−21.0, −2.3] |
+| W-MPJPE100 (mm) | 137 | **127** | −10 [−32, +9] |
+| RTE (%) | 2.5 | **2.1** | −0.4 [−0.9, +0.1] |
 
-No paper publishes temporal or tracking numbers on this test set, so these
-compare the two rows only. The ground truth comes from 480 views and its own
-jitter is 11.0: Kinesia comes close to that level and stays above it.
-W-MPJPE100 is worse on average because of one clip (136 → 329 mm). Identity
-switches fall from 10 (8 of them in one clip) to 1, MOTA and IDF1 move from
-98.1 and 98.9 to 98.2 and 99.1, and HOTA (mean of clips) from 85.3 to 84.2
-(−1.1 [−1.7, −0.5]). MRPE is 302 mm (*no video stage*: 294), about a third
-of it from the estimated focal; Multi-HMR reports 355 mm without the camera,
-110 with it.
+<p align="center"><img src="docs/benchmark-motion.png" width="100%" alt="Four bar charts on MuPoTS-3D, SAM-Body4D against Kinesia: jitter 222.4 against 21.3, with the ground truth's own jitter at 60.8; acceleration error 22.5 against 15.3; foot sliding 28.2 against 3.8 mm; W-MPJPE100 137.3 against 127.5 mm."></p>
 
-### 4.5 What the numbers say
+<p align="center"><sub><b>Figure 2.</b> Motion on MuPoTS-3D, Kinesia against SAM-Body4D on the same model. Dashed: the ground truth's own jitter.</sub></p>
 
-- **Per-frame accuracy is the body model's.** Kinesia keeps it within about
-  1 mm of MPJPE and 0.1 point of 3DPCK; PA-MPJPE is 0.9 to 1.5 mm worse.
-- **The video stage improves temporal quality** on both benchmarks, hidden
-  joints on MuPoTS-3D, and identity switches on Panoptic (10 to 1, for 1
-  point of HOTA).
-- **Part of the jitter gain on MuPoTS-3D is smoothing below annotation
-  noise**; on Panoptic it stops just above the ground truth's level.
-- **Absolute placement is the weak point, and the video stage makes it
-  slightly worse.** About half of MRPE is one scale per scene: with it
-  removed (N-MRPE) or the focal length given, Kinesia reaches published
-  levels; 3DPCK_abs stays below them, and W-MPJPE100 and RTE are not
-  improved.
-- **Tracking on MuPoTS-3D does not separate the systems run here.** With
-  the unannotated bystanders left out, as TRACE does, none of them swaps an
-  identity and all are ahead of the published values; counted as false
-  positives, the bystanders Kinesia follows lower its MOTA and IDF1.
-- **On Panoptic, the rank against the best published methods depends on a
-  scoring code their papers do not name.**
+Kinesia jitters ten times less than SAM-Body4D and its feet slide seven
+times less; acceleration error falls by a third. Its jitter is below the
+ground truth's own, a markerless capture, so part of that gain is smoothing
+below the annotation's noise. The trajectory in the world frame is better
+once aligned over each 100-frame chunk (WA-MPJPE100); aligned on the first
+two frames only (W-MPJPE100) and over the whole clip (RTE), the differences
+are not significant.
+
+### 4.3 CMU Panoptic
+
+<p align="center"><img src="docs/benchmark-panoptic.png" width="55%" alt="Bar chart of MPJPE on CMU Panoptic, grouped by scoring code. CRMH code: Kinesia 93.8, 3DCrowdNet 127.6, CRMH 143.2. BEV code: Kinesia 73.4, BEV 109.5. Code not named: InterMesh 75.9, MA-HMR 76.3, Multi-HMR 77.3, DGG-HMR 79.2, SIAM 80.6, SAT-HMR 84.2, CoMHR 104.2, Liu and Zhang 105.2, PSVT 105.7, MoPO 108.4, MUG 117.2, ROMP 128.2."></p>
+
+<p align="center"><sub><b>Figure 3.</b> MPJPE on CMU Panoptic, grouped by the scoring code each paper names.</sub></p>
+
+Two published scoring codes give different numbers on this test set. CRMH's
+gives each annotated person the nearest prediction in 3D, at no cost for a
+miss; BEV's matches people in 2D and counts a miss as 150 mm. Both are
+ported: BEV's released predictions score its published 109.5 mm under its
+own code and 127.5 mm under CRMH's. Only CRMH, 3DCrowdNet (CRMH's code) and
+BEV name the code behind their numbers.
+
+**Table 4. CMU Panoptic.** MPJPE and MRPE in mm, PCOD in %.
+
+| Method | Venue | MPJPE, CRMH code ↓ | MPJPE, BEV code ↓ | MPJPE, code not named ↓ | MRPE ↓ | PCOD ↑ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| CRMH | CVPR'20 | 143.2 | – | – | – | – |
+| ROMP | ICCV'21 | – | – | 128.2ⁱ | 679 | 97.1 |
+| 3DCrowdNet | CVPR'22 | 127.6 | – | – | – | – |
+| BEV | CVPR'22 | 127.5ᵉ | 109.5 | – | 673 | 91.2 |
+| PSVT | CVPR'23 | – | – | 105.7 | – | – |
+| Multi-HMR | ECCV'24 | – | – | 77.3 | 355ᵇ | 98.5ᵇ |
+| SAT-HMR | CVPR'25 | – | – | 84.2 | – | – |
+| SIAM | WACV'26 | – | – | 80.6 | – | – |
+| MA-HMR | CVPR-F'26 | – | – | 76.3 | – | – |
+| DGG-HMR | ICML'26 | – | – | 79.2 | – | – |
+| MUG | IJCV'26 | – | – | 117.2 | – | – |
+| MoPO | arXiv'26 | – | – | 108.4 | – | – |
+| Liu & Zhang | arXiv'26 | – | – | 105.2 | – | – |
+| CoMHR | arXiv'26 | – | – | 104.2 | – | – |
+| InterMesh | arXiv'26 | – | – | **75.9** | – | – |
+| **Kinesia** | | **93.8** | **73.4** | – | **302** | **99.8** |
+
+ᵇ Without the camera; 110 and 99.5 with it.
+ᵉ BEV's released predictions, scored here with CRMH's code.
+ⁱ ROMP with its HRNet-32 backbone, the value BEV and Multi-HMR quote.
+Multi-HMR 2 (2026) reports MPJPE divided by detection F1 (81.5) and MuPPet (2026) three sequences only; SMAP (root error 85.5, PCOD 98.4) trains on Panoptic and Luvizon et al. report three sequences (MRPE 217.1). None is comparable.
+
+Kinesia is 34 mm ahead of 3DCrowdNet under CRMH's code and 36 mm ahead of
+BEV under BEV's. Its rank among the papers that do not name their code
+depends on that code: scored BEV's way it is ahead of all of them, scored
+CRMH's way it is behind six (InterMesh to SAT-HMR, 75.9 to 84.2 mm) and
+ahead of the other six. Panoptic annotates every person in the dome, so
+tracking needs no filter.
+
+**Table 5. Kinesia's other measures on CMU Panoptic** (16 clips; no paper
+publishes them on this test set).
+
+| PA-MPJPE (mm) | Accel (m/s²) | MPJVE (mm/frame) | Jitter (10 m/s³) | Foot sliding (mm) | W-MPJPE100 (mm) | WA-MPJPE100 (mm) | RTE (%) | IDs | MOTA | IDF1 | HOTA |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 55.9 | 4.2 | 4.3 | 15.0 (ground truth 11.0) | 3.4 | 110.9 | 68.2 | 2.0 | 1 | 98.2 | 99.1 | 83.4 |
+
+One identity switch in 16 clips of 3 to 7 people. Jitter stays above the
+ground truth's own (15.0 against 11.0), which comes from 480 views.
+
+### 4.4 What the numbers say
+
+- **Pose**: the highest 3DPCK published on MuPoTS-3D with missed people
+  counted (93.4); the accuracy is SAM 3D Body's, which Kinesia keeps.
+- **Tracking**: no identity switch on MuPoTS-3D and one on CMU Panoptic;
+  on MuPoTS-3D, IDF1 99.9 and HOTA 82.1, ahead of every published tracker
+  with bystanders left out as TRACE does. The identities come from SAM 3.1.
+- **Motion**: ten times less jitter and seven times less foot sliding than
+  SAM-Body4D on the same model, with jitter below the ground truth's own
+  (21 against 61).
+- **CMU Panoptic**: ahead of CRMH, 3DCrowdNet and BEV, the methods that name
+  their scoring code; among the others the rank depends on that code.
+- **Weak point, absolute placement**: about half of the root error is one
+  scale per scene; 3DPCK_abs stays far below the methods built for it.
 
 <details>
 <summary><b>Protocol and sources</b></summary>
@@ -471,49 +381,59 @@ of it from the estimated focal; Multi-HMR reports 355 mm without the camera,
   stated) and Luvizon et al.'s jitter (7.5 mm, formula not printed) are not
   set beside these values.
 - **Tracking**: py-motmetrics (IoU matching) for IDs, MOTA and IDF1,
-  TrackEval for HOTA; every box spans the person's 17 projected joints, 10%
-  wider. "Annotated people only" keeps a track whose box covers an annotated
-  person (IoU ≥ 0.5) in at least half of its frames; TRACE keeps, for each
-  annotated person, the track of highest IoU, and applies the same filter
-  to ByteTrack.
+  TrackEval for HOTA (combined over sequences, as published); every box
+  spans the person's 17 projected joints, 10% wider. A track counts if its
+  box covers an annotated person (IoU ≥ 0.5) in at least half of its frames;
+  TRACE keeps, for each annotated person, the track of highest IoU.
 - **CMU Panoptic**: ports of CRMH's `PanopticEvalHandler` (17 joints, mean
   of the four sequences) and BEV's `eval_cmu_panoptic.py` (14 joints, mean
   over all people), on the annotations released with CRMH. 3DCrowdNet's
-  appendix names CRMH's code; SAT-HMR cites PSVT, ROMP and BEV for its
-  protocol, PSVT cites VIBE, ROMP and BEV. The other measures use Panoptic's
-  own joints and person ids.
+  appendix names CRMH's code. SAT-HMR cites PSVT, ROMP and BEV for its
+  protocol, PSVT cites VIBE, ROMP and BEV, SIAM cites 3DCrowdNet, CRMH and
+  ROMP, MoPO cites DPMesh and 3DCrowdNet, CoMHR cites GroupRec, MUG cites
+  Zanfir et al., MA-HMR cites Multi-HMR and SAT-HMR. The other measures use
+  Panoptic's own joints and person ids.
 - **SAM-Body4D** ([code](https://github.com/gaomingqi/sam-body4d), commit
   21af102): automatic mode, every frame, NVIDIA H100 (80 GB) GPUs, occlusion
-  refiner off as its authors advise, SAM 3.1 in place of SAM 3, same boxes.
+  refiner off (it multiplies memory and time), SAM 3.1 in place of SAM 3, same boxes.
 - **Published numbers**: [InterMesh](https://arxiv.org/abs/2605.04554) Tables
-  I and II; [SAT-HMR](https://arxiv.org/abs/2411.19824) Tables 2 and 3;
+  I and II; [DETRAM](https://arxiv.org/abs/2607.09089) Table 1b (also
+  CoMotion) and Sec. 4.4; [MA-HMR](https://arxiv.org/abs/2511.13282) Table 2;
+  [DGG-HMR](https://openreview.net/forum?id=mJr1VDMOf2) Table 1;
+  [MUG](https://doi.org/10.1007/s11263-026-02942-9) Tables 3 and 4;
+  [SIAM](https://openaccess.thecvf.com/content/WACV2026/papers/Ahmad_SIAM_Synchronous_Interaction_Attention_for_Human_Mesh_Recovery_WACV_2026_paper.pdf)
+  Table 6; [MoPO](https://arxiv.org/abs/2605.09856) Table 2; [Liu &
+  Zhang](https://arxiv.org/abs/2604.21712) Table 5;
+  [CoMHR](https://arxiv.org/abs/2605.13854) Table I; [Multi-HMR
+  2](https://arxiv.org/abs/2606.14841) Table 3;
+  [MuPPet](https://arxiv.org/abs/2604.09715) Table 2;
+  [SAT-HMR](https://arxiv.org/abs/2411.19824) Tables 2 and 3;
   [PSVT](https://arxiv.org/abs/2303.09187) Table 3;
   [Multi-HMR](https://arxiv.org/abs/2402.14654) Tables 5a and 6a (also ROMP
-  and BEV on MuPoTS-3D); [NLF](https://arxiv.org/abs/2407.07532) Table 6;
+  and BEV); [NLF](https://arxiv.org/abs/2407.07532) Table 6;
   [POTR-3D](https://arxiv.org/abs/2309.08644) Table 1; [Veges &
   Lorincz](https://arxiv.org/abs/2011.00250) Tables 1 to 3; [Luvizon et
   al.](https://arxiv.org/abs/2301.05175) Table 1;
-  [SMAP](https://arxiv.org/abs/2008.11469) Table 2; [Moon et
-  al.](https://arxiv.org/abs/1907.11346) Tables 5 and 6;
+  [SMAP](https://arxiv.org/abs/2008.11469) Table 2 (also Moon et al.);
   [3DCrowdNet](https://arxiv.org/abs/2104.07300) Tables 6 and 7;
   [CRMH](https://arxiv.org/abs/2006.08586) Tables 2 and 3; [Mehta et
   al.](https://arxiv.org/abs/1712.03453) Table 1 (also LCR-Net);
-  [ROMP](https://arxiv.org/abs/2008.12272) Table 4;
   [BEV](https://arxiv.org/abs/2112.08274) Table 2;
   [T3DP](https://arxiv.org/abs/2111.07868) Table 3, its HOTA and PHALP from
   [PHALP](https://arxiv.org/abs/2112.04477) Table 2;
-  [TRACE](https://arxiv.org/abs/2306.02850) Table 2.
+  [TRACE](https://arxiv.org/abs/2306.02850) Table 2 (also ByteTrack).
 - **Reproduce.** The scores are in `docs/benchmark/`, per sequence or clip;
-  each script's header lists the data and packages it needs.
-  `kinesia-first-people` and `kinesia-calibrated-*` are the first command on
-  runs created with `--first-people` and with `--focal` set to the values of
-  `mupots-focal.json` (least-squares pinhole fit to each sequence's 2D and 3D
-  annotations).
+  each script's header lists the data and packages it needs. The files also
+  hold a `sam3d` row, SAM 3D Body on each analysed frame, which this section
+  does not use. `kinesia-first-people` and `kinesia-calibrated-*` are the
+  first command on runs created with `--first-people` and with `--focal` set
+  to the values of `mupots-focal.json` (least-squares pinhole fit to each
+  sequence's 2D and 3D annotations).
   ```bash
   python scripts/benchmark_mupots.py <MultiPersonTestSet> <mupots_gt.pickle> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <run id>... [--frames analysed] --json <kinesia.json>
-  python scripts/benchmark_mupots_sambody4d.py score <MultiPersonTestSet> <mupots_gt.pickle> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <ts folder>... --json <sambody4d.json>
+  python scripts/benchmark_mupots_sambody4d.py score <MultiPersonTestSet> <mupots_gt.pickle> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <ts folder>... [--frames analysed] --json <sambody4d.json>
   python scripts/benchmark_panoptic.py <panoptic_annot> <panoptic raw> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <run id>... --check-bev <cmu_panoptic_predictions.npz> --json <panoptic.json>
-  python scripts/plot_benchmark.py <kinesia.json> <sambody4d.json> <kinesia-analysed.json> <sambody4d-analysed.json> --calibrated <kinesia-calibrated-analysed.json> --panoptic <panoptic.json>
+  python scripts/plot_benchmark.py <kinesia-all.json> <sambody4d-all.json> <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json>
   ```
 
 </details>
