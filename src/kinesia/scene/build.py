@@ -24,7 +24,14 @@ from ..tracks import TracksFile, read_tracks
 from ..video import read_frames
 from . import export, filters, quat
 from .body_model import BodyModel
-from .ground import WorldFrame, find_floor, floor_factors, lowest_foot, smooth_scales
+from .ground import (
+    Plane,
+    WorldFrame,
+    find_floor,
+    floor_factors,
+    lowest_foot,
+    smooth_scales,
+)
 from .identity import Observations, identify
 from .keypoints import BODY, BONES, LEFT_HIP, NECK, RIGHT_HIP
 from .metrics import SERIES, person_metrics
@@ -39,12 +46,21 @@ BODY_WIDTH = 0.85  # ...unless the body found in it spans this much of its width
 TELEPORT_SPEED = 15.0  # m/s; a masklet moving faster between sightings has changed person
 SPRINT_HEIGHTS = 7.0  # the same across the picture, in person heights per second (crouched sprint)
 OFF_FLOOR_SHARE = 0.3  # pieces whose feet miss the floor this often are not on it
+OFF_FLOOR_SEEN = 3  # ...judged on at least this many frames with the feet in the picture
+MIN_FLOOR_FEET = 20  # person-frames with their feet in the picture needed to measure the floor
 # A painted or printed figure never moves. Measured on murals, the 2D joints
 # stay within 0.5-1.8% of the figure's height for the whole clip and its
 # pixels within 0.7-3.3 grey levels of their median. A bystander standing still
 # can hold a pose as well (2%), but their pixels change by 9 levels or more.
+# What makes those levels is mostly the camera's noise, which a clean or
+# rendered video lacks: there a living body that barely moves changes by 4-5
+# levels only, while the scenery around it does not change at all. A picture
+# changes like the wall it is on (twice its surroundings on a mural, measured);
+# a living body far more (5 times for the still bystander, thousands of times
+# in a render).
 PICTURE_SPREAD = 0.03  # of the figure's height, for 90% of the frames
 PICTURE_CHANGE = 6.0  # grey levels from the median picture, in a typical frame
+PICTURE_CONTRAST = 3.0  # ...and no more than this many times the change of the scenery around it
 PICTURE_SECONDS = 3.0  # judged only over this long: briefly, anyone can stand still
 SHRINK = 0.6  # a box this much smaller than usual around that moment shows only part of its person
 # Views that tell who someone is: the person is this tall, shows most of their
@@ -135,26 +151,54 @@ def _unchanging(frames: Iterable[tuple[int, np.ndarray]], rows: dict, tracks: li
     """Of ``tracks``, those whose pixels stay the same: the figure itself never changes.
 
     Compared in a typical frame (the median over frames), so that people
-    walking in front of a mural now and then do not make it look alive.
+    walking in front of a mural now and then do not make it look alive, and
+    against the scenery around the figure (half its width on each side, a
+    quarter of its height above and below), so that what counts as unchanged
+    follows the video's own noise.
     """
-    regions, crops = {}, {track: [] for track in tracks}
+    regions, inside, around = {}, {track: [] for track in tracks}, {track: [] for track in tracks}
     for track in tracks:
         index = np.flatnonzero(rows["track"] == track)
-        x0, y0, x1, y1 = np.median(rows["box"][index], axis=0).round().astype(int)
-        regions[track] = (set(rows["frame"][index].tolist()), max(x0, 0), max(y0, 0), x1, y1)
+        x0, y0, x1, y1 = np.median(rows["box"][index], axis=0)
+        w, h = x1 - x0, y1 - y0
+        box = [round(v) for v in (x0, y0, x1, y1)]
+        ring = [round(v) for v in (x0 - 0.5 * w, y0 - 0.25 * h, x1 + 0.5 * w, y1 + 0.25 * h)]
+        regions[track] = (set(rows["frame"][index].tolist()), box, ring)
+    masks: dict[int, np.ndarray] = {}
     for number, image in frames:
-        for track, (seen, x0, y0, x1, y1) in regions.items():
-            if number in seen:
-                crops[track].append(image[y0:y1, x0:x1].mean(axis=2) if image.ndim == 3 else image[y0:y1, x0:x1])
+        grey = image.mean(axis=2) if image.ndim == 3 else image
+        height, width = grey.shape
+        for track, (seen, box, ring) in regions.items():
+            if number not in seen:
+                continue
+            x0, y0, x1, y1 = max(box[0], 0), max(box[1], 0), min(box[2], width), min(box[3], height)
+            inside[track].append(grey[y0:y1, x0:x1])
+            r0, s0, r1, s1 = max(ring[0], 0), max(ring[1], 0), min(ring[2], width), min(ring[3], height)
+            if track not in masks:
+                mask = np.ones((s1 - s0, r1 - r0), dtype=bool)
+                mask[max(y0 - s0, 0) : y1 - s0, max(x0 - r0, 0) : x1 - r0] = False
+                masks[track] = mask
+            around[track].append(grey[s0:s1, r0:r1])
     unchanging = []
-    for track, crop in crops.items():
-        if not crop:
+    for track in tracks:
+        if not inside[track]:
             continue
-        stack = np.stack(crop).astype(np.float32)
-        change = np.median(np.abs(stack - np.median(stack, axis=0)).mean(axis=(1, 2)))
-        if change < PICTURE_CHANGE:
+        change = _typical_change(np.stack(inside[track]).astype(np.float32))
+        mask = masks[track]
+        scenery = 0.0
+        if mask.any():
+            stack = np.stack(around[track]).astype(np.float32)
+            deviation = np.abs(stack - np.median(stack, axis=0))[:, mask]
+            # a median over the ring: people walking through part of it do not count
+            scenery = float(np.median(np.median(deviation, axis=1)))
+        if change < PICTURE_CHANGE and change <= PICTURE_CONTRAST * scenery:
             unchanging.append(track)
     return unchanging
+
+
+def _typical_change(stack: np.ndarray) -> float:
+    """Mean distance of the pixels from their median, in a typical frame."""
+    return float(np.median(np.abs(stack - np.median(stack, axis=0)).mean(axis=(1, 2))))
 
 
 def _pictures(rows: dict, rate: float, video: Path) -> np.ndarray:
@@ -252,8 +296,10 @@ def _keep_on_floor(rows: dict, piece: np.ndarray, depth: np.ndarray, reachable: 
     """Rows to keep; fills in the floor factor where it could not be measured (in place).
 
     A piece that mostly cannot reach the floor is someone off the playing
-    surface and is left out. Elsewhere, frames whose factor is unknown (feet
-    cut off by the picture, or hidden) take it from the neighbouring frames.
+    surface and is left out, once its feet were seen a few times: a single
+    glimpse of feet at the picture's edge decides nothing. Elsewhere, frames
+    whose factor is unknown (feet cut off by the picture, or hidden) take it
+    from the neighbouring frames.
     """
     keep = piece >= 0
     reliable = reachable & ~cut
@@ -261,7 +307,7 @@ def _keep_on_floor(rows: dict, piece: np.ndarray, depth: np.ndarray, reachable: 
         index = np.flatnonzero(piece == p)
         index = index[np.argsort(rows["frame"][index], kind="stable")]
         seen = ~cut[index]
-        if seen.any() and np.mean(~reachable[index][seen]) > OFF_FLOOR_SHARE:
+        if seen.sum() >= OFF_FLOOR_SEEN and np.mean(~reachable[index][seen]) > OFF_FLOOR_SHARE:
             keep[index] = False
             continue
         good = reliable[index]
@@ -270,6 +316,23 @@ def _keep_on_floor(rows: dict, piece: np.ndarray, depth: np.ndarray, reachable: 
         frames = rows["frame"][index]
         depth[index[~good]] = np.interp(frames[~good], frames[good], depth[index[good]]) if good.any() else 1.0
     return keep
+
+
+def _floor(points_rc: np.ndarray, cut: np.ndarray) -> tuple[Plane, bool]:
+    """The floor, and whether it was measured on feet in the picture.
+
+    When the picture cuts off almost everyone's feet (a camera framing people
+    from the waist or the knees up), the floor is fitted to the feet SAM 3D
+    Body guesses instead: it still gives the scene its "up" and its ground,
+    but it cannot tell anyone's distance, so people keep their own, and it
+    holds nobody's feet.
+    """
+    trunk = points_rc[:, NECK] - 0.5 * (points_rc[:, LEFT_HIP] + points_rc[:, RIGHT_HIP])
+    up = np.median(trunk / np.linalg.norm(trunk, axis=1, keepdims=True).clip(1e-9), axis=0)
+    up = up / np.linalg.norm(up)
+    if np.count_nonzero(~cut) >= MIN_FLOOR_FEET:
+        return find_floor(points_rc[~cut], up=up), True
+    return find_floor(points_rc, up=up), False
 
 
 def _positions(rows: dict, points_rc: np.ndarray, depth: np.ndarray, world: WorldFrame, rate: float, piece: np.ndarray) -> np.ndarray:
@@ -352,12 +415,12 @@ def build_scene(folder: Path, body_dir: Path | None = None, log=print) -> dict:
     rows = {key: value[~picture] for key, value in rows.items()}
     points_rc = rows["kp3d"].astype(np.float64) + rows["cam_t"].astype(np.float64)[:, None, :]
     cut = rows["box"][:, 3] >= tracks.height - 2  # feet below the picture: their position is a guess
-    trunk = points_rc[:, NECK] - 0.5 * (points_rc[:, LEFT_HIP] + points_rc[:, RIGHT_HIP])
-    up = np.median(trunk / np.linalg.norm(trunk, axis=1, keepdims=True).clip(1e-9), axis=0)
-    plane = find_floor(points_rc[~cut], up=up / np.linalg.norm(up))
+    plane, measured = _floor(points_rc, cut)
+    if not measured:
+        log("feet out of the picture: the floor is guessed, people keep their own distance and their feet are not held on it")
     lowest = lowest_foot(points_rc, -plane.normal)
     depth, reachable = floor_factors(lowest, plane)
-    if not fixed_camera:  # a moving camera has no one floor: keep SAM 3D Body's own distance and size
+    if not fixed_camera or not measured:  # no floor to measure: keep SAM 3D Body's own distance and size
         depth, reachable = np.ones_like(depth), np.ones_like(reachable)
     piece = _pieces(rows, points_rc, rate)
     keep = _keep_on_floor(rows, piece, depth, reachable, cut)
@@ -395,12 +458,13 @@ def build_scene(folder: Path, body_dir: Path | None = None, log=print) -> dict:
         candidates.append((person, index))
     if request.get("people") == "first":
         candidates = _first_people(candidates, rate)
-    raised = _not_on_the_floor(candidates, model) if fixed_camera else []
+    raised = _not_on_the_floor(candidates, model) if fixed_camera and measured else []
     motions, people = [], []
     for n, (person, index) in enumerate(candidates):
         if n in raised:
             person.depth = np.full(len(index), _scene_depth(candidates, raised))
-        motions.append(animate(person, model, rate, world.rotation, world.origin, world.camera_position, fixed_camera))
+        # A guessed floor cannot hold feet: only a measured one does.
+        motions.append(animate(person, model, rate, world.rotation, world.origin, world.camera_position, fixed_camera and measured))
         people.append(index)
 
     colours = palette(len(motions))
@@ -433,7 +497,7 @@ def build_scene(folder: Path, body_dir: Path | None = None, log=print) -> dict:
             "position": np.round(world.camera_position, 4).tolist(),
             "rotation": np.round(quat.from_matrix(world.rotation), 6).tolist(),
         },
-        "floor": {"camera_height": round(float(plane.offset), 3)},
+        "floor": {"camera_height": round(float(plane.offset), 3), "measured": measured},
         "mesh": {"file": "mesh.bin", "layout": mesh_layout, "vertices": int(model.faces.max()) + 1},
         "people_file": "people.bin",
         "encoding": {

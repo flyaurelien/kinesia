@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 
 from kinesia.scene import build
-from kinesia.scene.keypoints import LEFT_HIP, RIGHT_HIP
+from kinesia.scene.keypoints import LEFT_HIP, NECK, RIGHT_HIP
 
 RATE = 25.0
 FOCAL, CX, CY = 1500.0, 960.0, 540.0
@@ -132,6 +132,16 @@ class FloorTest(unittest.TestCase):
         self.assertFalse(keep[n:].any())
         np.testing.assert_allclose(depth[5:8], np.linspace(0.9, 1.1, n)[5:8], atol=1e-9)
 
+    def test_one_glimpse_of_feet_at_the_edge_does_not_put_someone_off_the_floor(self):
+        n = 16
+        rows = {"frame": np.arange(n)}
+        piece = np.zeros(n, dtype=int)
+        depth = np.ones(n)
+        reachable = np.ones(n, dtype=bool)
+        cut = np.ones(n, dtype=bool)  # feet below the picture...
+        cut[3], reachable[3] = False, False  # ...but once, and that frame misses the floor
+        self.assertTrue(build._keep_on_floor(rows, piece, depth, reachable, cut).all())
+
 
 class PicturesTest(unittest.TestCase):
     def still_figure(self, track: int, frames: int, sway: float, rng: np.random.Generator) -> dict:
@@ -166,6 +176,51 @@ class PicturesTest(unittest.TestCase):
                 yield number, image
 
         self.assertEqual(build._unchanging(frames(), rows, [0, 1]), [0])
+
+    def test_a_still_person_in_a_noiseless_video_is_kept(self):
+        # A rendered (or very clean) video: the scenery does not change at all,
+        # and a person who barely moves changes their pixels by a few levels
+        # only, less than a living body does under a real camera's noise.
+        rng = np.random.default_rng(5)
+        rows = self.still_figure(0, 100, 1.5, rng)
+        wall = rng.uniform(0, 255, (1080, 1920)).astype(np.float32)
+
+        def frames():
+            for number in range(100):
+                image = wall.copy()
+                image[400:700, 850:1000] += rng.normal(0, 5.0, (300, 150))  # small movements of a still body
+                yield number, image
+
+        self.assertEqual(build._unchanging(frames(), rows, [0]), [])
+
+
+class FloorFitTest(unittest.TestCase):
+    @staticmethod
+    def standing(n: int, rng) -> np.ndarray:
+        """Keypoints of people standing on a floor 1.5 m below the camera."""
+        points = np.zeros((n, 70, 3))
+        where = np.column_stack([rng.uniform(-2, 2, n), np.full(n, 1.5), rng.uniform(4, 9, n)])
+        points[:] = where[:, None, :]
+        points[:, LEFT_HIP] += [-0.1, -0.9, 0]
+        points[:, RIGHT_HIP] += [0.1, -0.9, 0]
+        points[:, NECK] += [0, -1.45, 0]
+        return points
+
+    def test_the_floor_is_measured_on_the_feet_in_the_picture(self):
+        points = self.standing(200, np.random.default_rng(0))
+        cut = np.zeros(200, dtype=bool)
+        cut[:150] = True
+        plane, measured = build._floor(points, cut)
+        self.assertTrue(measured)
+        self.assertAlmostEqual(plane.offset, 1.5, delta=0.05)
+
+    def test_feet_out_of_the_picture_give_a_guessed_floor_instead_of_an_error(self):
+        points = self.standing(200, np.random.default_rng(1))
+        cut = np.ones(200, dtype=bool)
+        cut[:2] = False  # too few feet in the picture to measure anything
+        plane, measured = build._floor(points, cut)
+        self.assertFalse(measured)
+        self.assertAlmostEqual(plane.offset, 1.5, delta=0.05)
 
 
 if __name__ == "__main__":

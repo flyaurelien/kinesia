@@ -7,6 +7,12 @@ results to ``raw/``. Stages are resumable: a stage whose output already exists
 is skipped, so an interrupted job carries on where it stopped. Progress is
 printed as ``KINESIA {json}`` lines, which the runner turns into the status the
 app shows.
+
+``--run-dir`` may be given several times: the analyses then share one job,
+stage by stage, and each model is loaded once for all of them. Loading the
+models takes about three minutes, far longer than a few seconds of video
+need, so many short clips (a benchmark) cost a fraction of the GPU time. One
+analysis that fails does not stop the others; the job fails at the end.
 """
 
 from __future__ import annotations
@@ -18,13 +24,25 @@ import sys
 import tarfile
 import time
 import traceback
+from collections.abc import Callable
 from pathlib import Path
 
 EVENT_PREFIX = "KINESIA "
+RESULTS = (
+    "tracks.jsonl.gz",
+    "camera.json",
+    "bodies.npz",
+    "appearance.npz",
+    "receipts.json",
+)
 
 
 def emit(event: str, **fields) -> None:
-    print(EVENT_PREFIX + json.dumps({"event": event, "t": round(time.time(), 1), **fields}), flush=True)
+    print(
+        EVENT_PREFIX
+        + json.dumps({"event": event, "t": round(time.time(), 1), **fields}),
+        flush=True,
+    )
 
 
 class Progress:
@@ -40,161 +58,310 @@ class Progress:
             emit("progress", stage=self.stage, done=done, total=total)
 
 
+def emit_memory(stage: str, device) -> None:
+    """GPU memory still held once a stage has released its model (should be near 0)."""
+    import torch
+
+    if str(device).startswith("cuda"):
+        emit(
+            "memory",
+            after=stage,
+            allocated_gb=round(torch.cuda.memory_allocated() / 1e9, 2),
+        )
+
+
+class Analysis:
+    """One run folder: its request, its ``raw/`` results and its receipts."""
+
+    def __init__(self, run_dir: Path):
+        self.dir = run_dir
+        self.request = json.loads(
+            (run_dir / "request.json").read_text(encoding="utf-8")
+        )
+        self.video = run_dir / "video.mp4"
+        info = self.request["video"]
+        self.info = info
+        self.width, self.height, self.frames = (
+            int(info["width"]),
+            int(info["height"]),
+            int(info["frames"]),
+        )
+        self.raw = run_dir / "raw"
+        self.raw.mkdir(exist_ok=True)
+        path = self.raw / "receipts.json"
+        self.receipts: dict = json.loads(path.read_text()) if path.is_file() else {}
+
+    def lacks(self, name: str) -> bool:
+        return not (self.raw / name).is_file()
+
+    def save_receipts(self) -> None:
+        (self.raw / "receipts.json").write_text(json.dumps(self.receipts, indent=1))
+
+
 def run(
-    run_dir: Path, *, sam31_checkpoint: str, sam3_source: str | None, body_dir: str, dinov3_weights: str, package: bool = False
+    run_dir: Path,
+    *,
+    sam31_checkpoint: str,
+    sam3_source: str | None,
+    body_dir: str,
+    dinov3_weights: str,
+    package: bool = False,
+) -> None:
+    run_many(
+        [run_dir],
+        sam31_checkpoint=sam31_checkpoint,
+        sam3_source=sam3_source,
+        body_dir=body_dir,
+        dinov3_weights=dinov3_weights,
+        package=package,
+    )
+
+
+def run_many(
+    run_dirs: list[Path],
+    *,
+    sam31_checkpoint: str,
+    sam3_source: str | None,
+    body_dir: str,
+    dinov3_weights: str,
+    package: bool = False,
 ) -> None:
     import numpy as np
-
-    request = json.loads((run_dir / "request.json").read_text(encoding="utf-8"))
-    video = run_dir / "video.mp4"
-    info = request["video"]
-    width, height, frames = int(info["width"]), int(info["height"]), int(info["frames"])
-    raw = run_dir / "raw"
-    raw.mkdir(exist_ok=True)
-    receipts: dict = {}
-    receipts_path = raw / "receipts.json"
-    if receipts_path.is_file():
-        receipts = json.loads(receipts_path.read_text())
-
     import torch
 
     from .device import device_name, pick_device, release_memory
 
+    runs = [Analysis(folder) for folder in run_dirs]
+    single = len(runs) == 1
     device = pick_device()
-    receipts["gpu"] = device_name(device)
-    receipts["torch"] = torch.__version__
-    receipts["node"] = os.environ.get("NODE_NAME")
+    for a in runs:
+        a.receipts.update(
+            gpu=device_name(device),
+            torch=torch.__version__,
+            node=os.environ.get("NODE_NAME"),
+        )
+    failed: dict[Path, str] = {}
 
-    def save_receipts() -> None:
-        receipts_path.write_text(json.dumps(receipts, indent=1))
+    def each(
+        stage: str, todo: list[Analysis], work: Callable[[Analysis], None]
+    ) -> None:
+        """``work`` on each analysis still standing; a failure only stops its own."""
+        for a in todo:
+            if a.dir in failed:
+                continue
+            if not single:
+                emit("analysis", run=a.dir.name, stage=stage)
+            try:
+                work(a)
+            except Exception as error:
+                if single:
+                    raise
+                failed[a.dir] = f"{stage}: {type(error).__name__}: {error}"
+                emit("error", run=a.dir.name, message=failed[a.dir])
+                traceback.print_exc()
 
     # 1. People: SAM 3.1 video tracking.
-    tracks_path = raw / "tracks.jsonl.gz"
-    if not tracks_path.is_file():
+    todo = [a for a in runs if a.lacks("tracks.jsonl.gz")]
+    for max_people in sorted({int(a.request.get("max_people", 64)) for a in todo}):
         from .tracking import build_predictor, track_video
 
         emit("stage", stage="tracking", state="loading")
         predictor = build_predictor(
-            sam31_checkpoint,
-            sam3_source,
-            max_objects=int(request.get("max_people", 64)),
+            sam31_checkpoint, sam3_source, max_objects=max_people
         )
-        emit("stage", stage="tracking", state="running", total=frames)
-        result = track_video(
-            predictor,
-            video,
-            tracks_path,
-            prompt=request.get("prompt", "person"),
-            frame_count=frames,
-            width=width,
-            height=height,
-            header={"fps": info["fps"], "frames": frames, "max_people": request.get("max_people", 64)},
-            on_frame=Progress("tracking"),
+
+        def track(a: Analysis, predictor=predictor) -> None:
+            emit("stage", stage="tracking", state="running", total=a.frames)
+            result = track_video(
+                predictor,
+                a.video,
+                a.raw / "tracks.jsonl.gz",
+                prompt=a.request.get("prompt", "person"),
+                frame_count=a.frames,
+                width=a.width,
+                height=a.height,
+                header={
+                    "fps": a.info["fps"],
+                    "frames": a.frames,
+                    "max_people": a.request.get("max_people", 64),
+                },
+                on_frame=Progress("tracking"),
+            )
+            a.receipts["tracking"] = {
+                **result,
+                "model": "facebook/sam3.1 sam3.1_multiplex.pt",
+            }
+            a.save_receipts()
+            emit("stage", stage="tracking", state="done", **result)
+
+        each(
+            "tracking",
+            [a for a in todo if int(a.request.get("max_people", 64)) == max_people],
+            track,
         )
-        receipts["tracking"] = {**result, "model": "facebook/sam3.1 sam3.1_multiplex.pt"}
-        save_receipts()
-        del predictor
+        # ``track`` holds the predictor too: both must go to free the GPU.
+        del track, predictor
         release_memory(device)
+        emit_memory("tracking", device)
         # SAM 3's constructors enter bf16 autocast "for the entire process" and
         # never leave it; nothing after tracking should run under it.
         torch.set_autocast_enabled("cuda", False)
-        emit("stage", stage="tracking", state="done", **result)
 
     from ..tracks import read_tracks
 
-    tracks = read_tracks(tracks_path)
-
     # 2. The (fixed) camera's focal length, which the body model needs: the
     # calibrated one when given, else measured from the picture.
-    camera_path = raw / "camera.json"
-    if not camera_path.is_file():
+    def lens(a: Analysis) -> None:
         from .lens import estimate_focal
 
         emit("stage", stage="camera", state="running")
-        given = request.get("focal")
-        if given:  # in pixels of the uploaded video, which normalization may have resized
-            focal, source, samples = float(given["pixels"]) * width / float(given["width"]), "given", []
+        given = a.request.get("focal")
+        if (
+            given
+        ):  # in pixels of the uploaded video, which normalization may have resized
+            focal, source, samples = (
+                float(given["pixels"]) * a.width / float(given["width"]),
+                "given",
+                [],
+            )
         else:
             weights = os.environ.get("MOGE_WEIGHTS")
-            focal, source, samples = estimate_focal(video, frames, width, height, Path(weights) if weights else None, device)
-        K = [[focal, 0.0, width / 2.0], [0.0, focal, height / 2.0], [0.0, 0.0, 1.0]]
-        camera_path.write_text(json.dumps({"K": K, "source": source, "samples": samples}))
-        receipts["camera"] = {"focal": round(focal, 1), "source": source, "samples": samples}
-        save_receipts()
-        emit("stage", stage="camera", state="done", focal=round(focal, 1), source=source)
-    cam_int = np.asarray(json.loads(camera_path.read_text())["K"], dtype=np.float32)
+            focal, source, samples = estimate_focal(
+                a.video,
+                a.frames,
+                a.width,
+                a.height,
+                Path(weights) if weights else None,
+                device,
+            )
+        K = [[focal, 0.0, a.width / 2.0], [0.0, focal, a.height / 2.0], [0.0, 0.0, 1.0]]
+        (a.raw / "camera.json").write_text(
+            json.dumps({"K": K, "source": source, "samples": samples})
+        )
+        a.receipts["camera"] = {
+            "focal": round(focal, 1),
+            "source": source,
+            "samples": samples,
+        }
+        a.save_receipts()
+        emit(
+            "stage", stage="camera", state="done", focal=round(focal, 1), source=source
+        )
+
+    each("camera", [a for a in runs if a.lacks("camera.json")], lens)
 
     # 3. Bodies: SAM 3D Body for every tracked person.
-    bodies_path = raw / "bodies.npz"
-    if not bodies_path.is_file():
+    todo = [a for a in runs if a.lacks("bodies.npz") and a.dir not in failed]
+    if todo:
         from .bodies import load_model, merge_chunks, reconstruct_bodies
 
         emit("stage", stage="bodies", state="loading")
         estimator = load_model(body_dir, device)
-        emit("stage", stage="bodies", state="running", total=frames)
-        result = reconstruct_bodies(
-            estimator,
-            video,
-            tracks.frames,
-            raw / "bodies",
-            width=width,
-            height=height,
-            cam_int=cam_int,
-            min_height=float(request.get("min_person_height", 48)),
-            device=device,
-            on_frame=Progress("bodies"),
-        )
-        rows = merge_chunks(raw / "bodies", bodies_path)
-        receipts["bodies"] = {**result, "rows": rows, "model": "facebook/sam-3d-body-dinov3"}
-        save_receipts()
-        del estimator
+
+        def bodies(a: Analysis) -> None:
+            cam_int = np.asarray(
+                json.loads((a.raw / "camera.json").read_text())["K"], dtype=np.float32
+            )
+            emit("stage", stage="bodies", state="running", total=a.frames)
+            result = reconstruct_bodies(
+                estimator,
+                a.video,
+                read_tracks(a.raw / "tracks.jsonl.gz").frames,
+                a.raw / "bodies",
+                width=a.width,
+                height=a.height,
+                cam_int=cam_int,
+                min_height=float(a.request.get("min_person_height", 48)),
+                device=device,
+                on_frame=Progress("bodies"),
+            )
+            rows = merge_chunks(a.raw / "bodies", a.raw / "bodies.npz")
+            a.receipts["bodies"] = {
+                **result,
+                "rows": rows,
+                "model": "facebook/sam-3d-body-dinov3",
+            }
+            a.save_receipts()
+            emit("stage", stage="bodies", state="done", **result)
+
+        each("bodies", todo, bodies)
+        del bodies, estimator
         release_memory(device)
-        emit("stage", stage="bodies", state="done", **result)
+        emit_memory("bodies", device)
 
     # 4. Appearance: what each person looks like, to tell people apart.
-    appearance_path = raw / "appearance.npz"
-    if not appearance_path.is_file():
+    todo = [a for a in runs if a.lacks("appearance.npz") and a.dir not in failed]
+    if todo:
         from .appearance import describe_run
         from .appearance import load_model as load_appearance
 
         emit("stage", stage="appearance", state="loading")
         model = load_appearance(Path(dinov3_weights), device)
-        emit("stage", stage="appearance", state="running", total=frames)
-        result = describe_run(model, run_dir, device=device, on_frame=Progress("appearance"))
-        receipts["appearance"] = {**result, "model": "DINOv3 ViT-H+/16 LVD-1689M (timm/vit_huge_plus_patch16_dinov3.lvd1689m)"}
-        save_receipts()
-        del model
+
+        def appearance(a: Analysis) -> None:
+            emit("stage", stage="appearance", state="running", total=a.frames)
+            result = describe_run(
+                model, a.dir, device=device, on_frame=Progress("appearance")
+            )
+            a.receipts["appearance"] = {
+                **result,
+                "model": "DINOv3 ViT-H+/16 LVD-1689M (timm/vit_huge_plus_patch16_dinov3.lvd1689m)",
+            }
+            a.save_receipts()
+            emit("stage", stage="appearance", state="done", **result)
+
+        each("appearance", todo, appearance)
+        del appearance, model
         release_memory(device)
-        emit("stage", stage="appearance", state="done", **result)
 
-    if not package:
+    for a in runs:
+        if a.dir not in failed:
+            a.save_receipts()  # this job's GPU, even when every stage was already done
+    if package:
+        # 5. For a runner that computes elsewhere: one archive per analysis to bring back.
+        emit("stage", stage="packing", state="running")
+
+        def pack(a: Analysis) -> None:
+            bundle, partial = a.dir / "out.tar", a.dir / "out.tar.part"
+            with tarfile.open(partial, "w") as archive:
+                for name in RESULTS:
+                    if not a.lacks(name):
+                        archive.add(a.raw / name, arcname=f"raw/{name}")
+            partial.replace(bundle)
+            if single:
+                emit("done", package=bundle.name, size=bundle.stat().st_size)
+
+        each("packing", runs, pack)
+    if failed:
+        raise RuntimeError(
+            f"{len(failed)} of {len(runs)} analyses failed: "
+            + "; ".join(f"{p.name} ({m})" for p, m in failed.items())
+        )
+    if not (package and single):
         emit("done")
-        return
-
-    # 5. For a runner that computes elsewhere: one archive to bring back.
-    emit("stage", stage="packing", state="running")
-    bundle = run_dir / "out.tar"
-    partial = run_dir / "out.tar.part"
-    with tarfile.open(partial, "w") as archive:
-        for name in ("tracks.jsonl.gz", "camera.json", "bodies.npz", "appearance.npz", "receipts.json"):
-            path = raw / name
-            if path.is_file():
-                archive.add(path, arcname=f"raw/{name}")
-    partial.replace(bundle)
-    emit("done", package=bundle.name, size=bundle.stat().st_size)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-dir", type=Path, required=True)
-    parser.add_argument("--sam31-checkpoint", default=os.environ.get("SAM31_CHECKPOINT"))
+    parser.add_argument(
+        "--run-dir",
+        type=Path,
+        action="append",
+        required=True,
+        help="an analysis folder; repeat for several",
+    )
+    parser.add_argument(
+        "--sam31-checkpoint", default=os.environ.get("SAM31_CHECKPOINT")
+    )
     parser.add_argument("--sam3-source", default=os.environ.get("SAM3_SOURCE") or None)
     parser.add_argument("--body-dir", default=os.environ.get("SAM3D_BODY_DIR"))
     parser.add_argument("--dinov3-weights", default=os.environ.get("DINOV3_WEIGHTS"))
-    parser.add_argument("--package", action="store_true", help="also write out.tar with the results")
+    parser.add_argument(
+        "--package", action="store_true", help="also write out.tar with the results"
+    )
     args = parser.parse_args()
     try:
-        run(
+        run_many(
             args.run_dir,
             sam31_checkpoint=args.sam31_checkpoint,
             sam3_source=args.sam3_source,

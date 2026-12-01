@@ -675,11 +675,15 @@ def annotated_only(gt: dict, predictions: list[list[dict]], mm) -> list[list[dic
 
 
 def tracking(
-    sequences: dict[int, tuple[dict, list[list[dict]]]], filtered: bool = False
+    sequences: dict[int, tuple[dict, list[list[dict]]]],
+    filtered: bool = False,
+    max_iou: float = 0.99,
 ) -> dict:
     """IDs, MOTA and IDF1 over all sequences (py-motmetrics) and HOTA, DetA and
     AssA (TrackEval), combined over sequences and averaged per sequence;
-    ``sequences`` holds each sequence's ``(tracking gt, per-frame boxes)``."""
+    ``sequences`` holds each sequence's ``(tracking gt, per-frame boxes)``.
+    ``max_iou`` is py-motmetrics' largest matching distance, 1 - IoU (T3DP's
+    MuPoTS protocol keeps 0.99)."""
     import motmetrics as mm
 
     # TrackEval still uses the removed numpy aliases, and py-motmetrics 1.4
@@ -716,8 +720,10 @@ def tracking(
             truth = np.asarray(gt_boxes, dtype=float).reshape(-1, 4)
             boxes = _xywh([p["box"] for p in preds])
             pids = [column[p["id"]] for p in preds]
-            cost = mm.distances.iou_matrix(truth, boxes, max_iou=0.99)
+            cost = mm.distances.iou_matrix(truth, boxes, max_iou=max_iou)
             acc.update(list(gt_new), pids, cost)
+            # HOTA sweeps its own IoU thresholds (0.05 to 0.95) over plain IoU
+            cost = mm.distances.iou_matrix(truth, boxes, max_iou=1.0)
             cost = np.nan_to_num(cost, nan=1.0)
             g = np.zeros(len(gt_ids), dtype=bool)
             p = np.zeros(len(ids), dtype=bool)

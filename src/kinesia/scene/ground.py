@@ -36,13 +36,26 @@ class Plane:
         return points @ self.normal + self.offset
 
 
+NEAR = 5.0  # metres: up to here a foot's height on the floor is known to ``threshold``
+FAR_FACTOR = 2.0  # beyond, the tolerance grows with distance, up to this many times
+
+
 def fit_plane(points: np.ndarray, threshold: float = 0.12, iterations: int = 800, seed: int = 0) -> tuple[Plane, np.ndarray]:
-    """Robust plane through ``points`` (M, 3); returns the plane and its inliers."""
+    """Robust plane through ``points`` (M, 3); returns the plane and its inliers.
+
+    A body's depth from one image errs in proportion to its distance, and so
+    does the height of its feet: a fixed tolerance either drops every far
+    foot or lets near ones tilt the plane. Beyond ``NEAR`` metres the
+    tolerance grows with distance (capped, so a jump still stands out), and
+    the final fit weighs each foot by how precisely it is known.
+    Candidates are ranked by truncated squared error (MSAC).
+    """
     rng = np.random.default_rng(seed)
     points = np.asarray(points, dtype=np.float64)
     if len(points) < 3:
         raise ValueError("not enough foot points to find the floor")
-    best_inliers, best_count = None, -1
+    tolerance = threshold * np.clip(np.linalg.norm(points, axis=1) / NEAR, 1.0, FAR_FACTOR)
+    best_inliers, best_cost = None, np.inf
     for _ in range(iterations):
         a, b, c = points[rng.choice(len(points), 3, replace=False)]
         normal = np.cross(b - a, c - a)
@@ -50,14 +63,16 @@ def fit_plane(points: np.ndarray, threshold: float = 0.12, iterations: int = 800
         if norm < 1e-9:
             continue
         normal /= norm
-        distance = np.abs((points - a) @ normal)
-        inliers = distance < threshold
-        count = int(inliers.sum())
-        if count > best_count:
-            best_count, best_inliers = count, inliers
+        scaled = ((points - a) @ normal) / tolerance
+        # MSAC: a plane is judged by how closely it fits, not only by how many
+        # points it touches, so a tilted plane cannot win by grazing far jumps
+        cost = float(np.minimum(scaled**2, 1.0).sum())
+        if cost < best_cost:
+            best_cost, best_inliers = cost, np.abs(scaled) < 1.0
     chosen = points[best_inliers]
-    centroid = chosen.mean(axis=0)
-    _, _, vt = np.linalg.svd(chosen - centroid)
+    weight = 1.0 / tolerance[best_inliers] ** 2
+    centroid = (chosen * weight[:, None]).sum(axis=0) / weight.sum()
+    _, _, vt = np.linalg.svd((chosen - centroid) * np.sqrt(weight)[:, None])
     normal = vt[-1]
     offset = -float(centroid @ normal)
     if offset < 0:  # orient the normal towards the camera (origin)
