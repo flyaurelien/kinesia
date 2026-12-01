@@ -5,8 +5,9 @@
 <p align="center">
   <a href="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: CC0-1.0" src="https://img.shields.io/badge/license-CC0--1.0-lightgrey.svg"></a>
-  <a href="#4-evaluation"><img alt="MuPoTS-3D: 3DPCK 93.4" src="https://img.shields.io/badge/MuPoTS--3D-3DPCK%2093.4-2b7bba.svg"></a>
-  <a href="#4-evaluation"><img alt="MuPoTS-3D: HOTA 82.4" src="https://img.shields.io/badge/MuPoTS--3D-HOTA%2082.4-2b7bba.svg"></a>
+  <a href="#2-results"><img alt="MuPoTS-3D: 3DPCK 93.4" src="https://img.shields.io/badge/MuPoTS--3D-3DPCK%2093.4-2b7bba.svg"></a>
+  <a href="#2-results"><img alt="MuPoTS-3D: HOTA 82.4" src="https://img.shields.io/badge/MuPoTS--3D-HOTA%2082.4-2b7bba.svg"></a>
+  <a href="#2-results"><img alt="BEDLAM: 15 ID switches" src="https://img.shields.io/badge/BEDLAM-15%20ID%20switches-2b7bba.svg"></a>
 </p>
 
 <p align="center">
@@ -21,42 +22,32 @@ Source video by Khanh Hoang Minh on
 
 ## Abstract
 
-Recent foundation models reconstruct a 3D human body from one image
+Per-image foundation models reconstruct a 3D body from one image
 ([SAM 3D Body](https://github.com/facebookresearch/sam-3d-body)) and follow
 objects through a video ([SAM 3.1](https://github.com/facebookresearch/sam3)),
-but neither gives motion capture: bodies jitter from frame to frame, feet
-slide, every person floats at their own guessed depth, and identities are
-lost when people cross. Kinesia is an open-source pipeline that turns these
-per-image models into a video system. It follows everyone in a clip, keeps
-one identity per person through occlusions, places all bodies on one shared
-floor, and solves each trajectory under foot contact and gravity. No model is
-trained or fine-tuned.
+but their output is not motion capture: bodies jitter, feet slide, each person
+sits at their own guessed depth, and identities break when people cross.
+Kinesia turns them into a video system: one identity per person through
+occlusions, all bodies on one shared floor, and each trajectory solved under
+foot contact and gravity. No model is trained or fine-tuned.
 
-On **MuPoTS-3D** and **CMU Panoptic**, scored with published measures
-against 29 published methods and against SAM-Body4D run with the same code,
-Kinesia has the highest 3DPCK published on MuPoTS-3D with a missed person
-counted as wrong (93.4; next 89.9) and keeps every identity through its
-occlusions (IDF1 99.9, HOTA 82.4, unannotated bystanders left out as TRACE
-does; best published 97.4 and 71.3). On **BEDLAM** it switches identities
-least (15 in 250 videos; DETRAM 37), and its pose trails the methods
-trained on BEDLAM's renders (MPJPE 66.6 mm; DETRAM 48.7).
-Against SAM-Body4D, built on the same models, it jitters ten times less and
-its feet slide seven times less. Absolute placement is the weak point: about half
-of the root error is one scale per scene, which a focal length estimated
-from the image cannot fix. Analysis takes about 0.8 s per frame on
-one NVIDIA A100 with four people in the picture. The result opens in a web viewer with
-per-person distance, speed, jumps and joint angles, exported as CSV or JSON.
+Scored end to end on four benchmarks with their published measures, against
+34 published methods, Kinesia ranks first on MuPoTS-3D 3D pose (3DPCK 93.4)
+and tracking (IDF1 99.9, HOTA 82.4), on CMU Panoptic under both published
+scoring codes (MPJPE 94.0 and 73.6 mm), and on BEDLAM identity switches (15;
+next best 37). It is behind methods trained on the test domain on BEDLAM pose
+(MPJPE 66.6 against 48.7 mm) and TrackID3x3 (TI-HOTA 72.0 against 85.5), and
+on absolute placement (MuPoTS-3D MRPE 405 mm, 4th of 7).
 
 ## Contents
 
 1. [Examples](#1-examples)
-2. [Quick start](#2-quick-start)
+2. [Results](#2-results)
 3. [Method](#3-method)
-4. [Evaluation](#4-evaluation)
+4. [Installation and use](#4-installation-and-use)
 5. [Compute](#5-compute)
-6. [Using Kinesia](#6-using-kinesia)
-7. [Limitations](#7-limitations)
-8. [Models, citation and license](#8-models-citation-and-license)
+6. [Limitations](#6-limitations)
+7. [Models, citation and license](#7-models-citation-and-license)
 
 ## 1. Examples
 
@@ -66,139 +57,104 @@ per-person distance, speed, jumps and joint angles, exported as CSV or JSON.
 <td width="50%"><img src="docs/dance-group.webp" width="100%" alt="Five dancers on a court at night (left) and their five 3D bodies in their own colours (right)."></td>
 </tr>
 <tr>
-<td><sub><b>Street dance, solo.</b> Fast turns and kicks; the figures painted on the wall are left out.</sub></td>
-<td><sub><b>Street dance, five dancers.</b> Each keeps one identity for the whole clip.</sub></td>
+<td><sub><b>Street dance, solo.</b> Fast turns and kicks; figures painted on the wall are left out.</sub></td>
+<td><sub><b>Street dance, five dancers.</b> One identity each for the whole clip.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/football.webp" width="100%" alt="An amateur football game with about fifteen players in bibs (left) and the players as 3D bodies (right)."></td>
 <td><img src="docs/cooking.webp" width="100%" alt="A cook mixing a batter behind a kitchen counter (left) and his full 3D body, legs included (right)."></td>
 </tr>
 <tr>
-<td><sub><b>Amateur football, about fifteen players</b> crossing, hiding each other and leaving the picture.</sub></td>
-<td><sub><b>Cooking.</b> The counter hides the legs: the body model predicts them.</sub></td>
+<td><sub><b>Amateur football,</b> about fifteen players crossing and leaving the picture.</sub></td>
+<td><sub><b>Cooking.</b> The counter hides the legs; the body model predicts them.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/sprint-start.webp" width="100%" alt="Two sprinters leaving the starting position on a track (left) and their two 3D bodies (right)."></td>
 <td><img src="docs/squat-coaching.webp" width="100%" alt="A woman squatting with a barbell while her coach watches from behind (left) and both 3D bodies (right)."></td>
 </tr>
 <tr>
-<td><sub><b>Sprint start.</b> Two athletes, each with their own joint angles and speed.</sub></td>
-<td><sub><b>Barbell squat.</b> Knee and hip flexion through every repetition; the coach is half hidden.</sub></td>
+<td><sub><b>Sprint start.</b> Two athletes, each with joint angles and speed.</sub></td>
+<td><sub><b>Barbell squat.</b> Knee and hip flexion per repetition; the coach is half hidden.</sub></td>
 </tr>
 </table>
 
-<sub>Source videos from Mixkit and Pexels; credits in [section 8](#8-models-citation-and-license).</sub>
+<sub>Source videos from Mixkit and Pexels; credits in [section 7](#7-models-citation-and-license).</sub>
 
-## 2. Quick start
+## 2. Results
 
-After cloning, three commands, the same on Linux, Windows and macOS. Setup looks at the
-machine and installs what it can run:
+**Setup.** Kinesia runs in its default configuration on the raw test videos:
+focal length estimated from the image, no ground-truth boxes, no tuning on any
+benchmark. Each value is one run over the whole test set, scored with the
+published measure ported from its reference code; published values are copied
+from the papers' tables. SAM-Body4D ([Gao et al., 2025](https://arxiv.org/abs/2512.08406)),
+the open-source video pipeline built on the same models, publishes no numbers
+and is run here with the same scoring code.
 
-```bash
-git clone https://github.com/flyaurelien/kinesia.git && cd kinesia
-uv sync --frozen        # Python 3.12 virtual environment in .venv, from the lock file
-uv run kinesia setup    # models, GPU packages when a CUDA GPU is found, web app; ends with a report
-uv run kinesia app      # http://127.0.0.1:4001
-```
+<p align="center"><img src="docs/benchmark.png" width="100%" alt="Seven bar charts. (a) MuPoTS-3D 3DPCK, all people: Kinesia 93.4, SAM-Body4D 92.9, InterMesh 89.9, SAT-HMR 89.0, down to LCR-Net 53.8. (b) MuPoTS-3D IDF1: Kinesia 99.9, SAM-Body4D 99.2, DETRAM 97.4, CoMotion 95.9, TRACE 93.4, ByteTrack 84.6, PHALP 81.4, T3DP 79.1. (c) MuPoTS-3D jitter: Kinesia 21.3, SAM-Body4D 222.4, ground truth 60.8. (d) CMU Panoptic MPJPE with CRMH's code: Kinesia 94.0, BEV 127.5, 3DCrowdNet 127.6, CRMH 143.2. (e) TrackID3x3 TI-HOTA: CAMELTrack with rules 85.5, RAM 75.1, Kinesia 72.0, CoMotion 42.2, 4DHumans 5.2. (f) BEDLAM ID switches, log scale: Kinesia 15, DETRAM 37, MaQ 128, Multi-HMR with ByteTrack 515, CoMotion 885, SMPLer-X with ByteTrack 1660. (g) BEDLAM MPJPE: DETRAM 48.7, CoMotion 55.4, Kinesia 66.6, MaQ 79.9, Multi-HMR with ByteTrack 81.6, SMPLer-X with ByteTrack 119.2."></p>
 
-| Machine | View analyses, build 3D scenes | Analyse a new video |
-| --- | :---: | :---: |
-| Linux, NVIDIA GPU with 32 GB or more | yes | yes (tested: A100 40 GB) |
-| Windows, NVIDIA GPU with 32 GB or more | yes | expected, not yet tested; WSL2 is the safer route |
-| macOS, or any machine without an NVIDIA GPU | yes | no |
+<p align="center"><sub><b>Figure 1.</b> One panel per headline measure, best at the top. Dark blue: Kinesia; mid grey: run here with the same scoring code; light grey: as published.</sub></p>
 
-Analysing a video needs CUDA: SAM 3.1's tracker and SAM 3D Body's body model
-do not run on Apple's Metal backend today (MoGe-2 and DINOv3 do). On such a
-machine `kinesia setup` installs the viewer and the scene build only, and
-`kinesia doctor` says so; analyses made on a GPU machine can be copied into
-`output/` and opened there.
+**Table 1. All results.** Rank: Kinesia's place among the methods that report
+the measure on that benchmark, Kinesia and SAM-Body4D included; ties share a
+rank. † run here; * trained on the benchmark's own data or domain.
 
-**Requirements:** [`uv`](https://docs.astral.sh/uv/), `git`, `ffmpeg` and
-Node.js 24 on the `PATH`. SAM 3.1 and SAM 3D Body are gated: accept their
-licenses on Hugging Face ([facebook/sam3.1](https://huggingface.co/facebook/sam3.1),
-[facebook/sam-3d-body-dinov3](https://huggingface.co/facebook/sam-3d-body-dinov3))
-and run `uv run hf auth login` before `kinesia setup`.
+| Benchmark | Measure | Kinesia | Best other method | Rank |
+| --- | --- | ---: | --- | :---: |
+| **MuPoTS-3D**<br><sub>20 sequences, 2–3 annotated people</sub> | 3DPCK, all annotated people (%) ↑ | **93.4** | 92.9 SAM-Body4D†; 89.9 InterMesh | **1 / 18** |
+| | 3DPCK, matched people (%) ↑ | 93.6 | 95.5 NLF-L* | 3 / 17 |
+| | MPJPE (mm) ↓ | **94.0** | 94.3 SAM-Body4D† | **1 / 2** |
+| | PCOD, depth order (%) ↑ | **99.6** | 99.3 SAM-Body4D†; 97.0 SMAP | **1 / 7** |
+| | MRPE, root position (mm) ↓ | 405 | 252 Veges & Lorincz | 4 / 7 |
+| | 3DPCK_abs (%) ↑ | 7.8 | 50.9 POTR-3D | 4 / 5 |
+| | IDF1 (%) ↑ | **99.9** | 99.2 SAM-Body4D†; 97.4 DETRAM | **1 / 8** |
+| | HOTA (%) ↑ | **82.4** | 80.7 SAM-Body4D†; 71.3 DETRAM | **1 / 8** |
+| | ID switches ↓ | **0** | 0 TRACE, CoMotion, DETRAM, SAM-Body4D† | **1 / 8** |
+| | Jitter (10 m/s³) ↓ | **21** | 222 SAM-Body4D† | **1 / 2** |
+| | Foot sliding (mm) ↓ | **3.9** | 28.2 SAM-Body4D† | **1 / 2** |
+| **CMU Panoptic**<br><sub>16 clips, 3–7 people</sub> | MPJPE, CRMH's code (mm) ↓ | **94.0** | 127.5 BEV†; 127.6 3DCrowdNet | **1 / 4** |
+| | MPJPE, BEV's code (mm) ↓ | **73.6** | 109.5 BEV | **1 / 2** |
+| | MPJPE, code not named (mm) ↓ | 73.6–94.0 | 75.9 InterMesh | 1–7 / 13 |
+| | MRPE (mm) ↓ | **307** | 355 Multi-HMR | **1 / 4** |
+| | PCOD (%) ↑ | **99.8** | 98.5 Multi-HMR | **1 / 4** |
+| **TrackID3x3 Indoor**<br><sub>42 basketball clips, 6 players</sub> | TI-HOTA (%) ↑ | 72.0 | 85.5 CAMELTrack + rules* | 3 / 5 |
+| **BEDLAM**<br><sub>250 rendered videos, 3–8 people</sub> | ID switches ↓ | **15** | 37 DETRAM* | **1 / 6** |
+| | IDF1 (%) ↑ | 95.4 | 99.4 DETRAM* | 4 / 6 |
+| | MOTA (%) ↑ | 90.8 | 99.2 DETRAM* | 5 / 6 |
+| | MPJPE (mm) ↓ | 66.6 | 48.7 DETRAM* | 3 / 6 |
+| | PA-MPJPE (mm) ↓ | 48.2 | 24.5 CoMotion* | 5 / 6 |
+| | PVE, vertices (mm) ↓ | 64.4 | 56.3 DETRAM* | 3 / 6 |
 
-Choose **New analysis**, drop a video, and the page follows the analysis
-(prepare, tracking, camera, bodies, appearance, 3D scene) and opens the
-viewer when it is ready. The same from the command line:
+<sub>
+MuPoTS-3D and BEDLAM tracking leave unannotated people out, as TRACE does; BEDLAM's labels omit people cut off at the picture's edges.
+MuPoTS-3D MPJPE: the published values are not comparable (NLF-L predicts the benchmark's own joints; Veges & Lorincz count occluded poses).
+MRPE on MuPoTS-3D: Veges & Lorincz count every pose, the occluded ones included.
+Panoptic, code not named: Kinesia's two values bracket the twelve papers that do not say which scoring code they use.
+Multi-HMR's MRPE and PCOD are without the camera, like Kinesia's; with it, 110 mm and 99.5.
+TrackID3x3: the baseline's detector produced the annotated boxes; with the annotations' box margin, learnt on the other clips, Kinesia scores 83.9.
+BEDLAM: DETRAM, CoMotion and MaQ train on BEDLAM; SAM 3D Body does not.
+</sub>
 
-```bash
-uv run kinesia new input/match.mp4 --name "Sunday match"   # prints the run id
-uv run kinesia process <run-id>                            # GPU stages, then the 3D scene
-```
+**Where Kinesia is behind, measured causes.**
 
-## 3. Method
+- **Absolute placement** (MuPoTS-3D MRPE 405 mm, 3DPCK_abs 7.8). About half
+  of the root error is one scale per scene: rescaling each sequence by one
+  factor (N-MRPE) brings it to 213 mm, level with Veges & Lorincz (221). With
+  the camera's calibrated focal length (`--focal`), MRPE is 249 mm.
+- **BEDLAM pose** (MPJPE 66.6 against 48.7 mm). The per-frame estimate of SAM
+  3D Body scores the same, so the gap is the body model's, not the video
+  stage's. Joints outside the picture (19%) err by 70.7 mm against 41.3 inside;
+  MoGe-2 reads the renders' focal length 28–38% short (with the true one,
+  MPJPE 69.4 → 64.6 mm on six videos); bodies come out 4% small.
+- **TrackID3x3** (72.0 against 85.5). Every player keeps the right label (249
+  of 252 first-frame matches); the loss is position. Kinesia's box is the
+  person's mask, whose bottom sits about 3 px above the annotated box, some
+  20 cm on the far side of the court.
 
-```mermaid
-flowchart LR
-    A[Video] --> B["SAM 3.1<br/>masks of everyone,<br/>followed through the clip"]
-    B --> C["MoGe-2<br/>focal length"]
-    C --> D["SAM 3D Body<br/>one body per person<br/>and frame"]
-    D --> E["DINOv3<br/>appearance"]
-    E --> F["Scene build (CPU)<br/>identities · floor · contact and flight · foot lock"]
-    F --> G["Web viewer<br/>and measurements"]
-```
+<details>
+<summary><b>Full tables</b></summary>
 
-The four models run once, in that order, on the GPU. Everything Kinesia adds
-is in the scene build, which is deterministic and needs only the CPU:
-
-1. **Identities.** SAM 3.1 follows each mask with its video memory. Masks
-   that slide onto someone else during an occlusion are cut where they
-   change; pieces are joined again by appearance (DINOv3 features of head,
-   torso and legs, and clothing colours), with a score calibrated on each
-   video: the same mask seconds apart is one person, two people seen together
-   are two. Never two people seen at once, never faster than a sprint.
-2. **One body shape per person**, the median over their clearest views, and
-   joint rotations filtered without lag (One Euro filter).
-3. **One shared floor.** A single camera judges depth poorly. One floor is
-   fitted under everybody's feet and each person is slid along their camera
-   ray until their feet meet it: their image does not move, only the depth
-   error goes away.
-4. **Contact and flight.** Each person's path is solved once for the whole
-   clip, as a least-squares problem: close to the image, planted feet held
-   still, constant velocity across the floor and free fall while airborne.
-5. **Foot lock.** Legs are bent by inverse kinematics so that planted feet
-   hold one spot and never sink into the floor.
-6. **Cleaning.** Spectators whose feet never reach the floor, figures painted
-   on walls and masks that swallow a neighbour are left out.
-
-## 4. Evaluation
-
-### 4.1 Setup
-
-Kinesia is scored as it runs by default: end to end on the raw videos, with
-the focal length estimated from the image, no ground-truth boxes and no
-tuning on the benchmarks. Three multi-person benchmarks with 3D ground truth
-are used: **MuPoTS-3D** (Mehta et al., 3DV 2018; 20 sequences from one fixed
-camera, 2 or 3 annotated people who hide each other, 8,370 frames), **CMU
-Panoptic** (Joo et al.; four social scenes, 3 to 7 people, 16 clips of 600
-frames from two fixed HD cameras) and **BEDLAM** (Black et al., CVPR 2023;
-250 rendered videos of 1 to 8 people, static cameras). **TrackID3x3** adds
-player identities on a basketball court.
-
-Every measure is one that published papers report, ported from its reference
-implementation (protocol below), and published values are copied from the
-papers' tables. **SAM-Body4D** ([Gao et al., 2025](https://arxiv.org/abs/2512.08406)),
-the closest open-source video pipeline built on the same models, is run here
-with the same scoring code; its authors publish no numbers, and SAM 3.1
-stands in for its gated SAM 3 checkpoint. Tables give means over sequences
-or clips, as papers do; the 95% bootstrap intervals behind them (10,000
-resamples, paired) are in `docs/benchmark/` and quoted where a conclusion
-rests on one. Kinesia analyses at most 30 frames per second and interpolates
-in between: pose and tracking are scored on every frame, placement and
-motion on the analysed frames. Best value in bold; values marked with a
-letter are counted differently and left out of that choice, except ᵃ, a
-stricter count.
-
-### 4.2 MuPoTS-3D
-
-<p align="center"><img src="docs/benchmark-mupots.png" width="100%" alt="Three bar charts on MuPoTS-3D. (a) 3DPCK with a missed person counted as wrong: Kinesia 93.4, SAM-Body4D 92.9, InterMesh 89.9, SAT-HMR 89.0, MA-HMR 87.0, DGG-HMR 86.2, Veges and Lorincz 85.3, Multi-HMR 85.0, POTR-3D 83.7, Moon et al. 81.8, MUG 78.0, SMAP 73.5, 3DCrowdNet 72.7, BEV 70.2, ROMP 69.9, CRMH 69.1, Mehta et al. 65.0, LCR-Net 53.8. (b) Tracking HOTA: Kinesia 82.4, SAM-Body4D 80.7, DETRAM 71.3, CoMotion 69.2, TRACE 65.3, ByteTrack 63.5, PHALP 59.4, T3DP 59.2. (c) IDF1: Kinesia 99.9, SAM-Body4D 99.2, DETRAM 97.4, CoMotion 95.9, TRACE 93.4, ByteTrack 84.6, PHALP 81.4, T3DP 79.1."></p>
-
-<p align="center"><sub><b>Figure 1.</b> MuPoTS-3D. (a) 3DPCK, a missed person counted as wrong. (b, c) Tracking HOTA and IDF1. Dark: Kinesia; mid grey: SAM-Body4D, run here; light grey: as published. Kinesia and SAM-Body4D leave unannotated bystanders out, as TRACE does (Table 2).</sub></p>
-
-**Table 1. Pose and placement on MuPoTS-3D.** 3DPCK and 3DPCK_abs: % of
-joints within 150 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
+**Table 2. MuPoTS-3D, pose and placement.** 3DPCK and 3DPCK_abs: % of joints
+within 150 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
 
 | Method | Venue | 3DPCK ↑ | 3DPCK matched ↑ | MPJPE ↓ | PA-MPJPE ↓ | 3DPCK_abs ↑ | MRPE ↓ | N-MRPE ↓ | PCOD ↑ |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -226,23 +182,11 @@ joints within 150 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
 ᵃ All people, a stricter count than matched people.
 ᵇ Without the camera; 514 and 97.9 with it. ROMP and BEV are without it.
 ᶠ All poses, the occluded ones included; on detected poses only 86.8, 100 and 225, and N-MRPE 189 on visible poses.
-ʰ NLF-L predicts the benchmark's own joints, so this gap includes the difference in joint definitions.
-ʲ Focal length estimated from the image, as for SAM-Body4D; given the camera's (`--focal`), Kinesia scores 22.1 on 3DPCK_abs, 249 on MRPE and 189 on N-MRPE.
-DETRAM (ECCV'26) states 97.8 3DPCK@150 in the text of an ablation, without saying whether missed people count and without a table; it is left out.
+ʰ NLF-L predicts the benchmark's own joints.
+ʲ Focal length estimated from the image; with the camera's (`--focal`): 3DPCK_abs 22.1, MRPE 249, N-MRPE 189.
+DETRAM (ECCV'26) states 97.8 3DPCK@150 in an ablation without saying whether missed people count; left out.
 
-Kinesia has the highest 3DPCK published with missed people counted as
-wrong: 3.5 points above InterMesh and 6.4 above MA-HMR. This accuracy comes
-from SAM 3D Body: SAM-Body4D, on the same model, is not significantly lower
-(Kinesia − SAM-Body4D: +0.5 [−0.4, +1.9]).
-NLF-L, trained on MuCo-3DHP, is ahead on the people it finds. Absolute
-placement is the weak point: 3DPCK_abs is far below POTR-3D and SMAP, and
-MRPE behind Veges & Lorincz and Luvizon et al. N-MRPE, which rescales each
-sequence by one factor, the scale a single image cannot give, brings
-Kinesia to the level of Veges & Lorincz (213 [179, 250] against 221): about
-half of the root error is one scale per scene, not people misplaced against
-each other, as PCOD also shows.
-
-**Table 2. Tracking on MuPoTS-3D.** Boxes and identities of T3DP and PHALP;
+**Table 3. MuPoTS-3D, tracking.** Boxes and identities of T3DP and PHALP;
 HOTA is one figure for the dataset.
 
 | Method | Venue | Unannotated people | IDs ↓ | MOTA ↑ | IDF1 ↑ | HOTA ↑ |
@@ -256,58 +200,29 @@ HOTA is one figure for the dataset.
 | SAM-Body4D, run here | arXiv'25 | left out | **0** | 98.3 | 99.2 | 80.7 |
 | **Kinesia** | | left out | **0** | **99.8** | **99.9** | **82.4** |
 
-Unannotated bystanders are left out as TRACE does "for a fair comparison"
-(TRACE applies the same filter to ByteTrack): Kinesia follows everyone in
-the picture, and MuPoTS-3D annotates only 2 or 3 of them. Kinesia keeps
-every identity through the occlusions of the 20 sequences, and is ahead of
-the best published tracker (DETRAM) by 2.5 IDF1 and 11.1 HOTA points; its
-lead over SAM-Body4D is small (HOTA, mean of sequences: +1.6
-[+0.1, +3.5]). Identities come from SAM 3.1's video tracking, which Kinesia
-keeps. Published HOTA is measured on each system's own boxes, the rows run
-here on boxes drawn from the projected joints. Counting the bystanders as
-errors, Kinesia scores 0, 43.8, 78.0 and 66.4: below T3DP and PHALP on MOTA
-and IDF1, above them on HOTA.
+Published HOTA is measured on each system's own boxes; the rows run here on
+boxes around the projected joints. Counting unannotated bystanders as errors,
+Kinesia scores 0, 43.8, 78.0 and 66.4.
 
-**Table 3. Motion on MuPoTS-3D** (30 fps). No paper publishes these
-measures on MuPoTS-3D, so Kinesia is set beside SAM-Body4D, run here, and
-the ground truth's own jitter.
+**Table 4. MuPoTS-3D, motion** (30 fps). No paper publishes these measures on
+MuPoTS-3D.
 
-| Measure ↓ | SAM-Body4D | **Kinesia** | Kinesia − SAM-Body4D [95% interval] |
-| --- | ---: | ---: | ---: |
-| Jitter (10 m/s³); ground truth 61 | 222 | **21** | −201 [−254, −156] |
-| Accel error (m/s²) | 22.5 | **15.3** | −7.2 [−8.3, −6.1] |
-| MPJVE, pelvis-centred (mm/frame) | 19.5 | **15.8** | −3.7 [−4.3, −3.1] |
-| Foot sliding, ankles (mm) | 28.2 | **3.9** | −24.4 [−34.4, −16.3] |
-| WA-MPJPE100 (mm) | 96.6 | **85.7** | −10.9 [−20.7, −2.3] |
-| W-MPJPE100 (mm) | 137 | **128** | −9 [−31, +9] |
-| RTE (%) | 2.5 | **2.1** | −0.4 [−0.9, +0.1] |
+| Measure ↓ | SAM-Body4D, run here | **Kinesia** |
+| --- | ---: | ---: |
+| Jitter (10 m/s³); ground truth 61 | 222 | **21** |
+| Accel error (m/s²) | 22.5 | **15.3** |
+| MPJVE, pelvis-centred (mm/frame) | 19.5 | **15.8** |
+| Foot sliding, ankles (mm) | 28.2 | **3.9** |
+| WA-MPJPE100 (mm) | 96.6 | **85.7** |
+| W-MPJPE100 (mm) | 137 | **128** |
+| RTE (%) | 2.5 | **2.1** |
 
-<p align="center"><img src="docs/benchmark-motion.png" width="100%" alt="Four bar charts on MuPoTS-3D, SAM-Body4D against Kinesia: jitter 222.4 against 21.3, with the ground truth's own jitter at 60.8; acceleration error 22.5 against 15.3; foot sliding 28.2 against 3.9 mm; W-MPJPE100 137.3 against 128.2 mm."></p>
+Kinesia's jitter is below the ground truth's own (a markerless capture), so
+part of the gain is smoothing below the annotation's noise.
 
-<p align="center"><sub><b>Figure 2.</b> Motion on MuPoTS-3D, Kinesia against SAM-Body4D on the same model. Dashed: the ground truth's own jitter.</sub></p>
-
-Kinesia jitters ten times less than SAM-Body4D and its feet slide seven
-times less; acceleration error falls by a third. Its jitter is below the
-ground truth's own, a markerless capture, so part of that gain is smoothing
-below the annotation's noise. The trajectory in the world frame is better
-once aligned over each 100-frame chunk (WA-MPJPE100); aligned on the first
-two frames only (W-MPJPE100) and over the whole clip (RTE), the differences
-are not significant.
-
-### 4.3 CMU Panoptic
-
-<p align="center"><img src="docs/benchmark-panoptic.png" width="55%" alt="Bar chart of MPJPE on CMU Panoptic, grouped by scoring code. CRMH code: Kinesia 94.0, 3DCrowdNet 127.6, CRMH 143.2. BEV code: Kinesia 73.6, BEV 109.5. Code not named: InterMesh 75.9, MA-HMR 76.3, Multi-HMR 77.3, DGG-HMR 79.2, SIAM 80.6, SAT-HMR 84.2, CoMHR 104.2, Liu and Zhang 105.2, PSVT 105.7, MoPO 108.4, MUG 117.2, ROMP 128.2."></p>
-
-<p align="center"><sub><b>Figure 3.</b> MPJPE on CMU Panoptic, grouped by the scoring code each paper names.</sub></p>
-
-Two published scoring codes give different numbers on this test set. CRMH's
-gives each annotated person the nearest prediction in 3D, at no cost for a
-miss; BEV's matches people in 2D and counts a miss as 150 mm. Both are
-ported: BEV's released predictions score its published 109.5 mm under its
-own code and 127.5 mm under CRMH's. Only CRMH, 3DCrowdNet (CRMH's code) and
-BEV name the code behind their numbers.
-
-**Table 4. CMU Panoptic.** MPJPE and MRPE in mm, PCOD in %.
+**Table 5. CMU Panoptic.** MPJPE and MRPE in mm, PCOD in %. CRMH's code gives
+each annotated person the nearest prediction in 3D, at no cost for a miss;
+BEV's matches in 2D and counts a miss as 150 mm.
 
 | Method | Venue | MPJPE, CRMH code ↓ | MPJPE, BEV code ↓ | MPJPE, code not named ↓ | MRPE ↓ | PCOD ↑ |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -331,78 +246,34 @@ BEV name the code behind their numbers.
 ᵇ Without the camera; 110 and 99.5 with it.
 ᵉ BEV's released predictions, scored here with CRMH's code.
 ⁱ ROMP with its HRNet-32 backbone, the value BEV and Multi-HMR quote.
-Multi-HMR 2 (2026) reports MPJPE divided by detection F1 (81.5) and MuPPet (2026) three sequences only; SMAP (root error 85.5, PCOD 98.4) trains on Panoptic and Luvizon et al. report three sequences (MRPE 217.1). None is comparable.
+Not comparable: Multi-HMR 2 (MPJPE divided by detection F1), MuPPet and Luvizon et al. (three sequences), SMAP (trains on Panoptic).
 
-Kinesia is 34 mm ahead of 3DCrowdNet under CRMH's code and 36 mm ahead of
-BEV under BEV's. Its rank among the papers that do not name their code
-depends on that code: scored BEV's way it is ahead of all of them, scored
-CRMH's way it is behind six (InterMesh to SAT-HMR, 75.9 to 84.2 mm) and
-ahead of the other six. Panoptic annotates every person in the dome, so
-tracking needs no filter.
-
-**Table 5. Kinesia's other measures on CMU Panoptic** (16 clips; no paper
-publishes them on this test set).
+**Table 6. CMU Panoptic, Kinesia's other measures** (no paper publishes them on this test set).
 
 | PA-MPJPE (mm) | Accel (m/s²) | MPJVE (mm/frame) | Jitter (10 m/s³) | Foot sliding (mm) | W-MPJPE100 (mm) | WA-MPJPE100 (mm) | RTE (%) | IDs | MOTA | IDF1 | HOTA |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 55.9 | 4.2 | 4.3 | 14.9 (ground truth 11.0) | 3.4 | 111.1 | 68.3 | 2.0 | 1 | 98.2 | 99.1 | 83.4 |
 
-One identity switch in 16 clips of 3 to 7 people. Jitter stays above the
-ground truth's own (14.9 against 11.0), which comes from 480 views.
-
-### 4.4 TrackID3x3
-
-[TrackID3x3](https://arxiv.org/abs/2503.18282) (Yamada et al., MMSports
-2025) films 3x3 basketball from one fixed camera and asks, at every frame,
-for the court position of the six players and which player each one is
-(offence or defence, and the pair it starts in). Indoor has 42 clips; the
-dataset scores them with TI-HOTA (τ = 1 m), which counts a prediction only
-if it carries the player's label. Kinesia's tracks go through the dataset
-baseline's own steps, in place of its CAMELTrack tracks: the bottom centre
-of each box through the court homography, the baseline's clean-up and
-first-frame labelling, then the official TI-HOTA. Outdoor, which needs
-jersey numbers read, is not run.
-
-**Table 6. TrackID3x3 Indoor** (42 clips, mean ± standard deviation over clips).
+**Table 7. TrackID3x3 Indoor** (42 clips). TI-HOTA counts a court position
+(τ = 1 m) only if it carries the player's label. Kinesia's tracks replace the
+baseline's CAMELTrack tracks in the dataset's own pipeline (box bottom through
+the court homography, the baseline's rules, official TI-HOTA). Outdoor, which
+needs jersey numbers read, is not run.
 
 | Method | Venue | TI-HOTA ↑ | TI-DetA ↑ | TI-AssA ↑ |
 | --- | --- | ---: | ---: | ---: |
 | 4DHumans | ICCV'23 | 5.2 | 4.9 | 5.5 |
 | CoMotion | ICLR'25 | 42.2 | 32.9 | 54.1 |
 | RAM | CVPR'26 | 75.1 | 62.9 | **89.7** |
-| CAMELTrack + rules (dataset baseline)ᵏ | MMSports'25 | **85.5** ± 7.1 | **84.9** | 86.2 |
-| **Kinesia** + the baseline's rules | | 72.0 ± 6.5 | 71.1 | 72.9 |
-| *Kinesia, box margin of the annotations*ᵐ | | *83.9 ± 6.1* | *83.3* | *84.6* |
+| CAMELTrack + rules (dataset baseline)ᵏ | MMSports'25 | **85.5** | **84.9** | 86.2 |
+| **Kinesia** + the baseline's rules | | 72.0 | 71.1 | 72.9 |
+| *Kinesia, box margin of the annotations*ᵐ | | *83.9* | *83.3* | *84.6* |
 
-RAM's and CoMotion's rows are RAM's Table 2, which does not say how court
-positions and labels were obtained.
 ᵏ Its YOLOX detector is the one whose boxes were corrected into the ground truth.
-ᵐ Diagnostic, not the protocol: each box bottom lowered by the margin of the ground-truth boxes (3.4% of the box height), measured on the other 41 clips.
-Without the baseline's ID-switch merging: baseline 84.5, Kinesia 71.8.
+ᵐ Diagnostic, not the protocol: each box bottom lowered by the ground-truth boxes' margin (3.4% of box height), measured on the other 41 clips.
+RAM's and CoMotion's rows are RAM's Table 2, which does not say how court positions and labels were obtained.
 
-Kinesia keeps the right player in every track: six tracks per clip, and
-every first-frame player it matches labelled right (249 of 252). What it loses is position: its box is the
-person's mask, tighter than the annotated boxes, whose bottom sits about
-3 pixels lower, some 20 cm on the court for a player at the far end. With
-that margin, learnt on the other clips, Kinesia scores 83.9, next to the
-baseline whose detector made the annotations, and ahead of RAM. RAM's
-SAM 2-only ablation scores 54.2; Kinesia, on SAM 3.1, 72.0 without any
-adjustment.
-
-### 4.5 BEDLAM
-
-[BEDLAM](https://bedlam.is.tue.mpg.de) (Black et al., CVPR 2023) renders
-SMPL-X bodies in Unreal Engine, so its ground truth is exact. Its test labels
-are not public. MaQ (CVPR 2025) evaluates on "a 6fps subset of the BEDLAM
-dataset … 250 videos, each featuring 3 to 8 individuals" (its supplementary,
-B): the validation scene `20221018_3-8_250_batch01hand`, static cameras,
-1280×720, 30,201 annotated person-frames. DETRAM follows MaQ. Neither
-releases its scoring code, so pose is scored the way SMPLer-X, MaQ's first
-baseline, scores BEDLAM, and tracking as on MuPoTS-3D, on boxes around each
-projected body (protocol below). BEDLAM is not in SAM 3D Body's training
-data; MaQ, CoMotion and DETRAM train on it.
-
-**Table 7. BEDLAM**, 250 videos at 6 fps. MPJPE, PA-MPJPE and PVE in mm.
+**Table 8. BEDLAM**, MaQ's 250-video 6 fps subset (30,201 annotated person-frames). MPJPE, PA-MPJPE and PVE in mm.
 
 | Method | Venue | IDs ↓ | MOTA ↑ | IDF1 ↑ | HOTA ↑ | MPJPE ↓ | PA-MPJPE ↓ | PVE ↓ |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -413,42 +284,11 @@ data; MaQ, CoMotion and DETRAM train on it.
 | DETRAM | ECCV'26 | 37 | **99.2** | **99.4** | 95.9ⁿ | **48.7** | 31.2 | **56.3** |
 | **Kinesia** | | **15** | 90.8 | 95.4 | 84.8 | 66.6 | 48.2 | 64.4 |
 
-ⁿ MaQ's HOTA is above its own MOTA and IDF1, and CoMotion's is 70.9 with an IDF1 of 97.4: the papers do not say how boxes are compared for HOTA, so these values are not set beside Kinesia's.
-Unlabelled people are left out, as on MuPoTS-3D: the labels omit people the picture cuts off at its edges (a head and shoulders at the bottom, someone crouching in a corner), whom Kinesia follows. Counting them as errors, Kinesia scores 34, 79.6, 90.4 and 80.7.
+ⁿ The papers do not say how boxes are compared for HOTA (MaQ's HOTA is above its own MOTA and IDF1); not set beside Kinesia's.
+Kinesia finds 96.6% of the annotated person-frames; three in four of those it misses are less than a tenth visible.
+Counting people the labels omit as errors, Kinesia scores 34, 79.6, 90.4 and 80.7.
 
-Kinesia switches identities least: 15 times in 250 videos, against 37 for
-DETRAM. It finds 96.6% of the annotated person-frames; three in four of
-those it misses are less than a tenth visible, behind someone nearer. On
-pose it is ahead of MaQ, Multi-HMR and SMPLer-X on MPJPE and PVE, and
-behind CoMotion and DETRAM, which train on BEDLAM's renders. That accuracy is SAM 3D Body's: its estimate on each
-frame scores the same (PA-MPJPE on the 22 SMPL-X body joints 42.4 mm, against
-43.7 for the scene, on six videos). Three causes were measured. The 19% of
-joints that fall outside the picture err by 70.7 mm, against 41.3 inside.
-MoGe-2 reads these renders' focal length 28-38% too short (1,097 to 1,285
-pixels against 1,778); given the true one (`--focal`, six videos), MPJPE
-falls from 69.4 to 64.6 mm and PVE from 69.7 to 62.0. And the bodies come
-out 4% too small (median size ratio 0.96).
-
-### 4.6 What the numbers say
-
-- **Pose**: the highest 3DPCK published on MuPoTS-3D with missed people
-  counted (93.4); the accuracy is SAM 3D Body's, which Kinesia keeps.
-- **Tracking**: no identity switch on MuPoTS-3D and one on CMU Panoptic;
-  on MuPoTS-3D, IDF1 99.9 and HOTA 82.4, ahead of every published tracker
-  with bystanders left out as TRACE does. The identities come from SAM 3.1.
-- **Motion**: ten times less jitter and seven times less foot sliding than
-  SAM-Body4D on the same model, with jitter below the ground truth's own
-  (21 against 61).
-- **CMU Panoptic**: ahead of CRMH, 3DCrowdNet and BEV, the methods that name
-  their scoring code; among the others the rank depends on that code.
-- **TrackID3x3**: every player's identity right; 72.0 TI-HOTA, ahead of
-  CoMotion and 4DHumans and behind RAM and the dataset's baseline, a gap
-  that comes from box convention (83.9 with the annotations' margin).
-- **BEDLAM**: the fewest identity switches (15 in 250 videos, DETRAM 37);
-  MPJPE and PVE ahead of MaQ and Multi-HMR, behind CoMotion and DETRAM,
-  which train on BEDLAM's renders; per-frame pose is SAM 3D Body's.
-- **Weak point, absolute placement**: about half of the root error is one
-  scale per scene; 3DPCK_abs stays far below the methods built for it.
+</details>
 
 <details>
 <summary><b>Protocol and sources</b></summary>
@@ -548,126 +388,146 @@ out 4% too small (median size ratio 0.96).
   python scripts/benchmark_panoptic.py <panoptic_annot> <panoptic raw> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <run id>... --check-bev <cmu_panoptic_predictions.npz> --json <panoptic.json>
   python scripts/benchmark_trackid3x3.py <TrackID3x3 repo> <run id>... [--no-merge | --learn-margin] --json <trackid3x3.json>
   python scripts/benchmark_bedlam.py <20221018_3-8_250_batch01hand_6fps.npz> <SMPL-X models> <mhr2smplx_mapping.npz> <SMPLX_to_J14.npy> <run id>... --json <bedlam.json>
-  python scripts/plot_benchmark.py <kinesia-all.json> <sambody4d-all.json> <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json>
+  python scripts/plot_benchmark.py <kinesia-all.json> <sambody4d-all.json> <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json> <trackid3x3.json> <bedlam.json>
   ```
 
 </details>
 
-## 5. Compute
+## 3. Method
 
-Measured on the MuPoTS-3D runs above: one **NVIDIA A100 (40 GB)** per
-sequence, 1080p-class video, 4.0 people per frame on average (annotated or
-not), 4,899 analysed frames in total. The 16 CMU Panoptic clips (9,600
-frames, 4.3 people per frame) took 0.58 s per frame on the same GPU.
-
-| Stage | Device | Time |
-| --- | --- | ---: |
-| SAM 3.1 tracking | GPU | 0.15 s per frame |
-| SAM 3D Body | GPU | 0.06 s per person and frame (0.24 s per frame) |
-| DINOv3 appearance | GPU | 0.05 s per frame |
-| Whole GPU job, model loading included | GPU | 0.81 s per frame |
-| Scene build | CPU (laptop) | 0.03 s per frame |
-
-- **GPU memory**: 24 to 30 GB peak on the benchmark clips (63 to 600
-  analysed frames). SAM 3.1's tracking state grows with every frame and every
-  person: about 20 MB per frame on the streetball clip above; a 1,261-frame
-  volleyball clip held 48 GB of state and needed an NVIDIA H100 (80 GB). A
-  clip too long for the GPU stops in the first minutes, with the reason.
-- **Not real time**: Kinesia is an offline method, about 25 times slower than
-  the video for four people.
-- The models run in bfloat16, which needs an NVIDIA GPU of the Ampere
-  generation (RTX 30 series, A100) or newer.
-
-## 6. Using Kinesia
-
-```bash
-uv run kinesia new <video> [--name NAME] [--moving-camera] [--focal PIXELS] [--first-people]
-uv run kinesia process <run-id>     # GPU stages, then the 3D scene; resumes where it stopped
-uv run kinesia cancel <run-id>      # stop it; the GPU is freed
-uv run kinesia scene <run-id>       # rebuild the 3D scene only
-uv run kinesia doctor               # what can run on this machine
+```mermaid
+flowchart LR
+    A[Video] --> B["SAM 3.1<br/>masks of everyone,<br/>followed through the clip"]
+    B --> C["MoGe-2<br/>focal length"]
+    C --> D["SAM 3D Body<br/>one body per person<br/>and frame"]
+    D --> E["DINOv3<br/>appearance"]
+    E --> F["Scene build (CPU)<br/>identities · floor · contact and flight · foot lock"]
+    F --> G["Web viewer<br/>and measurements"]
 ```
 
-| Option | Use it when |
+The four models run once each on the GPU. Everything Kinesia adds is in the
+scene build, which is deterministic and runs on the CPU:
+
+1. **Identities.** A mask that slides onto someone else during an occlusion
+   is cut where it changes; the pieces are joined again by appearance (DINOv3
+   features of head, torso and legs, clothing colours), with a score
+   calibrated on each video. Two people seen together are never one; no
+   identity moves faster than a sprint.
+2. **One body shape per person**, the median over their clearest views;
+   joint rotations filtered without lag (One Euro filter).
+3. **One shared floor**, fitted under everybody's feet. Each person slides
+   along their camera ray until their feet meet it: the image does not move,
+   only the depth error goes away.
+4. **Contact and flight.** Each trajectory is one least-squares problem over
+   the clip: close to the image, planted feet still, constant velocity on the
+   floor, free fall in the air.
+5. **Foot lock.** Inverse kinematics holds planted feet in place and above
+   the floor.
+6. **Cleaning.** Spectators whose feet never reach the floor, figures painted
+   on walls and masks that swallow a neighbour are left out.
+
+## 4. Installation and use
+
+```bash
+git clone https://github.com/flyaurelien/kinesia.git && cd kinesia
+uv sync --frozen        # Python 3.12 environment from the lock file
+uv run kinesia setup    # models, GPU packages when a CUDA GPU is found, web app
+uv run kinesia app      # http://127.0.0.1:4001
+```
+
+| Machine | View analyses, build 3D scenes | Analyse a new video |
+| --- | :---: | :---: |
+| Linux, NVIDIA GPU ≥ 32 GB | yes | yes (tested: A100 40 GB) |
+| Windows, NVIDIA GPU ≥ 32 GB | yes | expected, not tested; WSL2 is safer |
+| macOS, or no NVIDIA GPU | yes | no (SAM 3.1 and SAM 3D Body need CUDA) |
+
+**Requirements:** [`uv`](https://docs.astral.sh/uv/), `git`, `ffmpeg`,
+Node.js 24. SAM 3.1 and SAM 3D Body are gated: accept their licenses on
+Hugging Face ([facebook/sam3.1](https://huggingface.co/facebook/sam3.1),
+[facebook/sam-3d-body-dinov3](https://huggingface.co/facebook/sam-3d-body-dinov3))
+and run `uv run hf auth login` before `kinesia setup`.
+
+```bash
+uv run kinesia new <video> [--name NAME] [--focal PIXELS] [--first-people] [--moving-camera]
+uv run kinesia process <run-id>     # GPU stages, then the 3D scene; resumes where it stopped
+uv run kinesia scene <run-id>       # rebuild the 3D scene only
+uv run kinesia cancel <run-id>      # stop; the GPU is freed
+uv run kinesia doctor               # what this machine can run
+```
+
+| Option | Use |
 | --- | --- |
-| `--focal PIXELS` | the camera is calibrated: its focal length replaces the estimate (on MuPoTS-3D, mean pelvis error 405 → 249 mm) |
-| `--first-people` | only the people in the picture at the start matter (a patient and a therapist, an athlete and a coach) |
-| `--moving-camera` | the camera pans or is hand-held: tracking, identities and smoothing are kept; floor, contact and gravity are skipped |
+| `--focal PIXELS` | calibrated camera; replaces the estimated focal length (MuPoTS-3D MRPE 405 → 249 mm) |
+| `--first-people` | keep only the people present at the start (a patient and a therapist) |
+| `--moving-camera` | panning or hand-held camera: tracking, identities and smoothing kept; floor, contact and gravity skipped |
 
-Each analysis lives in `output/<run-id>/`: the normalised `video.mp4`, the
-raw model outputs in `raw/`, the viewer files in `scene/`. Model files can
-live elsewhere: see `local.env.example`.
-
-**Viewer.**
-
-| Control | |
-| --- | --- |
-| Space · ← → · Shift+← → | play/pause · one frame · one second |
-| O · F · T · C | orbit · follow the selected person · top view · through the recording camera, over the video |
-| Click a body, a list row, a lane or an outline in the video | select that person |
-| Double-click a name | rename |
-
-The toolbar toggles body meshes, skeletons, motion trails, name tags and the
-source video. The motion panel gives distance, speed, jumps and joint angles
-for the selected person, with CSV and JSON export.
-
-**Repository.**
+Each analysis lives in `output/<run-id>/`: `video.mp4`, raw model outputs in
+`raw/`, viewer files in `scene/`. The viewer shows bodies, skeletons, trails
+and the source video; its motion panel gives each person's distance, speed,
+jumps and joint angles, exported as CSV or JSON.
 
 ```text
 src/kinesia/
-  cli.py, pipeline.py   commands; the steps of an analysis and the runner that carries them out
+  cli.py, pipeline.py   commands and the steps of an analysis
   inference/            GPU stages: SAM 3.1 tracking, lens, SAM 3D Body, appearance
   scene/                identities, floor, trajectories, foot lock, metrics, export
 web-viewer/             Next.js app: library, processing status, 3D viewer
-scripts/                benchmark scoring and figures
-vendor/                 SAM 3D Body code (the GPU stages import it)
+scripts/                benchmark scoring and the figure
+vendor/                 SAM 3D Body code
 tests/                  backend tests
 ```
 
 ```bash
-uv run python -m unittest discover -s tests              # backend
-cd web-viewer && npx tsc --noEmit && npm test && npm run build   # stop `kinesia app` first: both write web-viewer/.next
+uv run python -m unittest discover -s tests
+cd web-viewer && npx tsc --noEmit && npm test && npm run build   # stop `kinesia app` first
 ```
 
-## 7. Limitations
+## 5. Compute
 
-- **The camera must be fixed** for the full pipeline: a few degrees of
-  panning slide everyone sideways in 3D. `--moving-camera` is the fallback.
-- **People should be seen whole, feet included**, and at least 50 pixels
-  tall. The floor is found from the feet: if they never show, the analysis
-  stops and says so.
-- **Absolute position and size are estimates.** With the focal length
-  estimated from the image, the mean pelvis error is 40 cm on MuPoTS-3D and
-  30 cm on CMU Panoptic (section 4); give `--focal` when the camera is
-  calibrated. Body size comes from the model's human prior: estimated sizes
-  are compressed about 8 times towards its mean, so 10 cm of true height
-  difference reads as about 1.2 cm. Distances and speeds are best compared
-  between people of one clip.
-- **Joint angles carry the body model's bias**: a person standing straight
-  reads about 15° of knee flexion. Compare angles over time or between
-  people, not to zero.
-- **Identity uses appearance only**; shirt numbers are not read. The
-  failures seen are view flips (back, then front) rather than similar kits.
-  Body proportions as a second cue, tested on MuPoTS-3D, the streetball clip
-  and a same-kit volleyball clip, add nothing measurable.
-- **Not evaluated**: RICH and 3DPW under their standard protocols.
-- **Clip length is bounded by GPU memory** (section 5): about 2,500 frames
-  with 20 people on an 80 GB GPU.
-- Kinesia is a research tool. It is not a medical device and is not validated
-  against marker-based motion capture.
+One NVIDIA A100 (40 GB), MuPoTS-3D runs: 1080p-class video, 4.0 people per
+frame, 4,899 analysed frames.
 
-## 8. Models, citation and license
+| Stage | Device | Time |
+| --- | --- | ---: |
+| SAM 3.1 tracking | GPU | 0.15 s / frame |
+| SAM 3D Body | GPU | 0.06 s / person / frame |
+| DINOv3 appearance | GPU | 0.05 s / frame |
+| Whole GPU job, model loading included | GPU | 0.81 s / frame |
+| Scene build | CPU (laptop) | 0.03 s / frame |
 
-All model weights come from their publishers; none are redistributed here.
+Peak GPU memory 24–30 GB on the benchmark clips. SAM 3.1's tracking state
+grows with frames and people (about 20 MB per frame on the streetball clip):
+about 2,500 frames with 20 people fit on an 80 GB GPU. The models run in
+bfloat16 (NVIDIA Ampere or newer). Offline: about 25 times slower than the
+video for four people.
+
+## 6. Limitations
+
+- **Fixed camera** for the full pipeline; `--moving-camera` is the fallback.
+- **Feet must be seen** to measure the floor; people at least 50 px tall.
+  Without a visible foot the floor is guessed and no foot is held on it.
+- **Absolute position and size are estimates** (MRPE 40 cm on MuPoTS-3D, 30 cm
+  on CMU Panoptic). Body size follows the model's prior: 10 cm of true height
+  difference reads as about 1.2 cm. Compare distances and speeds between
+  people of one clip.
+- **Joint angles carry the body model's bias**: standing straight reads about
+  15° of knee flexion. Compare over time or between people.
+- **Identity uses appearance only**; shirt numbers are not read.
+- **Not evaluated**: RICH; 3DPW, EgoHumans and Harmony4D are in SAM 3D Body's
+  training data.
+- Research tool; not a medical device, not validated against marker-based
+  motion capture.
+
+## 7. Models, citation and license
+
+Model weights come from their publishers; none are redistributed here.
 
 | Model | Role | Paper | Weights | License |
 | --- | --- | --- | --- | --- |
-| SAM 3.1 (Object Multiplex) | detection, segmentation and tracking | [arXiv:2511.16719](https://arxiv.org/abs/2511.16719) | [facebook/sam3.1](https://huggingface.co/facebook/sam3.1) | SAM License (gated) |
+| SAM 3.1 (Object Multiplex) | detection, segmentation, tracking | [arXiv:2511.16719](https://arxiv.org/abs/2511.16719) | [facebook/sam3.1](https://huggingface.co/facebook/sam3.1) | SAM License (gated) |
 | SAM 3D Body | 3D body per person ([MHR](https://github.com/facebookresearch/MHR)) | [arXiv:2602.15989](https://arxiv.org/abs/2602.15989) | [facebook/sam-3d-body-dinov3](https://huggingface.co/facebook/sam-3d-body-dinov3) | SAM License (gated) |
-| DINOv3 ViT-H+ | appearance of each person | [arXiv:2508.10104](https://arxiv.org/abs/2508.10104) | [timm/vit_huge_plus_patch16_dinov3.lvd1689m](https://huggingface.co/timm/vit_huge_plus_patch16_dinov3.lvd1689m) | DINOv3 License |
-| MoGe-2 | focal length from one image | [arXiv:2507.02546](https://arxiv.org/abs/2507.02546) | [Ruicheng/moge-2-vitl-normal](https://huggingface.co/Ruicheng/moge-2-vitl-normal) | MIT (code) |
-
-To cite Kinesia:
+| DINOv3 ViT-H+ | appearance | [arXiv:2508.10104](https://arxiv.org/abs/2508.10104) | [timm/vit_huge_plus_patch16_dinov3.lvd1689m](https://huggingface.co/timm/vit_huge_plus_patch16_dinov3.lvd1689m) | DINOv3 License |
+| MoGe-2 | focal length | [arXiv:2507.02546](https://arxiv.org/abs/2507.02546) | [Ruicheng/moge-2-vitl-normal](https://huggingface.co/Ruicheng/moge-2-vitl-normal) | MIT (code) |
 
 ```bibtex
 @software{kinesia2026,
@@ -678,21 +538,19 @@ To cite Kinesia:
 }
 ```
 
-Please also cite the models it is built on:
-[SAM 3](https://arxiv.org/abs/2511.16719) (Carion et al., 2025),
-[SAM 3D Body](https://arxiv.org/abs/2602.15989) (Yang et al., 2026),
+Please also cite [SAM 3](https://arxiv.org/abs/2511.16719) (Carion et al.,
+2025), [SAM 3D Body](https://arxiv.org/abs/2602.15989) (Yang et al., 2026),
 [DINOv3](https://arxiv.org/abs/2508.10104) (Siméoni et al., 2025) and
 [MoGe-2](https://arxiv.org/abs/2507.02546) (Wang et al., 2025).
 
-**License.** Kinesia's own code is dedicated to the public domain under
-[CC0 1.0 Universal](LICENSE). The vendored `vendor/sam-3d-body-main` keeps
-Meta's SAM License. Model weights remain under their own terms. MuPoTS-3D and
-CMU Panoptic are not redistributed.
+**License.** Kinesia's code: [CC0 1.0 Universal](LICENSE). `vendor/sam-3d-body-main`
+keeps Meta's SAM License; model weights keep their own terms. Benchmark data
+is not redistributed.
 
 **Example videos.** Street dance by Mixkit
 ([solo](https://mixkit.co/free-stock-video/a-young-woman-wearing-urban-trendy-clothes-dances-on-the-51323/),
 [group](https://mixkit.co/free-stock-video/a-group-of-trendy-urban-young-people-dancing-on-a-51294/),
-[Mixkit license](https://mixkit.co/license/#videoFree)); on Pexels
+[license](https://mixkit.co/license/#videoFree)); on Pexels
 ([license](https://www.pexels.com/license/)): streetball by Khanh Hoang Minh,
 [football](https://www.pexels.com/video/31370180/) by Usman AbdulrasheedGambo,
 [cooking](https://www.pexels.com/video/8779935/) by Gustavo Fring,

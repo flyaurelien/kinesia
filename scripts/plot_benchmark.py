@@ -1,22 +1,16 @@
-"""Draw the benchmark figures of the README from the score files.
+"""Draw the benchmark figure of the README from the score files.
 
     uv run --no-sync --with matplotlib python scripts/plot_benchmark.py \\
-        <kinesia-all.json> <sambody4d-all.json> \\
-        <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json> [--out docs]
+        docs/benchmark/kinesia-all.json docs/benchmark/sambody4d-all.json \\
+        docs/benchmark/kinesia-analysed.json docs/benchmark/sambody4d-analysed.json \\
+        docs/benchmark/panoptic.json docs/benchmark/trackid3x3.json \\
+        docs/benchmark/bedlam.json [--out docs]
 
-The first four files are written by ``benchmark_mupots.py --json`` and
-``benchmark_mupots_sambody4d.py score --json`` (``--frames all``, then
-``--frames analysed``); the last by ``benchmark_panoptic.py --json``. The
-figures set Kinesia beside the published values (``PUBLISHED_*`` below, each
-with its source) and beside SAM-Body4D, run here with the same scoring code:
-
-    benchmark-mupots.png    3DPCK (a), tracking HOTA (b) and IDF1 (c) on MuPoTS-3D
-    benchmark-motion.png    temporal measures on MuPoTS-3D against SAM-Body4D,
-                            with the ground truth's own jitter
-    benchmark-panoptic.png  MPJPE on CMU Panoptic, grouped by scoring code
-
-Values are means over the 20 sequences or 16 clips, as the tables of the
-README give them; no interval is drawn, since the published values have none.
+The score files are written by the ``benchmark_*.py`` scripts with ``--json``.
+Kinesia's values are read from them; published values are copied from the
+papers (``PUBLISHED_*`` below, each with its source). One figure,
+``benchmark.png``, one panel per headline measure; each value is one run over
+the whole test set, as the papers report it.
 """
 
 from __future__ import annotations
@@ -56,18 +50,10 @@ PUBLISHED_3DPCK = {
     "InterMesh": 89.9,
 }
 
-# MuPoTS-3D tracking HOTA and IDF1, one figure for the dataset, as DETRAM's
+# MuPoTS-3D tracking IDF1, as DETRAM's
 # Table 1b prints them (arXiv 2607.09089; ByteTrack and TRACE from TRACE's Table 2,
 # where unannotated people are left out; T3DP and PHALP from PHALP's
 # Table 2, counting everyone).
-PUBLISHED_HOTA = {
-    "T3DP": 59.2,
-    "PHALP": 59.4,
-    "ByteTrack": 63.5,
-    "TRACE": 65.3,
-    "CoMotion": 69.2,
-    "DETRAM": 71.3,
-}
 PUBLISHED_IDF1 = {
     "T3DP": 79.1,
     "PHALP": 81.4,
@@ -77,30 +63,35 @@ PUBLISHED_IDF1 = {
     "DETRAM": 97.4,
 }
 
-# CMU Panoptic MPJPE (mm), as published, by the scoring code the paper names.
-# CRMH Table 2; 3DCrowdNet Table 7; BEV Table 2; the others name no code:
-# ROMP via Multi-HMR Table 5a (HRNet-32); PSVT Table 3; Multi-HMR Table 5a;
-# SAT-HMR Table 3; MUG Table 4; MoPO (arXiv 2605.09856) Table 2; Liu and
-# Zhang (arXiv 2604.21712) Table 5; CoMHR (arXiv 2605.13854) Table I; SIAM
-# (WACV 2026) Table 6, HRNet-W48; DGG-HMR Table 1, 896 px; MA-HMR Table 2,
-# fine-tuned; InterMesh Table II.
-PUBLISHED_PANOPTIC = {
-    "CRMH code": {"CRMH": 143.2, "3DCrowdNet": 127.6},
-    "BEV code": {"BEV": 109.5},
-    "Code not named": {
-        "ROMP": 128.2,
-        "MUG": 117.2,
-        "MoPO": 108.4,
-        "PSVT": 105.7,
-        "Liu & Zhang": 105.2,
-        "CoMHR": 104.2,
-        "SAT-HMR": 84.2,
-        "SIAM": 80.6,
-        "DGG-HMR": 79.2,
-        "Multi-HMR": 77.3,
-        "MA-HMR": 76.3,
-        "InterMesh": 75.9,
-    },
+# CMU Panoptic MPJPE (mm) under CRMH's scoring code: CRMH Table 2, 3DCrowdNet
+# Table 7; BEV's released predictions scored here with the same code.
+PANOPTIC_CRMH_CODE = {"CRMH": 143.2, "3DCrowdNet": 127.6}
+PANOPTIC_BEV_RESCORED = 127.5
+
+# TrackID3x3 Indoor TI-HOTA: the dataset paper's Table 3 (CAMELTrack + rules)
+# and RAM (arXiv 2603.19929) Table 2 (also CoMotion and 4DHumans).
+PUBLISHED_TI_HOTA = {
+    "4DHumans": 5.2,
+    "CoMotion": 42.2,
+    "RAM": 75.1,
+    "CAMELTrack + rules": 85.5,
+}
+
+# BEDLAM, MaQ's 250-video 6 fps subset: MaQ (CVPR 2025) Table 2 (also SMPLer-X
+# and Multi-HMR with ByteTrack); DETRAM (arXiv 2607.09089) Table 2 (also CoMotion).
+PUBLISHED_BEDLAM_IDS = {
+    "SMPLer-X + ByteTrack": 1660,
+    "Multi-HMR + ByteTrack": 515,
+    "MaQ": 128,
+    "CoMotion": 885,
+    "DETRAM": 37,
+}
+PUBLISHED_BEDLAM_MPJPE = {
+    "SMPLer-X + ByteTrack": 119.2,
+    "Multi-HMR + ByteTrack": 81.6,
+    "MaQ": 79.9,
+    "CoMotion": 55.4,
+    "DETRAM": 48.7,
 }
 
 OURS = "#1f3f6e"  # Kinesia
@@ -136,13 +127,7 @@ def paper_style() -> None:
     })  # fmt: skip
 
 
-def bars(
-    ax,
-    rows: list[tuple[str, float, str]],
-    unit: str,
-    lower_better: bool,
-    slots: int = 0,
-) -> None:
+def bars(ax, rows, unit, lower_better, slots=0, fmt="{:.1f}", log=False, title=""):
     """Horizontal bars, one per method, best at the top, value at the end;
     ``slots`` keeps the bar height of a panel with that many rows."""
     rows = sorted(rows, key=lambda r: r[1], reverse=lower_better)
@@ -156,163 +141,86 @@ def bars(
         if colour == OURS:
             tick.set_fontweight("bold")
     span = max(values)
+    if log:
+        ax.set_xscale("log")
+        ax.set_xlim(5, span * 6)
+        at = lambda v: v * 1.15
+    else:
+        ax.set_xlim(0, span * 1.2)
+        at = lambda v: v + span * 0.015
     for i, value in enumerate(values):
-        ax.text(value + span * 0.01, i, f"{value:.1f}", va="center", fontsize=6.5,
+        ax.text(at(value), i, fmt.format(value), va="center", fontsize=6.5,
                 fontweight="bold" if colours[i] == OURS else "normal")  # fmt: skip
-    ax.set_xlim(0, span * 1.12)
     ax.set_ylim(len(rows) - 0.4 - max(slots, len(rows)), len(rows) - 0.4)
     ax.set_xlabel(unit)
+    if title:
+        ax.set_title(title, fontsize=7.5, loc="left", pad=3, style="italic")
 
 
 def panel(ax, label: str) -> None:
-    ax.text(
-        -0.02, 1.01, label, transform=ax.transAxes, ha="right", va="bottom", fontsize=9
-    )
+    ax.text(-0.02, 1.01, label, transform=ax.transAxes, ha="right", va="bottom",
+            fontsize=9, fontweight="bold")  # fmt: skip
 
 
-def plot_mupots(kinesia: dict, sambody4d: dict, out: Path) -> None:
-    fig, axes = plt.subplot_mosaic([["a", "b"], ["a", "c"]], figsize=(6.9, 3.6),
-                                   gridspec_kw={"width_ratios": [1.25, 1], "wspace": 0.55, "hspace": 0.55})  # fmt: skip
-    pose = [(name, value, OTHERS) for name, value in PUBLISHED_3DPCK.items()]
-    pose += [
-        ("SAM-Body4D", sambody4d["sambody4d"]["3DPCK_rel all"], RUN_HERE),
-        ("Kinesia", kinesia["kinesia"]["3DPCK_rel all"], OURS),
-    ]
-    bars(
-        axes["a"],
-        pose,
-        "3DPCK, all annotated people (%) $\\uparrow$",
-        lower_better=False,
+def published(table: dict) -> list:
+    return [(name, value, OTHERS) for name, value in table.items()]
+
+
+def plot(scores: dict, out: Path) -> None:
+    kinesia, sambody4d = (
+        scores["kinesia_all"]["kinesia"],
+        scores["sambody4d_all"]["sambody4d"],
     )
-    panel(axes["a"], "(a)")
+    motion, motion4d = (
+        scores["kinesia_analysed"]["kinesia"],
+        scores["sambody4d_analysed"]["sambody4d"],
+    )
+    panoptic = scores["panoptic"]["kinesia"]
+    bedlam = scores["bedlam"]
     filtered = "tracking, annotated people only"
-    for key, published, measure, label in (
-        ("b", PUBLISHED_HOTA, "HOTA, combined over sequences", "HOTA (%) $\\uparrow$"),
-        ("c", PUBLISHED_IDF1, "IDF1", "IDF1 (%) $\\uparrow$"),
-    ):
-        rows = [(name, value, OTHERS) for name, value in published.items()]
-        rows += [
-            ("SAM-Body4D", sambody4d["sambody4d"][filtered][measure], RUN_HERE),
-            ("Kinesia", kinesia["kinesia"][filtered][measure], OURS),
-        ]
-        bars(axes[key], rows, label, lower_better=False)
-        axes[key].set_xlim(0, 112)
-        panel(axes[key], f"({key})")
-    fig.savefig(out / "benchmark-mupots.png")
-    plt.close(fig)
-
-
-def plot_motion(kinesia: dict, sambody4d: dict, out: Path) -> None:
-    measures = [
-        ("Jitter (10 m/s^3)", "Jitter (10 m s$^{-3}$) $\\downarrow$"),
-        ("Accel (m/s^2)", "Accel error (m s$^{-2}$) $\\downarrow$"),
-        ("Foot sliding, ankles (mm)", "Foot sliding (mm) $\\downarrow$"),
-        ("W-MPJPE100 (mm)", "W-MPJPE$_{100}$ (mm) $\\downarrow$"),
-    ]
-    fig, axes = plt.subplots(
-        1, len(measures), figsize=(6.9, 1.55), gridspec_kw={"wspace": 0.35}
+    fig, axes = plt.subplot_mosaic(
+        [["a", "b", "c"], ["a", "d", "e"], ["a", "f", "g"]],
+        figsize=(7.2, 5.6),
+        gridspec_kw={"width_ratios": [1.05, 1, 1], "wspace": 0.95, "hspace": 0.95},
     )
-    systems = [
-        ("SAM-Body4D", sambody4d["sambody4d"], RUN_HERE),
-        ("Kinesia", kinesia["kinesia"], OURS),
-    ]
-    for (key, label), ax, letter in zip(measures, axes, "abcd"):
-        values = [table[key] for _, table, _ in systems]
-        ax.bar(
-            range(len(systems)),
-            values,
-            width=0.6,
-            color=[c for *_, c in systems],
-            edgecolor="black",
-            linewidth=0.4,
-        )
-        ax.set_xticks(range(len(systems)), [name for name, *_ in systems])
-        for tick, (_, _, colour) in zip(ax.get_xticklabels(), systems):
-            if colour == OURS:
-                tick.set_fontweight("bold")
-        top = max(values)
-        if key.startswith("Jitter"):
-            truth = kinesia["kinesia"]["Jitter of the ground truth (10 m/s^3)"]
-            ax.axhline(truth, color="black", linewidth=0.6, linestyle=(0, (3, 2)))
-            ax.text(
-                0.5,
-                truth + top * 0.02,
-                "ground truth",
-                va="bottom",
-                ha="center",
-                fontsize=6,
-            )
-        for i, value in enumerate(values):
-            ax.text(
-                i,
-                value + top * 0.02,
-                f"{value:.1f}",
-                ha="center",
-                va="bottom",
-                fontsize=6.5,
-            )
-        ax.set_ylim(0, top * 1.18)
-        ax.set_xlim(-0.6, 1.6)
-        ax.tick_params(axis="y", length=2.5)
-        ax.set_title(label, fontsize=7.5, pad=4)
-        ax.text(
-            -0.3, 1.02, f"({letter})", transform=ax.transAxes, fontsize=8.5, va="bottom"
-        )
-    fig.savefig(out / "benchmark-motion.png")
-    plt.close(fig)
-
-
-def plot_panoptic(scores: dict, out: Path) -> None:
-    """One panel: the methods grouped by the scoring code their paper names."""
-    ours = scores["kinesia"]
-    kinesia = {
-        "CRMH code": ours["CRMH protocol"]["MPJPE, mean of sequences (mm)"],
-        "BEV code": ours["BEV protocol"]["MPJPE, all people (mm)"],
-    }
-    labels, values, colours, headers = [], [], [], []
-    for group, published in PUBLISHED_PANOPTIC.items():
-        rows = [(name, value, OTHERS) for name, value in published.items()]
-        if group in kinesia:
-            rows.append(("Kinesia", kinesia[group], OURS))
-        headers.append((len(labels), group))
-        labels.append("")
-        values.append(0.0)
-        colours.append("none")
-        for name, value, colour in sorted(rows, key=lambda r: r[1]):
-            labels.append(name)
-            values.append(value)
-            colours.append(colour)
-    fig, ax = plt.subplots(figsize=(3.4, 4.1))
-    y = [-i for i in range(len(labels))]
-    ax.barh(y, values, height=0.68, color=colours, edgecolor=["none" if c == "none" else "black" for c in colours],
-            linewidth=0.4)  # fmt: skip
-    ax.set_yticks(y, labels)
-    for tick, colour in zip(ax.get_yticklabels(), colours):
-        if colour == OURS:
-            tick.set_fontweight("bold")
-    for yi, value, colour in zip(y, values, colours):
-        if colour != "none":
-            ax.text(value + 1.5, yi, f"{value:.1f}", va="center", fontsize=6.5,
-                    fontweight="bold" if colour == OURS else "normal")  # fmt: skip
-    for row, group in headers:
-        ax.text(
-            -2,
-            -row,
-            group,
-            ha="right",
-            va="center",
-            fontsize=7,
-            style="italic",
-            transform=ax.transData,
-        )
-        if row:
-            ax.axhline(
-                -row + 0.5, color="black", linewidth=0.4, linestyle=(0, (1, 1.5))
-            )
-    ax.set_xlim(0, 160)
-    ax.set_ylim(-len(labels) + 0.4, 0.6)
-    ax.set_xlabel("MPJPE (mm) $\\downarrow$")
-    fig.savefig(out / "benchmark-panoptic.png")
+    bars(axes["a"], published(PUBLISHED_3DPCK) + [
+        ("SAM-Body4D", sambody4d["3DPCK_rel all"], RUN_HERE),
+        ("Kinesia", kinesia["3DPCK_rel all"], OURS),
+    ], "3DPCK, all annotated people (%) $\\uparrow$", lower_better=False,
+        title="MuPoTS-3D, 3D pose")  # fmt: skip
+    axes["a"].set_xlim(0, 108)
+    bars(axes["b"], published(PUBLISHED_IDF1) + [
+        ("SAM-Body4D", sambody4d[filtered]["IDF1"], RUN_HERE),
+        ("Kinesia", kinesia[filtered]["IDF1"], OURS),
+    ], "IDF1 (%) $\\uparrow$", lower_better=False, title="MuPoTS-3D, tracking")  # fmt: skip
+    axes["b"].set_xlim(0, 118)
+    bars(axes["c"], [
+        ("SAM-Body4D", motion4d["Jitter (10 m/s^3)"], RUN_HERE),
+        ("Kinesia", motion["Jitter (10 m/s^3)"], OURS),
+    ], "Jitter (10 m s$^{-3}$) $\\downarrow$", lower_better=True, slots=4,
+        title="MuPoTS-3D, motion")  # fmt: skip
+    truth = motion["Jitter of the ground truth (10 m/s^3)"]
+    axes["c"].axvline(truth, color="black", linewidth=0.6, linestyle=(0, (3, 2)))
+    axes["c"].text(truth, -1.4, " ground truth", fontsize=6.5, va="center")
+    bars(axes["d"], published(PANOPTIC_CRMH_CODE) + [
+        ("BEV", PANOPTIC_BEV_RESCORED, RUN_HERE),
+        ("Kinesia", panoptic["CRMH protocol"]["MPJPE, mean of sequences (mm)"], OURS),
+    ], "MPJPE, CRMH code (mm) $\\downarrow$", lower_better=True, slots=5,
+        title="CMU Panoptic, 3D pose")  # fmt: skip
+    bars(axes["e"], published(PUBLISHED_TI_HOTA) + [
+        ("Kinesia", scores["trackid3x3"]["summary"]["TI-HOTA"]["mean"], OURS),
+    ], "TI-HOTA (%) $\\uparrow$", lower_better=False, slots=5,
+        title="TrackID3x3, identity on court")  # fmt: skip
+    bars(axes["f"], published(PUBLISHED_BEDLAM_IDS) + [
+        ("Kinesia", bedlam[filtered]["IDs"], OURS),
+    ], "ID switches, 250 videos (log) $\\downarrow$", lower_better=True, fmt="{:.0f}",
+        log=True, title="BEDLAM, tracking")  # fmt: skip
+    bars(axes["g"], published(PUBLISHED_BEDLAM_MPJPE) + [
+        ("Kinesia", bedlam["MPJPE (mm)"], OURS),
+    ], "MPJPE (mm) $\\downarrow$", lower_better=True, title="BEDLAM, 3D pose")  # fmt: skip
+    for key in "abcdefg":
+        panel(axes[key], f"({key})")
+    fig.savefig(out / "benchmark.png")
     plt.close(fig)
 
 
@@ -320,18 +228,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("kinesia_all", type=Path)
-    parser.add_argument("sambody4d_all", type=Path)
-    parser.add_argument("kinesia_analysed", type=Path)
-    parser.add_argument("sambody4d_analysed", type=Path)
-    parser.add_argument("panoptic", type=Path)
+    names = ("kinesia_all", "sambody4d_all", "kinesia_analysed", "sambody4d_analysed",
+             "panoptic", "trackid3x3", "bedlam")  # fmt: skip
+    for name in names:
+        parser.add_argument(name, type=Path)
     parser.add_argument("--out", type=Path, default=Path("docs"))
     args = parser.parse_args()
-    load = lambda path: json.loads(path.read_text())
+    scores = {name: json.loads(getattr(args, name).read_text()) for name in names}
     paper_style()
-    plot_mupots(load(args.kinesia_all), load(args.sambody4d_all), args.out)
-    plot_motion(load(args.kinesia_analysed), load(args.sambody4d_analysed), args.out)
-    plot_panoptic(load(args.panoptic), args.out)
+    plot(scores, args.out)
     return 0
 
 
