@@ -346,7 +346,46 @@ publishes them on this test set).
 One identity switch in 16 clips of 3 to 7 people. Jitter stays above the
 ground truth's own (15.0 against 11.0), which comes from 480 views.
 
-### 4.4 What the numbers say
+### 4.4 TrackID3x3
+
+[TrackID3x3](https://arxiv.org/abs/2503.18282) (Yamada et al., MMSports
+2025) films 3x3 basketball from one fixed camera and asks, at every frame,
+for the court position of the six players and which player each one is
+(offence or defence, and the pair it starts in). Indoor has 42 clips; the
+dataset scores them with TI-HOTA (τ = 1 m), which counts a prediction only
+if it carries the player's label. Kinesia's tracks go through the dataset
+baseline's own steps, in place of its CAMELTrack tracks: the bottom centre
+of each box through the court homography, the baseline's clean-up and
+first-frame labelling, then the official TI-HOTA. Outdoor, which needs
+jersey numbers read, is not run.
+
+**Table 6. TrackID3x3 Indoor** (42 clips, mean ± standard deviation over clips).
+
+| Method | Venue | TI-HOTA ↑ | TI-DetA ↑ | TI-AssA ↑ |
+| --- | --- | ---: | ---: | ---: |
+| 4DHumans | ICCV'23 | 5.2 | 4.9 | 5.5 |
+| CoMotion | ICLR'25 | 42.2 | 32.9 | 54.1 |
+| RAM | CVPR'26 | 75.1 | 62.9 | **89.7** |
+| CAMELTrack + rules (dataset baseline)ᵏ | MMSports'25 | **85.5** ± 7.1 | **84.9** | 86.2 |
+| **Kinesia** + the baseline's rules | | 72.0 ± 6.5 | 71.1 | 72.9 |
+| *Kinesia, box margin of the annotations*ᵐ | | *83.9 ± 6.1* | *83.3* | *84.6* |
+
+RAM's and CoMotion's rows are RAM's Table 2, which does not say how court
+positions and labels were obtained.
+ᵏ Its YOLOX detector is the one whose boxes were corrected into the ground truth.
+ᵐ Diagnostic, not the protocol: each box bottom lowered by the margin of the ground-truth boxes (3.4% of the box height), measured on the other 41 clips.
+Without the baseline's ID-switch merging: baseline 84.5, Kinesia 71.8.
+
+Kinesia keeps the right player in every track: six tracks per clip, and
+every first-frame player it matches labelled right (249 of 252). What it loses is position: its box is the
+person's mask, tighter than the annotated boxes, whose bottom sits about
+3 pixels lower, some 20 cm on the court for a player at the far end. With
+that margin, learnt on the other clips, Kinesia scores 83.9, next to the
+baseline whose detector made the annotations, and ahead of RAM. RAM's
+SAM 2-only ablation scores 54.2; Kinesia, on SAM 3.1, 72.0 without any
+adjustment.
+
+### 4.5 What the numbers say
 
 - **Pose**: the highest 3DPCK published on MuPoTS-3D with missed people
   counted (93.4); the accuracy is SAM 3D Body's, which Kinesia keeps.
@@ -358,6 +397,9 @@ ground truth's own (15.0 against 11.0), which comes from 480 views.
   (21 against 61).
 - **CMU Panoptic**: ahead of CRMH, 3DCrowdNet and BEV, the methods that name
   their scoring code; among the others the rank depends on that code.
+- **TrackID3x3**: every player's identity right; 72.0 TI-HOTA, ahead of
+  CoMotion and 4DHumans and behind RAM and the dataset's baseline, a gap
+  that comes from box convention (83.9 with the annotations' margin).
 - **Weak point, absolute placement**: about half of the root error is one
   scale per scene; 3DPCK_abs stays far below the methods built for it.
 
@@ -393,6 +435,12 @@ ground truth's own (15.0 against 11.0), which comes from 480 views.
   ROMP, MoPO cites DPMesh and 3DCrowdNet, CoMHR cites GroupRec, MUG cites
   Zanfir et al., MA-HMR cites Multi-HMR and SAT-HMR. The other measures use
   Panoptic's own joints and person ids.
+- **TrackID3x3**: reimplementation of the baseline's
+  `rule-based_heuristic_methods.ipynb`, `add_attributes_pred.ipynb` and
+  `compute_TI-HOTA.ipynb`; fed the ground-truth boxes, it reproduces the
+  ground-truth positions to 0.0001 cm and scores 99.98 TI-HOTA. The
+  released baseline outputs hold no track files, so its 85.5 is not
+  re-scored here.
 - **SAM-Body4D** ([code](https://github.com/gaomingqi/sam-body4d), commit
   21af102): automatic mode, every frame, NVIDIA H100 (80 GB) GPUs, occlusion
   refiner off (it multiplies memory and time), SAM 3.1 in place of SAM 3, same boxes.
@@ -421,7 +469,10 @@ ground truth's own (15.0 against 11.0), which comes from 480 views.
   [BEV](https://arxiv.org/abs/2112.08274) Table 2;
   [T3DP](https://arxiv.org/abs/2111.07868) Table 3, its HOTA and PHALP from
   [PHALP](https://arxiv.org/abs/2112.04477) Table 2;
-  [TRACE](https://arxiv.org/abs/2306.02850) Table 2 (also ByteTrack).
+  [TRACE](https://arxiv.org/abs/2306.02850) Table 2 (also ByteTrack);
+  [TrackID3x3](https://arxiv.org/abs/2503.18282) Table 3;
+  [RAM](https://arxiv.org/abs/2603.19929) Table 2 (also CoMotion and
+  4DHumans).
 - **Reproduce.** The scores are in `docs/benchmark/`, per sequence or clip;
   each script's header lists the data and packages it needs. The files also
   hold a `sam3d` row, SAM 3D Body on each analysed frame, which this section
@@ -433,6 +484,7 @@ ground truth's own (15.0 against 11.0), which comes from 480 views.
   python scripts/benchmark_mupots.py <MultiPersonTestSet> <mupots_gt.pickle> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <run id>... [--frames analysed] --json <kinesia.json>
   python scripts/benchmark_mupots_sambody4d.py score <MultiPersonTestSet> <mupots_gt.pickle> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <ts folder>... [--frames analysed] --json <sambody4d.json>
   python scripts/benchmark_panoptic.py <panoptic_annot> <panoptic raw> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <run id>... --check-bev <cmu_panoptic_predictions.npz> --json <panoptic.json>
+  python scripts/benchmark_trackid3x3.py <TrackID3x3 repo> <run id>... [--no-merge | --learn-margin] --json <trackid3x3.json>
   python scripts/plot_benchmark.py <kinesia-all.json> <sambody4d-all.json> <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json>
   ```
 
