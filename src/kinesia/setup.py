@@ -8,7 +8,7 @@ It looks at the computer and installs what it can run:
 * everywhere: the body model the 3D scenes are built with, and the web app's
   packages;
 * with an NVIDIA GPU: the Python packages of the GPU stages (SAM 3.1, SAM 3D
-  Body, AnyCalib) and their model files, in ``models/``:
+  Body, AnyCalib, MoGe-2) and their model files, in ``models/``:
 
   - SAM 3.1 (``facebook/sam3.1``, ``sam3.1_multiplex.pt``): video tracking;
   - SAM 3D Body (``facebook/sam-3d-body-dinov3``): the 3D bodies, and the
@@ -16,7 +16,9 @@ It looks at the computer and installs what it can run:
   - the DINOv3 source (Torch Hub), where SAM 3D Body loads its backbone code from;
   - DINOv3 ViT-H+ (``timm/vit_huge_plus_patch16_dinov3.lvd1689m``, under the
     DINOv3 License): what each person looks like, to tell people apart;
-  - AnyCalib (``javrtg/AnyCalib``, ``anycalib_pinhole.pt``): the lens's focal length.
+  - AnyCalib (``javrtg/AnyCalib``, ``anycalib_pinhole.pt``): the lens's focal length;
+  - MoGe-2 (``Ruicheng/moge-2-vitl-normal``): the other focal-length estimator
+    (``kinesia new --focal-model moge-2``).
 
 SAM 3.1 and SAM 3D Body are gated on Hugging Face: accept their licenses on
 the model pages, then log in (``uv run hf auth login``) before running this.
@@ -51,8 +53,10 @@ TORCH_PACKAGES = [
     "timm==1.0.29", "roma", "pytorch-lightning==2.6.1", "torchmetrics==1.9.0",
     "sam3 @ git+https://github.com/facebookresearch/sam3.git@2345a4ad109ac29c569da749c91d84f10dc08c40",
     "anycalib @ git+https://github.com/javrtg/AnyCalib.git@027a8497d893f4b2596f23d6324c05e4b81064ed",
+    "moge @ git+https://github.com/microsoft/MoGe.git@b942f00bdc2a2a23ebb474fbe034d487e6dcceec",
+    "utils3d @ git+https://github.com/EasternJournalist/utils3d.git@3fab839f0be9931dac7c8488eb0e1600c236e183",
 ]  # fmt: skip
-GPU_IMPORTS = "import sam3.model_builder, sam_3d_body, anycalib, kinesia.inference.job"
+GPU_IMPORTS = "import sam3.model_builder, sam_3d_body, anycalib, moge.model.v2, kinesia.inference.job"
 
 SYSTEMS = {"Darwin": "macOS"}
 BODY_FILES = ("model_config.yaml", "model.ckpt", "assets/mhr_model.pt")
@@ -89,7 +93,7 @@ def _tool(name: str, why: str) -> str:
 def install_packages() -> None:
     """Install the GPU stages' packages into the environment running this command."""
     uv = _tool("uv", "to install packages (https://docs.astral.sh/uv)")
-    _tool("git", "to fetch SAM 3.1 and AnyCalib")
+    _tool("git", "to fetch SAM 3.1, AnyCalib and MoGe-2")
     with_dependencies, without_dependencies = gpu_packages(platform.system())
     install = [uv, "pip", "install", "--python", sys.executable]
     with tempfile.TemporaryDirectory() as folder:
@@ -168,6 +172,7 @@ def install_models(gpu_stages: bool, offline: bool) -> None:
         if gpu_stages:
             install_file("facebook/sam3.1", "sam3.1_multiplex.pt", root / "sam3.1", offline, "SAM 3.1")
             install_file("javrtg/AnyCalib", "anycalib_pinhole.pt", root / "anycalib", offline, "AnyCalib")
+            install_file("Ruicheng/moge-2-vitl-normal", "model.pt", root / "moge-2-vitl-normal", offline, "MoGe-2")
             install_dinov3_source(offline)
             install_file(
                 "timm/vit_huge_plus_patch16_dinov3.lvd1689m", "model.safetensors", root / "dinov3-vith16plus", offline, "DINOv3 ViT-H+"

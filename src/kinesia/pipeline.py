@@ -65,7 +65,7 @@ VIEWER_ONLY = (
 LOCAL_STEPS = [
     {"key": "preparing", "label": "Prepare", "detail": "Normalize the video (frame rate, size, rotation)"},
     {"key": "tracking", "label": "Track people", "detail": "SAM 3.1 follows everyone through the video"},
-    {"key": "camera", "label": "Camera", "detail": "Estimate the lens's focal length from the picture (AnyCalib)"},
+    {"key": "camera", "label": "Camera", "detail": "Estimate the lens's focal length from the picture (AnyCalib or MoGe-2)"},
     {"key": "bodies", "label": "Bodies", "detail": "SAM 3D Body reconstructs each person in 3D"},
     {"key": "appearance", "label": "Appearance", "detail": "DINOv3 describes each person, to tell people apart"},
     {"key": "building", "label": "3D scene", "detail": "Who is who, smooth motion, ground the feet"},
@@ -261,7 +261,7 @@ class LocalRunner(Runner):
 
     job_module = "kinesia.inference.job"
     # What the GPU stages import, beyond the locked environment (``kinesia setup``).
-    packages = ("sam3", "triton", "anycalib", "timm", "roma")
+    packages = ("sam3", "triton", "anycalib", "moge", "timm", "roma")
 
     @classmethod
     def check(cls) -> dict:

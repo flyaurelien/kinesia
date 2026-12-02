@@ -212,7 +212,8 @@ def run_many(
     # 2. The (fixed) camera's focal length, which the body model needs: the
     # calibrated one when given, else measured from the picture.
     def lens(a: Analysis) -> None:
-        from .lens import estimate_focal
+        from ..settings import FOCAL_MODELS
+        from .lens import DEFAULT_MODEL, estimate_focal
 
         emit("stage", stage="camera", state="running")
         given = a.request.get("focal")
@@ -225,7 +226,8 @@ def run_many(
                 [],
             )
         else:
-            weights = os.environ.get("ANYCALIB_WEIGHTS")
+            model_name = a.request.get("focal_model", DEFAULT_MODEL)
+            weights = os.environ.get(FOCAL_MODELS.get(model_name, ""))
             focal, source, samples = estimate_focal(
                 a.video,
                 a.frames,
@@ -233,6 +235,7 @@ def run_many(
                 a.height,
                 Path(weights) if weights else None,
                 device,
+                model_name,
             )
         K = [[focal, 0.0, a.width / 2.0], [0.0, focal, a.height / 2.0], [0.0, 0.0, 1.0]]
         (a.raw / "camera.json").write_text(

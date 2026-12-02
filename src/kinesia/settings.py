@@ -44,6 +44,11 @@ def _path(name: str, default: Path) -> Path:
     return path if path.is_absolute() else project_root() / path
 
 
+# The focal-length estimators a run can pick (``kinesia new --focal-model``),
+# each with the environment variable of its weights; the first is the default.
+FOCAL_MODELS = {"anycalib": "ANYCALIB_WEIGHTS", "moge-2": "MOGE_WEIGHTS"}
+
+
 def model_files() -> dict[str, Path]:
     """What the GPU stages need, by environment variable."""
     root = models_root()
@@ -51,6 +56,7 @@ def model_files() -> dict[str, Path]:
         "SAM31_CHECKPOINT": _path("SAM31_CHECKPOINT", root / "sam3.1" / "sam3.1_multiplex.pt"),
         "SAM3D_BODY_DIR": _path("SAM3D_BODY_DIR", root / "sam-3d-body-dinov3"),
         "ANYCALIB_WEIGHTS": _path("ANYCALIB_WEIGHTS", root / "anycalib" / "anycalib_pinhole.pt"),
+        "MOGE_WEIGHTS": _path("MOGE_WEIGHTS", root / "moge-2-vitl-normal" / "model.pt"),
         "DINOV3_WEIGHTS": _path("DINOV3_WEIGHTS", root / "dinov3-vith16plus" / "model.safetensors"),
     }
 

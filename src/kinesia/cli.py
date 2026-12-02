@@ -21,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .paths import run_dir, runs_root
-from .settings import load_local_env
+from .settings import FOCAL_MODELS, load_local_env
 
 
 def slug(text: str) -> str:
@@ -77,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
     create.add_argument("--max-people", type=int)
     create.add_argument("--moving-camera", action="store_true", help="the camera moves: skip the steps that assume it is still")
     create.add_argument("--focal", type=float, help="the camera's focal length in pixels of this video, if it is calibrated")
+    create.add_argument("--focal-model", choices=list(FOCAL_MODELS),
+                        help=f"the model that estimates the focal length when --focal is not given (default: {next(iter(FOCAL_MODELS))})")
     create.add_argument("--first-people", action="store_true",
                         help="follow only the people already in the picture when it starts (a patient and a therapist, not passers-by)")
 
@@ -116,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
             request["camera"] = "moving"
         if args.first_people:
             request["people"] = "first"
+        if args.focal_model:
+            request["focal_model"] = args.focal_model
         if args.focal:
             from .video import probe
 
