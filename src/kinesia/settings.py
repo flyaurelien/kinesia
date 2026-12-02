@@ -50,7 +50,7 @@ def model_files() -> dict[str, Path]:
     return {
         "SAM31_CHECKPOINT": _path("SAM31_CHECKPOINT", root / "sam3.1" / "sam3.1_multiplex.pt"),
         "SAM3D_BODY_DIR": _path("SAM3D_BODY_DIR", root / "sam-3d-body-dinov3"),
-        "MOGE_WEIGHTS": _path("MOGE_WEIGHTS", root / "moge-2-vitl-normal" / "model.pt"),
+        "ANYCALIB_WEIGHTS": _path("ANYCALIB_WEIGHTS", root / "anycalib" / "anycalib_pinhole.pt"),
         "DINOV3_WEIGHTS": _path("DINOV3_WEIGHTS", root / "dinov3-vith16plus" / "model.safetensors"),
     }
 

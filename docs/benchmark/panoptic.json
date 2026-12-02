@@ -1,121 +1,161 @@
 {
+ "BEV's released predictions": {
+  "per sequence": {
+   "haggling1": {
+    "BEV protocol, MPJPE (mm)": 90.73862440363924,
+    "BEV protocol, people": 7150,
+    "BEV protocol, published (mm)": 90.7,
+    "CRMH protocol, MPJPE (mm)": 106.19512174599456,
+    "CRMH protocol, people": 7134,
+    "CRMH protocol, people in images without a prediction": 66
+   },
+   "mafia2": {
+    "BEV protocol, MPJPE (mm)": 103.73247236188098,
+    "BEV protocol, people": 15425,
+    "BEV protocol, published (mm)": 103.7,
+    "CRMH protocol, MPJPE (mm)": 113.25293434140063,
+    "CRMH protocol, people": 16496,
+    "CRMH protocol, people in images without a prediction": 0
+   },
+   "ultimatum1": {
+    "BEV protocol, MPJPE (mm)": 113.13770465313723,
+    "BEV protocol, people": 5077,
+    "BEV protocol, published (mm)": 113.1,
+    "CRMH protocol, MPJPE (mm)": 143.35195726985668,
+    "CRMH protocol, people": 5938,
+    "CRMH protocol, people in images without a prediction": 0
+   },
+   "pizza1": {
+    "BEV protocol, MPJPE (mm)": 125.21765360722934,
+    "BEV protocol, people": 13035,
+    "BEV protocol, published (mm)": 125.2,
+    "CRMH protocol, MPJPE (mm)": 147.01832136122533,
+    "CRMH protocol, people": 13196,
+    "CRMH protocol, people in images without a prediction": 0
+   }
+  },
+  "BEV protocol, all people (mm)": 109.50590586581089,
+  "BEV protocol, published (mm)": 109.5,
+  "BEV protocol, mean of sequences (mm)": 108.2066137564717,
+  "CRMH protocol, mean of sequences (mm)": 127.45458367961929
+ },
  "sam3d": {
   "CRMH protocol": {
-   "MPJPE, mean of sequences (mm)": 92.61998847239994
+   "MPJPE, mean of sequences (mm)": 93.68660463843975
   },
   "BEV protocol": {
-   "MPJPE, all people (mm)": 72.19561050877093,
-   "MPJPE, mean of sequences (mm)": 71.55406493278969
+   "MPJPE, all people (mm)": 73.32498732554595,
+   "MPJPE, mean of sequences (mm)": 72.88799909981812
   },
   "outside the published protocols": {
-   "detection precision": 99.81083992745249,
-   "detection recall": 98.4769614062736,
-   "detection F1": 99.13391208637294,
-   "PA-MPJPE (mm)": 55.01387690116717,
-   "MRPE (mm)": 294.2519301351124,
-   "MRPE at the calibrated focal (mm)": 196.86186328226898,
-   "PCOD": 99.4727625872928,
-   "MPJVE_rel (mm/frame)": 6.73280116565438,
-   "Accel (m/s^2)": 8.59105581418692,
-   "Jitter (10 m/s^3)": 80.45300658044059,
-   "Jitter of the ground truth (10 m/s^3)": 10.9806665907754,
-   "Foot sliding, ankles (mm)": 12.915834010610366,
-   "W-MPJPE100 (mm)": 99.19557748128614,
-   "WA-MPJPE100 (mm)": 68.81925849051478,
-   "RTE (%)": 1.932302346262847
+   "detection precision": 99.8187142634915,
+   "detection recall": 98.48645064295071,
+   "detection F1": 99.14259054301606,
+   "PA-MPJPE (mm)": 55.28265580595759,
+   "MRPE (mm)": 193.85272822609403,
+   "MRPE at the calibrated focal (mm)": 162.61623286397423,
+   "PCOD": 99.51202193535826,
+   "MPJVE_rel (mm/frame)": 6.750829628154467,
+   "Accel (m/s^2)": 8.625457112058495,
+   "Jitter (10 m/s^3)": 87.19670345095791,
+   "Jitter of the ground truth (10 m/s^3)": 10.979597864326552,
+   "Foot sliding, ankles (mm)": 13.65811060698831,
+   "W-MPJPE100 (mm)": 98.25738831011009,
+   "WA-MPJPE100 (mm)": 69.38712220802164,
+   "RTE (%)": 1.9560519117671036
   },
   "per sequence": {
    "haggling1": {
-    "CRMH protocol, MPJPE (mm)": 82.13127162968938,
+    "CRMH protocol, MPJPE (mm)": 83.71265071821676,
     "CRMH protocol, people": 7131,
     "CRMH protocol, people in images without a prediction": 69,
-    "BEV protocol, MPJPE (mm)": 63.033842681934246,
+    "BEV protocol, MPJPE (mm)": 65.01503376273259,
     "BEV protocol, people": 7150,
     "BEV protocol, people missed": 59,
     "detection precision": 100.0,
     "detection recall": 99.17482517482517,
     "detection F1": 99.58570325117618,
-    "PA-MPJPE (mm)": 49.85840156609103,
-    "MRPE (mm)": 330.6911536674215,
-    "MRPE at the calibrated focal (mm)": 133.69984333223164,
-    "PCOD": 99.92910818091593,
-    "MPJVE_rel (mm/frame)": 5.7440442858110385,
-    "Accel (m/s^2)": 7.307277841315216,
-    "Jitter (10 m/s^3)": 62.446876257190475,
+    "PA-MPJPE (mm)": 50.056453165232625,
+    "MRPE (mm)": 162.34494907136283,
+    "MRPE at the calibrated focal (mm)": 120.85545130583631,
+    "PCOD": 99.81568127038139,
+    "MPJVE_rel (mm/frame)": 5.747291112268195,
+    "Accel (m/s^2)": 7.317013478249694,
+    "Jitter (10 m/s^3)": 68.36575704256707,
     "Jitter of the ground truth (10 m/s^3)": 8.310189300356377,
-    "Foot sliding, ankles (mm)": 9.73720321091183,
-    "W-MPJPE100 (mm)": 74.37035664757306,
-    "WA-MPJPE100 (mm)": 58.558614074867485,
-    "RTE (%)": 1.5360558755638614
+    "Foot sliding, ankles (mm)": 10.33452875433278,
+    "W-MPJPE100 (mm)": 73.21433399489332,
+    "WA-MPJPE100 (mm)": 58.875974654286566,
+    "RTE (%)": 1.550392059563041
    },
    "mafia2": {
-    "CRMH protocol, MPJPE (mm)": 84.57895157191297,
+    "CRMH protocol, MPJPE (mm)": 85.04263709580665,
     "CRMH protocol, people": 16487,
     "CRMH protocol, people in images without a prediction": 9,
-    "BEV protocol, MPJPE (mm)": 74.61926180565419,
+    "BEV protocol, MPJPE (mm)": 75.30120859133004,
     "BEV protocol, people": 15425,
-    "BEV protocol, people missed": 661,
-    "detection precision": 99.49457510613922,
-    "detection recall": 95.71474878444084,
-    "detection F1": 97.56806767116045,
-    "PA-MPJPE (mm)": 54.64254528398832,
-    "MRPE (mm)": 290.4999646513509,
-    "MRPE at the calibrated focal (mm)": 231.51212918541754,
-    "PCOD": 99.67224966863478,
-    "MPJVE_rel (mm/frame)": 7.097215241984965,
-    "Accel (m/s^2)": 9.114826107842973,
-    "Jitter (10 m/s^3)": 89.35010720699185,
-    "Jitter of the ground truth (10 m/s^3)": 14.340826415470497,
-    "Foot sliding, ankles (mm)": 13.232598481791767,
-    "W-MPJPE100 (mm)": 100.26542210527201,
-    "WA-MPJPE100 (mm)": 69.61788697585729,
-    "RTE (%)": 2.181143146333377
+    "BEV protocol, people missed": 657,
+    "detection precision": 99.52153110047847,
+    "detection recall": 95.74068071312804,
+    "detection F1": 97.59450171821305,
+    "PA-MPJPE (mm)": 54.916702393122975,
+    "MRPE (mm)": 185.88450239396948,
+    "MRPE at the calibrated focal (mm)": 180.47117848810703,
+    "PCOD": 99.6700067443877,
+    "MPJVE_rel (mm/frame)": 7.104581887923903,
+    "Accel (m/s^2)": 9.146101764897248,
+    "Jitter (10 m/s^3)": 94.21150966957315,
+    "Jitter of the ground truth (10 m/s^3)": 14.339632131912518,
+    "Foot sliding, ankles (mm)": 13.749646268358529,
+    "W-MPJPE100 (mm)": 100.63236711663951,
+    "WA-MPJPE100 (mm)": 70.09499639432734,
+    "RTE (%)": 2.209012651075382
    },
    "ultimatum1": {
-    "CRMH protocol, MPJPE (mm)": 106.12569535387017,
+    "CRMH protocol, MPJPE (mm)": 107.4458370751479,
     "CRMH protocol, people": 5922,
     "CRMH protocol, people in images without a prediction": 16,
-    "BEV protocol, MPJPE (mm)": 75.49535214345585,
+    "BEV protocol, MPJPE (mm)": 77.20066958904573,
     "BEV protocol, people": 5077,
-    "BEV protocol, people missed": 44,
-    "detection precision": 99.94042891183479,
-    "detection recall": 99.13334646444751,
-    "detection F1": 99.53525165628399,
-    "PA-MPJPE (mm)": 55.98869486403196,
-    "MRPE (mm)": 243.08610688435215,
-    "MRPE at the calibrated focal (mm)": 172.00850233574255,
-    "PCOD": 99.42038868053189,
-    "MPJVE_rel (mm/frame)": 6.28624822045977,
-    "Accel (m/s^2)": 7.850573615114115,
-    "Jitter (10 m/s^3)": 60.90706500370426,
-    "Jitter of the ground truth (10 m/s^3)": 10.290829544248467,
-    "Foot sliding, ankles (mm)": 10.74769770231119,
-    "W-MPJPE100 (mm)": 100.5737778146441,
-    "WA-MPJPE100 (mm)": 64.58448814644224,
-    "RTE (%)": 1.314756676135403
+    "BEV protocol, people missed": 43,
+    "detection precision": 99.96028594122319,
+    "detection recall": 99.15304313571006,
+    "detection F1": 99.55502818154851,
+    "PA-MPJPE (mm)": 56.12705054927111,
+    "MRPE (mm)": 219.2782676646677,
+    "MRPE at the calibrated focal (mm)": 170.61776120523865,
+    "PCOD": 99.62495738152063,
+    "MPJVE_rel (mm/frame)": 6.323987335996332,
+    "Accel (m/s^2)": 7.902474932954768,
+    "Jitter (10 m/s^3)": 65.29857024434169,
+    "Jitter of the ground truth (10 m/s^3)": 10.293016110998366,
+    "Foot sliding, ankles (mm)": 11.198167886432184,
+    "W-MPJPE100 (mm)": 96.88371117407064,
+    "WA-MPJPE100 (mm)": 64.71667807091548,
+    "RTE (%)": 1.3542232659031348
    },
    "pizza1": {
-    "CRMH protocol, MPJPE (mm)": 97.64403533412722,
+    "CRMH protocol, MPJPE (mm)": 98.54529366458767,
     "CRMH protocol, people": 13196,
     "CRMH protocol, people in images without a prediction": 0,
-    "BEV protocol, MPJPE (mm)": 73.06780310011445,
+    "BEV protocol, MPJPE (mm)": 74.03508445616411,
     "BEV protocol, people": 13035,
-    "BEV protocol, people missed": 15,
-    "detection precision": 99.80835569183596,
-    "detection recall": 99.8849252013809,
-    "detection F1": 99.84662576687117,
-    "PA-MPJPE (mm)": 59.56586589055737,
-    "MRPE (mm)": 312.7304953373251,
-    "MRPE at the calibrated focal (mm)": 250.22697827568408,
-    "PCOD": 98.86930381908861,
-    "MPJVE_rel (mm/frame)": 7.803696914361747,
-    "Accel (m/s^2)": 10.091545692475378,
-    "Jitter (10 m/s^3)": 109.10797785387574,
-    "Jitter of the ground truth (10 m/s^3)": 10.98082110302626,
-    "Foot sliding, ankles (mm)": 17.94583664742668,
-    "W-MPJPE100 (mm)": 121.57275335765543,
-    "WA-MPJPE100 (mm)": 82.51604476489209,
-    "RTE (%)": 2.6972536870187467
+    "BEV protocol, people missed": 16,
+    "detection precision": 99.7930400122643,
+    "detection recall": 99.87725354813962,
+    "detection F1": 99.83512902112649,
+    "PA-MPJPE (mm)": 60.03041711620362,
+    "MRPE (mm)": 207.903193774376,
+    "MRPE at the calibrated focal (mm)": 178.52054045671503,
+    "PCOD": 98.93744234514332,
+    "MPJVE_rel (mm/frame)": 7.827458176429437,
+    "Accel (m/s^2)": 10.13623827213227,
+    "Jitter (10 m/s^3)": 120.91097684734972,
+    "Jitter of the ground truth (10 m/s^3)": 10.975553914038947,
+    "Foot sliding, ankles (mm)": 19.35009951882974,
+    "W-MPJPE100 (mm)": 122.29914095483682,
+    "WA-MPJPE100 (mm)": 83.86083971255714,
+    "RTE (%)": 2.7105796705268568
    }
   },
   "per clip": {
@@ -123,536 +163,536 @@
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 47.31652943669262,
-    "MRPE (mm)": 403.8465169668992,
-    "MRPE at the calibrated focal (mm)": 95.65485983981804,
+    "PA-MPJPE (mm)": 47.529329220011135,
+    "MRPE (mm)": 241.36707893643344,
+    "MRPE at the calibrated focal (mm)": 86.17982178104951,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 4.24356796384423,
-    "Accel (m/s^2)": 5.4114612280296495,
-    "Jitter (10 m/s^3)": 44.0363210935497,
+    "MPJVE_rel (mm/frame)": 4.250292749963439,
+    "Accel (m/s^2)": 5.422046811937917,
+    "Jitter (10 m/s^3)": 46.49399488415183,
     "Jitter of the ground truth (10 m/s^3)": 7.483948557808512,
-    "Foot sliding, ankles (mm)": 5.160076090208337,
-    "W-MPJPE100 (mm)": 53.742169702821656,
-    "WA-MPJPE100 (mm)": 50.09575005268451,
-    "RTE (%)": 1.266714003722522
+    "Foot sliding, ankles (mm)": 5.405062745942435,
+    "W-MPJPE100 (mm)": 53.866748801114895,
+    "WA-MPJPE100 (mm)": 50.32871132307373,
+    "RTE (%)": 1.3203708769748441
    },
    "haggling1-16-2942": {
     "detection precision": 100.0,
     "detection recall": 98.86877828054298,
     "detection F1": 99.43117178612059,
-    "PA-MPJPE (mm)": 44.818045727487934,
-    "MRPE (mm)": 271.71679679799234,
-    "MRPE at the calibrated focal (mm)": 202.4783484582077,
-    "PCOD": 99.71064814814815,
-    "MPJVE_rel (mm/frame)": 5.399034948503668,
-    "Accel (m/s^2)": 6.973666144682762,
-    "Jitter (10 m/s^3)": 57.351224458528975,
+    "PA-MPJPE (mm)": 45.22005733651725,
+    "MRPE (mm)": 155.51893520795514,
+    "MRPE at the calibrated focal (mm)": 165.66848350129692,
+    "PCOD": 99.24768518518519,
+    "MPJVE_rel (mm/frame)": 5.392877263084557,
+    "Accel (m/s^2)": 6.965127169658851,
+    "Jitter (10 m/s^3)": 61.309361060890616,
     "Jitter of the ground truth (10 m/s^3)": 9.016203948696637,
-    "Foot sliding, ankles (mm)": 9.984145695889385,
-    "W-MPJPE100 (mm)": 77.10958444765954,
-    "WA-MPJPE100 (mm)": 52.74282034109739,
-    "RTE (%)": 1.523197328061251
+    "Foot sliding, ankles (mm)": 10.307727496377883,
+    "W-MPJPE100 (mm)": 74.16118163876098,
+    "WA-MPJPE100 (mm)": 52.437150259249286,
+    "RTE (%)": 1.4116246559671008
    },
    "haggling1-30-1402": {
     "detection precision": 100.0,
     "detection recall": 97.83333333333333,
     "detection F1": 98.90480202190396,
-    "PA-MPJPE (mm)": 51.20665699163004,
-    "MRPE (mm)": 393.8079720193253,
-    "MRPE at the calibrated focal (mm)": 64.14891660546223,
+    "PA-MPJPE (mm)": 51.54184792163678,
+    "MRPE (mm)": 103.71731827427483,
+    "MRPE at the calibrated focal (mm)": 93.62039063711251,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 4.691406855605662,
-    "Accel (m/s^2)": 5.866619126778424,
-    "Jitter (10 m/s^3)": 41.25935552437816,
+    "MPJVE_rel (mm/frame)": 4.708140604230276,
+    "Accel (m/s^2)": 5.8915197411222335,
+    "Jitter (10 m/s^3)": 46.70049094198427,
     "Jitter of the ground truth (10 m/s^3)": 7.578337718417626,
-    "Foot sliding, ankles (mm)": 4.780911250672914,
-    "W-MPJPE100 (mm)": 58.25492992668551,
-    "WA-MPJPE100 (mm)": 54.385624356176145,
-    "RTE (%)": 1.1488998826568444
+    "Foot sliding, ankles (mm)": 5.280796791175138,
+    "W-MPJPE100 (mm)": 58.93121074500223,
+    "WA-MPJPE100 (mm)": 55.03944977509722,
+    "RTE (%)": 1.2649694389669652
    },
    "haggling1-30-2942": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 56.0377697111085,
-    "MRPE (mm)": 252.27297451534488,
-    "MRPE at the calibrated focal (mm)": 173.3941897362603,
+    "PA-MPJPE (mm)": 55.88533242671716,
+    "MRPE (mm)": 147.1571243293772,
+    "MRPE at the calibrated focal (mm)": 138.83743486620318,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 8.637941884350756,
-    "Accel (m/s^2)": 10.972594163775923,
-    "Jitter (10 m/s^3)": 106.96734805225285,
+    "MPJVE_rel (mm/frame)": 8.633562044994108,
+    "Accel (m/s^2)": 10.984379468487026,
+    "Jitter (10 m/s^3)": 118.77338211992262,
     "Jitter of the ground truth (10 m/s^3)": 9.177118644174517,
-    "Foot sliding, ankles (mm)": 19.48272834098228,
-    "W-MPJPE100 (mm)": 108.44545920732855,
-    "WA-MPJPE100 (mm)": 76.9356048611609,
-    "RTE (%)": 2.2033251313765594
+    "Foot sliding, ankles (mm)": 20.825258256311745,
+    "W-MPJPE100 (mm)": 105.94337086940438,
+    "WA-MPJPE100 (mm)": 77.61686093428693,
+    "RTE (%)": 2.200915507943595
    },
    "mafia2-16-452": {
-    "detection precision": 98.36838288614938,
-    "detection recall": 81.34932533733134,
-    "detection F1": 89.05301165271624,
-    "PA-MPJPE (mm)": 54.01951731778436,
-    "MRPE (mm)": 258.4235444907417,
-    "MRPE at the calibrated focal (mm)": 298.8276500208021,
-    "PCOD": 99.822695035461,
-    "MPJVE_rel (mm/frame)": 9.613846172872316,
-    "Accel (m/s^2)": 11.554752493564992,
-    "Jitter (10 m/s^3)": 118.04302723312304,
-    "Jitter of the ground truth (10 m/s^3)": 17.139375082085305,
-    "Foot sliding, ankles (mm)": 17.17970953842298,
-    "W-MPJPE100 (mm)": 134.36585483891625,
-    "WA-MPJPE100 (mm)": 82.57793301518865,
-    "RTE (%)": 2.7145060320660543
+    "detection precision": 98.44089920232052,
+    "detection recall": 81.40929535232384,
+    "detection F1": 89.11866075824717,
+    "PA-MPJPE (mm)": 54.30160286899436,
+    "MRPE (mm)": 189.0591657978361,
+    "MRPE at the calibrated focal (mm)": 230.18312572897352,
+    "PCOD": 99.84062333982646,
+    "MPJVE_rel (mm/frame)": 9.564850877413235,
+    "Accel (m/s^2)": 11.597316498482575,
+    "Jitter (10 m/s^3)": 124.22153148300126,
+    "Jitter of the ground truth (10 m/s^3)": 17.132153079457535,
+    "Foot sliding, ankles (mm)": 17.91785327179703,
+    "W-MPJPE100 (mm)": 135.57137194621464,
+    "WA-MPJPE100 (mm)": 82.23144102234872,
+    "RTE (%)": 2.6672622434451885
    },
    "mafia2-16-5402": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 47.648886407456175,
-    "MRPE (mm)": 342.2399731475207,
-    "MRPE at the calibrated focal (mm)": 167.49993669225603,
+    "PA-MPJPE (mm)": 47.904445846810006,
+    "MRPE (mm)": 158.9746288035698,
+    "MRPE at the calibrated focal (mm)": 112.81092829826484,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 5.125598678044982,
-    "Accel (m/s^2)": 6.899101447811703,
-    "Jitter (10 m/s^3)": 60.98473848924497,
+    "MPJVE_rel (mm/frame)": 5.130208254201267,
+    "Accel (m/s^2)": 6.906601405698606,
+    "Jitter (10 m/s^3)": 64.04624890211228,
     "Jitter of the ground truth (10 m/s^3)": 12.507355872588676,
-    "Foot sliding, ankles (mm)": 8.996120460136098,
-    "W-MPJPE100 (mm)": 57.71338848752847,
-    "WA-MPJPE100 (mm)": 52.25061832133467,
-    "RTE (%)": 1.6445167939654344
+    "Foot sliding, ankles (mm)": 9.287025677221838,
+    "W-MPJPE100 (mm)": 58.31858536403231,
+    "WA-MPJPE100 (mm)": 52.68200212828092,
+    "RTE (%)": 1.6680196834772691
    },
    "mafia2-30-452": {
-    "detection precision": 99.18500407497963,
-    "detection recall": 98.9430894308943,
-    "detection F1": 99.06389906389906,
-    "PA-MPJPE (mm)": 62.429175828954605,
-    "MRPE (mm)": 210.6862373082441,
-    "MRPE at the calibrated focal (mm)": 270.80745300445807,
-    "PCOD": 98.98639136555609,
-    "MPJVE_rel (mm/frame)": 9.074693164253459,
-    "Accel (m/s^2)": 11.290311895619494,
-    "Jitter (10 m/s^3)": 119.82691021522608,
-    "Jitter of the ground truth (10 m/s^3)": 16.567582744498047,
-    "Foot sliding, ankles (mm)": 18.437456502098563,
-    "W-MPJPE100 (mm)": 163.3719162603568,
-    "WA-MPJPE100 (mm)": 90.38825663082383,
-    "RTE (%)": 2.8418905319883367
+    "detection precision": 99.23933713664765,
+    "detection recall": 98.99728997289972,
+    "detection F1": 99.11816578483246,
+    "PA-MPJPE (mm)": 62.574923553095445,
+    "MRPE (mm)": 247.0982890571339,
+    "MRPE at the calibrated focal (mm)": 246.91936236331256,
+    "PCOD": 99.00646733527041,
+    "MPJVE_rel (mm/frame)": 9.11099179192957,
+    "Accel (m/s^2)": 11.338977601936495,
+    "Jitter (10 m/s^3)": 125.0411770901947,
+    "Jitter of the ground truth (10 m/s^3)": 16.56709653805891,
+    "Foot sliding, ankles (mm)": 19.010100609243167,
+    "W-MPJPE100 (mm)": 162.0075797253291,
+    "WA-MPJPE100 (mm)": 91.16922080659131,
+    "RTE (%)": 2.8951095783151155
    },
    "mafia2-30-5402": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 55.27125280320756,
-    "MRPE (mm)": 328.8607291136137,
-    "MRPE at the calibrated focal (mm)": 217.88283708578973,
-    "PCOD": 99.85714285714286,
-    "MPJVE_rel (mm/frame)": 5.753915031195178,
-    "Accel (m/s^2)": 7.914403208260155,
-    "Jitter (10 m/s^3)": 73.57059155164875,
+    "PA-MPJPE (mm)": 55.667131852106756,
+    "MRPE (mm)": 157.50076316959832,
+    "MRPE at the calibrated focal (mm)": 158.20210666483536,
+    "PCOD": 99.82539682539682,
+    "MPJVE_rel (mm/frame)": 5.77359516226579,
+    "Accel (m/s^2)": 7.946364024513107,
+    "Jitter (10 m/s^3)": 79.08626657243741,
     "Jitter of the ground truth (10 m/s^3)": 12.507355872577413,
-    "Foot sliding, ankles (mm)": 11.146887378868307,
-    "W-MPJPE100 (mm)": 65.9720089672451,
-    "WA-MPJPE100 (mm)": 60.57239991437616,
-    "RTE (%)": 1.7994025039450905
+    "Foot sliding, ankles (mm)": 11.716491473743002,
+    "W-MPJPE100 (mm)": 67.01832564430816,
+    "WA-MPJPE100 (mm)": 61.346775092568514,
+    "RTE (%)": 1.8575296965814894
    },
    "pizza1-16-2102": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 54.79798061592533,
-    "MRPE (mm)": 375.69956950139886,
-    "MRPE at the calibrated focal (mm)": 316.17015578073097,
-    "PCOD": 99.5,
-    "MPJVE_rel (mm/frame)": 6.884060852474116,
-    "Accel (m/s^2)": 8.886455491797276,
-    "Jitter (10 m/s^3)": 75.70430726175486,
+    "PA-MPJPE (mm)": 55.053035928740776,
+    "MRPE (mm)": 164.83587384396904,
+    "MRPE at the calibrated focal (mm)": 204.2755345371405,
+    "PCOD": 99.5111111111111,
+    "MPJVE_rel (mm/frame)": 6.9493046929688695,
+    "Accel (m/s^2)": 9.022141731594823,
+    "Jitter (10 m/s^3)": 84.88867082357204,
     "Jitter of the ground truth (10 m/s^3)": 11.121534988482475,
-    "Foot sliding, ankles (mm)": 13.54703500285715,
-    "W-MPJPE100 (mm)": 103.35347313937638,
-    "WA-MPJPE100 (mm)": 70.4669389075598,
-    "RTE (%)": 2.25499618924768
+    "Foot sliding, ankles (mm)": 14.428672800076303,
+    "W-MPJPE100 (mm)": 101.75048892516699,
+    "WA-MPJPE100 (mm)": 70.34328636428647,
+    "RTE (%)": 2.2629777465085796
    },
    "pizza1-16-302": {
-    "detection precision": 99.28082191780823,
+    "detection precision": 99.24683327627525,
     "detection recall": 99.69050894085282,
-    "detection F1": 99.48524365133837,
-    "PA-MPJPE (mm)": 57.810220312349784,
-    "MRPE (mm)": 287.01374932621695,
-    "MRPE at the calibrated focal (mm)": 223.534266943637,
-    "PCOD": 99.87491065046463,
-    "MPJVE_rel (mm/frame)": 7.794525382864728,
-    "Accel (m/s^2)": 10.146672181799959,
-    "Jitter (10 m/s^3)": 84.55114711263506,
+    "detection F1": 99.4681763595814,
+    "PA-MPJPE (mm)": 58.043287941754386,
+    "MRPE (mm)": 133.59617550205024,
+    "MRPE at the calibrated focal (mm)": 158.76187536869807,
+    "PCOD": 99.85704074338814,
+    "MPJVE_rel (mm/frame)": 7.79054544624797,
+    "Accel (m/s^2)": 10.141372942776059,
+    "Jitter (10 m/s^3)": 90.2119812922102,
     "Jitter of the ground truth (10 m/s^3)": 10.974394878651053,
-    "Foot sliding, ankles (mm)": 15.551126779827472,
-    "W-MPJPE100 (mm)": 94.18197732870185,
-    "WA-MPJPE100 (mm)": 72.11534476498039,
-    "RTE (%)": 2.221350417897743
+    "Foot sliding, ankles (mm)": 16.150951790761344,
+    "W-MPJPE100 (mm)": 94.28573852481009,
+    "WA-MPJPE100 (mm)": 71.97366127526885,
+    "RTE (%)": 2.099636396280095
    },
    "pizza1-30-2102": {
-    "detection precision": 99.88882712618121,
-    "detection recall": 99.83333333333333,
-    "detection F1": 99.86107252014449,
-    "PA-MPJPE (mm)": 61.575599680929294,
-    "MRPE (mm)": 317.9687823050745,
-    "MRPE at the calibrated focal (mm)": 221.0925588169711,
-    "PCOD": 98.57302118171684,
-    "MPJVE_rel (mm/frame)": 7.407309928628325,
-    "Accel (m/s^2)": 9.408060556135172,
-    "Jitter (10 m/s^3)": 103.17132038602415,
-    "Jitter of the ground truth (10 m/s^3)": 11.0436356857595,
-    "Foot sliding, ankles (mm)": 16.305019015376487,
-    "W-MPJPE100 (mm)": 132.18281744097737,
-    "WA-MPJPE100 (mm)": 84.73369224124639,
-    "RTE (%)": 2.5491036866841426
+    "detection precision": 99.86103390772651,
+    "detection recall": 99.80555555555556,
+    "detection F1": 99.83328702417339,
+    "PA-MPJPE (mm)": 62.141425808511016,
+    "MRPE (mm)": 220.41255975070126,
+    "MRPE at the calibrated focal (mm)": 156.58002125212315,
+    "PCOD": 98.65030674846625,
+    "MPJVE_rel (mm/frame)": 7.426346242240226,
+    "Accel (m/s^2)": 9.434714064940307,
+    "Jitter (10 m/s^3)": 114.89061433362345,
+    "Jitter of the ground truth (10 m/s^3)": 11.024642828172954,
+    "Foot sliding, ankles (mm)": 17.91306974028991,
+    "W-MPJPE100 (mm)": 132.97669368537984,
+    "WA-MPJPE100 (mm)": 87.82603054612059,
+    "RTE (%)": 2.645109742305648
    },
    "pizza1-30-302": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 64.73116343515889,
-    "MRPE (mm)": 254.3218094245972,
-    "MRPE at the calibrated focal (mm)": 231.33249063238028,
-    "PCOD": 97.35459004905395,
-    "MPJVE_rel (mm/frame)": 9.444242229216838,
-    "Accel (m/s^2)": 12.381499928607514,
-    "Jitter (10 m/s^3)": 182.46984304029138,
+    "PA-MPJPE (mm)": 65.56085949517235,
+    "MRPE (mm)": 319.1133904836348,
+    "MRPE at the calibrated focal (mm)": 193.34619023557664,
+    "PCOD": 97.5823405746321,
+    "MPJVE_rel (mm/frame)": 9.449693717118064,
+    "Accel (m/s^2)": 12.384672154394867,
+    "Jitter (10 m/s^3)": 203.73984141955833,
     "Jitter of the ground truth (10 m/s^3)": 10.7341436563807,
-    "Foot sliding, ankles (mm)": 27.817747677749885,
-    "W-MPJPE100 (mm)": 158.2563894229179,
-    "WA-MPJPE100 (mm)": 105.03745061032436,
-    "RTE (%)": 3.901278270555639
+    "Foot sliding, ankles (mm)": 30.41367903077839,
+    "W-MPJPE100 (mm)": 162.4064754362207,
+    "WA-MPJPE100 (mm)": 107.51993190070269,
+    "RTE (%)": 3.953290955314044
    },
    "ultimatum1-16-1712": {
     "detection precision": 99.83361064891847,
     "detection recall": 99.66777408637874,
     "detection F1": 99.75062344139651,
-    "PA-MPJPE (mm)": 49.014559969111104,
-    "MRPE (mm)": 180.08870396866845,
-    "MRPE at the calibrated focal (mm)": 174.75742088456744,
-    "PCOD": 97.16666666666667,
-    "MPJVE_rel (mm/frame)": 4.055033402817896,
-    "Accel (m/s^2)": 5.2734047817458585,
-    "Jitter (10 m/s^3)": 59.44028561292536,
+    "PA-MPJPE (mm)": 49.24415229457565,
+    "MRPE (mm)": 191.60894452458916,
+    "MRPE at the calibrated focal (mm)": 168.7307137265802,
+    "PCOD": 98.16666666666667,
+    "MPJVE_rel (mm/frame)": 4.063383081608343,
+    "Accel (m/s^2)": 5.288375061140091,
+    "Jitter (10 m/s^3)": 63.221167668767734,
     "Jitter of the ground truth (10 m/s^3)": 7.471858235156686,
-    "Foot sliding, ankles (mm)": 7.402989079384453,
-    "W-MPJPE100 (mm)": 60.4430121012844,
-    "WA-MPJPE100 (mm)": 52.842239543148914,
-    "RTE (%)": 1.0724194291159503
+    "Foot sliding, ankles (mm)": 7.816001821823621,
+    "W-MPJPE100 (mm)": 65.3509108247631,
+    "WA-MPJPE100 (mm)": 53.90315540347152,
+    "RTE (%)": 1.1760196304594934
    },
    "ultimatum1-16-332": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 51.31775107274645,
-    "MRPE (mm)": 281.22027379162057,
-    "MRPE at the calibrated focal (mm)": 179.65411181162858,
+    "PA-MPJPE (mm)": 51.45900716972108,
+    "MRPE (mm)": 153.36278533250254,
+    "MRPE at the calibrated focal (mm)": 162.16724108391088,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 7.431253836900231,
-    "Accel (m/s^2)": 9.111523245629783,
-    "Jitter (10 m/s^3)": 60.42634345596878,
+    "MPJVE_rel (mm/frame)": 7.441911624241513,
+    "Accel (m/s^2)": 9.122711947924108,
+    "Jitter (10 m/s^3)": 63.66860576086663,
     "Jitter of the ground truth (10 m/s^3)": 13.703741517957024,
-    "Foot sliding, ankles (mm)": 11.068389576971766,
-    "W-MPJPE100 (mm)": 93.44912439262365,
-    "WA-MPJPE100 (mm)": 59.76223356450529,
-    "RTE (%)": 1.1337586142970393
+    "Foot sliding, ankles (mm)": 11.534269766158927,
+    "W-MPJPE100 (mm)": 80.38719664108272,
+    "WA-MPJPE100 (mm)": 59.022333053014485,
+    "RTE (%)": 0.9795026172170296
    },
    "ultimatum1-30-1712": {
-    "detection precision": 99.93188010899182,
-    "detection recall": 98.39034205231388,
-    "detection F1": 99.15511997296385,
-    "PA-MPJPE (mm)": 59.87396888030494,
-    "MRPE (mm)": 147.36049078589127,
-    "MRPE at the calibrated focal (mm)": 174.99220161837866,
+    "detection precision": 100.0,
+    "detection recall": 98.45741113346747,
+    "detection F1": 99.22271037512674,
+    "PA-MPJPE (mm)": 59.858350457873776,
+    "MRPE (mm)": 356.22274407661337,
+    "MRPE at the calibrated focal (mm)": 197.31519669835134,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 5.254700215633659,
-    "Accel (m/s^2)": 6.636523622265699,
-    "Jitter (10 m/s^3)": 59.57704212395347,
-    "Jitter of the ground truth (10 m/s^3)": 7.084134097418993,
-    "Foot sliding, ankles (mm)": 9.925763109770179,
-    "W-MPJPE100 (mm)": 135.8045198747091,
-    "WA-MPJPE100 (mm)": 71.31340167472072,
-    "RTE (%)": 1.7834188812150187
+    "MPJVE_rel (mm/frame)": 5.3731421269410555,
+    "Accel (m/s^2)": 6.796918204337153,
+    "Jitter (10 m/s^3)": 65.57620830401385,
+    "Jitter of the ground truth (10 m/s^3)": 7.093898158485047,
+    "Foot sliding, ankles (mm)": 10.5256558504801,
+    "W-MPJPE100 (mm)": 134.21496158750782,
+    "WA-MPJPE100 (mm)": 71.83690669189399,
+    "RTE (%)": 1.9375044053408819
    },
    "ultimatum1-30-332": {
     "detection precision": 100.0,
     "detection recall": 98.66666666666667,
     "detection F1": 99.32885906040268,
-    "PA-MPJPE (mm)": 62.90619524691379,
-    "MRPE (mm)": 387.47105370096637,
-    "MRPE at the calibrated focal (mm)": 157.892877752369,
+    "PA-MPJPE (mm)": 63.13681145673224,
+    "MRPE (mm)": 143.3329944484325,
+    "MRPE at the calibrated focal (mm)": 147.8653426696898,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 8.678759905046354,
-    "Accel (m/s^2)": 10.698802343563043,
-    "Jitter (10 m/s^3)": 64.50628080747897,
+    "MPJVE_rel (mm/frame)": 8.674442570393337,
+    "Accel (m/s^2)": 10.696122158773823,
+    "Jitter (10 m/s^3)": 68.69034837291247,
     "Jitter of the ground truth (10 m/s^3)": 13.677203804086961,
-    "Foot sliding, ankles (mm)": 15.747626072595363,
-    "W-MPJPE100 (mm)": 104.70786615817819,
-    "WA-MPJPE100 (mm)": 72.96226440811196,
-    "RTE (%)": 1.1603791006831161
+    "Foot sliding, ankles (mm)": 16.005160427701007,
+    "W-MPJPE100 (mm)": 99.02557349690427,
+    "WA-MPJPE100 (mm)": 72.53293431795541,
+    "RTE (%)": 1.1857329420726728
    }
   },
   "tracking": {
    "IDs": 10,
-   "MOTA": 98.0753611774261,
-   "IDF1": 98.94313783864244,
-   "HOTA, combined over clips": 84.41977320410736,
-   "DetA, combined over clips": 81.68149153648858,
-   "AssA, combined over clips": 87.96648827148186,
-   "HOTA, mean of clips": 85.26985107481467,
-   "DetA, mean of clips": 83.61945511540904,
-   "AssA, mean of clips": 87.33633257095224,
-   "precision": 99.84244091534326,
+   "MOTA": 98.07290000246117,
+   "IDF1": 98.94687224778893,
+   "HOTA, combined over clips": 84.60764347717908,
+   "DetA, combined over clips": 81.87035992470027,
+   "AssA, combined over clips": 88.2056902820887,
+   "HOTA, mean of clips": 85.45448071305924,
+   "DetA, mean of clips": 83.802050045747,
+   "AssA, mean of clips": 87.52759160970032,
+   "precision": 99.83994398039314,
    "recall": 98.25502694986587,
    "per clip": {
     "haggling1-16-1402": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 93.82885396438793,
-     "DetA": 92.92050012255805,
-     "AssA": 95.21872181997402
+     "HOTA": 93.89769676247242,
+     "DetA": 92.91922202546552,
+     "AssA": 95.434997524786
     },
     "haggling1-16-2942": {
      "IDs": 0,
      "MOTA": 99.94279176201373,
      "IDF1": 99.97138769670958,
-     "HOTA": 91.64130333333009,
-     "DetA": 91.21907136183717,
-     "AssA": 92.13121149121974
+     "HOTA": 91.72489047818064,
+     "DetA": 91.38578039842152,
+     "AssA": 92.10430093814826
     },
     "haggling1-30-1402": {
      "IDs": 0,
      "MOTA": 99.82993197278913,
      "IDF1": 99.91489361702128,
-     "HOTA": 89.03546932985496,
-     "DetA": 87.44438769497236,
-     "AssA": 91.2662212843803
+     "HOTA": 89.10828396707426,
+     "DetA": 87.48357875723748,
+     "AssA": 91.39987795496714
     },
     "haggling1-30-2942": {
      "IDs": 0,
      "MOTA": 99.88776655443323,
      "IDF1": 99.94385176866929,
-     "HOTA": 78.26023355970243,
-     "DetA": 75.78006576669057,
-     "AssA": 81.61185084914
+     "HOTA": 78.75397081304388,
+     "DetA": 76.35619804714757,
+     "AssA": 81.99102722249853
     },
     "mafia2-16-452": {
      "IDs": 2,
      "MOTA": 80.83958020989506,
-     "IDF1": 88.42934515017234,
-     "HOTA": 69.19659320367609,
-     "DetA": 61.084998994610714,
-     "AssA": 79.16303737509786
+     "IDF1": 88.4621697029378,
+     "HOTA": 69.58876301977787,
+     "DetA": 61.48909609660285,
+     "AssA": 79.53254604255044
     },
     "mafia2-16-5402": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 88.3092629913825,
-     "DetA": 87.96105713768085,
-     "AssA": 88.73561495932218
+     "HOTA": 88.34905150234799,
+     "DetA": 87.99859129345066,
+     "AssA": 88.77759774667648
     },
     "mafia2-30-452": {
      "IDs": 0,
      "MOTA": 98.18428184281844,
      "IDF1": 99.08855937967623,
-     "HOTA": 77.10059161116718,
-     "DetA": 72.88137470431745,
-     "AssA": 82.34447311085758
+     "HOTA": 77.21817486823413,
+     "DetA": 73.04098956192738,
+     "AssA": 82.40912240623571
     },
     "mafia2-30-5402": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 87.1768804012453,
-     "DetA": 85.05173790526828,
-     "AssA": 89.92375443751534
+     "HOTA": 87.29721117111934,
+     "DetA": 85.10752398921237,
+     "AssA": 90.13184481215116
     },
     "pizza1-16-2102": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 88.15690061117407,
-     "DetA": 87.76444168911812,
-     "AssA": 88.59920786332735
+     "HOTA": 88.19191792431643,
+     "DetA": 87.74201857798246,
+     "AssA": 88.70159532959524
     },
     "pizza1-16-302": {
      "IDs": 8,
-     "MOTA": 99.31224209078404,
-     "IDF1": 99.5881949210707,
-     "HOTA": 83.60138235285159,
-     "DetA": 83.22596531884588,
-     "AssA": 84.07932247069367
+     "MOTA": 99.27785419532324,
+     "IDF1": 99.60542117001201,
+     "HOTA": 83.85206793687931,
+     "DetA": 83.48222450158764,
+     "AssA": 84.31590430105325
     },
     "pizza1-30-2102": {
      "IDs": 0,
      "MOTA": 99.94444444444444,
      "IDF1": 99.9722145040289,
-     "HOTA": 83.40860152510277,
-     "DetA": 82.2738222271553,
-     "AssA": 84.70856326992934
+     "HOTA": 83.68424859227282,
+     "DetA": 82.53652360439054,
+     "AssA": 84.9893346244616
     },
     "pizza1-30-302": {
      "IDs": 0,
      "MOTA": 99.8975059788179,
      "IDF1": 99.94872671338233,
-     "HOTA": 78.04608829709952,
-     "DetA": 76.82524676238755,
-     "AssA": 79.381567372806
+     "HOTA": 78.2919187895422,
+     "DetA": 77.05555911675177,
+     "AssA": 79.64935955625432
     },
     "ultimatum1-16-1712": {
      "IDs": 0,
      "MOTA": 99.5016611295681,
      "IDF1": 99.75062344139651,
-     "HOTA": 92.10948085204723,
-     "DetA": 91.0392828215059,
-     "AssA": 93.51573352182673
+     "HOTA": 92.11897495967514,
+     "DetA": 91.04778422405182,
+     "AssA": 93.5256814724309
     },
     "ultimatum1-16-332": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 90.40201634067388,
-     "DetA": 89.85703040386814,
-     "AssA": 90.98512322040605
+     "HOTA": 90.35270062692726,
+     "DetA": 89.78856791034296,
+     "AssA": 90.95755969542142
     },
     "ultimatum1-30-1712": {
      "IDs": 0,
      "MOTA": 98.45741113346747,
      "IDF1": 99.22271037512674,
-     "HOTA": 86.1293212036161,
-     "DetA": 84.78628858628232,
-     "AssA": 87.68103759469929
+     "HOTA": 86.64611190727834,
+     "DetA": 85.29890849398282,
+     "AssA": 88.22793367421833
     },
     "ultimatum1-30-332": {
      "IDs": 0,
      "MOTA": 98.66666666666667,
      "IDF1": 99.32885906040269,
-     "HOTA": 87.91463761972295,
-     "DetA": 87.79601034944591,
-     "AssA": 88.0358804940401
+     "HOTA": 88.19570808980585,
+     "DetA": 88.1002341333966,
+     "AssA": 88.29278245375637
     }
    }
   }
  },
  "kinesia": {
   "CRMH protocol": {
-   "MPJPE, mean of sequences (mm)": 93.95605677577242
+   "MPJPE, mean of sequences (mm)": 94.85581097998578
   },
   "BEV protocol": {
-   "MPJPE, all people (mm)": 73.56990559910739,
-   "MPJPE, mean of sequences (mm)": 73.0619036138099
+   "MPJPE, all people (mm)": 74.2939891237316,
+   "MPJPE, mean of sequences (mm)": 73.99767876903618
   },
   "outside the published protocols": {
-   "detection precision": 99.8655847886091,
-   "detection recall": 98.49529465723884,
-   "detection F1": 99.17013818776091,
-   "PA-MPJPE (mm)": 55.859368138921184,
-   "MRPE (mm)": 307.41527334298394,
-   "MRPE at the calibrated focal (mm)": 205.8985180499463,
-   "PCOD": 99.80972371994112,
-   "MPJVE_rel (mm/frame)": 4.265122241188863,
-   "Accel (m/s^2)": 4.201405783877274,
-   "Jitter (10 m/s^3)": 14.92787184953368,
-   "Jitter of the ground truth (10 m/s^3)": 10.981059645944587,
-   "Foot sliding, ankles (mm)": 3.3903050615528425,
-   "W-MPJPE100 (mm)": 111.11843514959352,
-   "WA-MPJPE100 (mm)": 68.33684577324465,
-   "RTE (%)": 2.0373862264457308
+   "detection precision": 99.88317242698886,
+   "detection recall": 98.50514299287013,
+   "detection F1": 99.18385658307488,
+   "PA-MPJPE (mm)": 56.110361492837015,
+   "MRPE (mm)": 200.76433400551616,
+   "MRPE at the calibrated focal (mm)": 175.49487836215337,
+   "PCOD": 99.37242552798801,
+   "MPJVE_rel (mm/frame)": 4.266134589994141,
+   "Accel (m/s^2)": 4.1999586572380245,
+   "Jitter (10 m/s^3)": 14.686677739305596,
+   "Jitter of the ground truth (10 m/s^3)": 10.984318235779275,
+   "Foot sliding, ankles (mm)": 3.4610359951381966,
+   "W-MPJPE100 (mm)": 108.87259892716733,
+   "WA-MPJPE100 (mm)": 68.15971334774372,
+   "RTE (%)": 1.9930467825256706
   },
   "per sequence": {
    "haggling1": {
-    "CRMH protocol, MPJPE (mm)": 83.68167167034156,
+    "CRMH protocol, MPJPE (mm)": 85.21661981239585,
     "CRMH protocol, people": 7161,
     "CRMH protocol, people in images without a prediction": 39,
-    "BEV protocol, MPJPE (mm)": 64.6264788084234,
+    "BEV protocol, MPJPE (mm)": 66.35815166932719,
     "BEV protocol, people": 7150,
     "BEV protocol, people missed": 59,
     "detection precision": 100.0,
     "detection recall": 99.17482517482517,
     "detection F1": 99.58570325117618,
-    "PA-MPJPE (mm)": 51.05966400244018,
-    "MRPE (mm)": 337.5212494943509,
-    "MRPE at the calibrated focal (mm)": 151.22044105065558,
-    "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 3.5871230115829853,
-    "Accel (m/s^2)": 3.520580004937935,
-    "Jitter (10 m/s^3)": 13.177089613616584,
+    "PA-MPJPE (mm)": 51.19611550586404,
+    "MRPE (mm)": 179.61316090020966,
+    "MRPE at the calibrated focal (mm)": 133.0833164724201,
+    "PCOD": 98.29859634198213,
+    "MPJVE_rel (mm/frame)": 3.560562076024906,
+    "Accel (m/s^2)": 3.4820653593781015,
+    "Jitter (10 m/s^3)": 12.52165215613846,
     "Jitter of the ground truth (10 m/s^3)": 8.310189300356377,
-    "Foot sliding, ankles (mm)": 2.779477037510836,
-    "W-MPJPE100 (mm)": 72.68626191557587,
-    "WA-MPJPE100 (mm)": 58.42225330102309,
-    "RTE (%)": 1.4366442825991899
+    "Foot sliding, ankles (mm)": 2.899627888365416,
+    "W-MPJPE100 (mm)": 72.81311696037712,
+    "WA-MPJPE100 (mm)": 58.877209197286476,
+    "RTE (%)": 1.4255707754436495
    },
    "mafia2": {
-    "CRMH protocol, MPJPE (mm)": 85.77993774172526,
+    "CRMH protocol, MPJPE (mm)": 86.09266052779093,
     "CRMH protocol, people": 16487,
     "CRMH protocol, people in images without a prediction": 9,
-    "BEV protocol, MPJPE (mm)": 75.57879983904532,
+    "BEV protocol, MPJPE (mm)": 75.92257601570056,
     "BEV protocol, people": 15425,
     "BEV protocol, people missed": 636,
     "detection precision": 99.71680938574607,
     "detection recall": 95.87682333873582,
     "detection F1": 97.75912215758858,
-    "PA-MPJPE (mm)": 55.25599900131299,
-    "MRPE (mm)": 315.6516783818837,
-    "MRPE at the calibrated focal (mm)": 251.5365255282959,
-    "PCOD": 99.45435315609826,
-    "MPJVE_rel (mm/frame)": 4.574618257478474,
-    "Accel (m/s^2)": 4.612476209251185,
-    "Jitter (10 m/s^3)": 15.516910554086259,
-    "Jitter of the ground truth (10 m/s^3)": 14.346007255236637,
-    "Foot sliding, ankles (mm)": 3.323325499817049,
-    "W-MPJPE100 (mm)": 107.90458269868066,
-    "WA-MPJPE100 (mm)": 68.214419131999,
-    "RTE (%)": 2.32772952442175
+    "PA-MPJPE (mm)": 55.47955242764651,
+    "MRPE (mm)": 196.90561162909114,
+    "MRPE at the calibrated focal (mm)": 203.45234293849447,
+    "PCOD": 99.56732849382242,
+    "MPJVE_rel (mm/frame)": 4.572720386253687,
+    "Accel (m/s^2)": 4.617452402659706,
+    "Jitter (10 m/s^3)": 15.49230040226812,
+    "Jitter of the ground truth (10 m/s^3)": 14.347057125476066,
+    "Foot sliding, ankles (mm)": 3.436083480786091,
+    "W-MPJPE100 (mm)": 103.42857636698079,
+    "WA-MPJPE100 (mm)": 68.10524190394025,
+    "RTE (%)": 2.297534745930393
    },
    "ultimatum1": {
-    "CRMH protocol, MPJPE (mm)": 108.08689771214104,
+    "CRMH protocol, MPJPE (mm)": 108.93751103828764,
     "CRMH protocol, people": 5922,
     "CRMH protocol, people in images without a prediction": 16,
-    "BEV protocol, MPJPE (mm)": 77.45858370707629,
+    "BEV protocol, MPJPE (mm)": 78.71031284792825,
     "BEV protocol, people": 5077,
-    "BEV protocol, people missed": 45,
-    "detection precision": 99.96027016289233,
-    "detection recall": 99.11364979318495,
-    "detection F1": 99.53515972702996,
-    "PA-MPJPE (mm)": 56.955027844814275,
-    "MRPE (mm)": 256.74914390229884,
-    "MRPE at the calibrated focal (mm)": 175.78825349238537,
+    "BEV protocol, people missed": 43,
+    "detection precision": 100.0,
+    "detection recall": 99.15304313571006,
+    "detection F1": 99.5747206013253,
+    "PA-MPJPE (mm)": 57.13022164024826,
+    "MRPE (mm)": 237.5008557395675,
+    "MRPE at the calibrated focal (mm)": 180.89980766635634,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 4.3129521840970595,
-    "Accel (m/s^2)": 4.188565486253915,
-    "Jitter (10 m/s^3)": 12.673657521232848,
-    "Jitter of the ground truth (10 m/s^3)": 10.290163413242876,
-    "Foot sliding, ankles (mm)": 3.084352178209245,
-    "W-MPJPE100 (mm)": 159.04978337003055,
-    "WA-MPJPE100 (mm)": 72.17961816450747,
-    "RTE (%)": 1.9565059290744182
+    "MPJVE_rel (mm/frame)": 4.369439856315606,
+    "Accel (m/s^2)": 4.234457442629902,
+    "Jitter (10 m/s^3)": 12.837587274396078,
+    "Jitter of the ground truth (10 m/s^3)": 10.300680233825192,
+    "Foot sliding, ankles (mm)": 3.2157705914045867,
+    "W-MPJPE100 (mm)": 155.45446883252632,
+    "WA-MPJPE100 (mm)": 71.69650643897583,
+    "RTE (%)": 1.946287932187676
    },
    "pizza1": {
-    "CRMH protocol, MPJPE (mm)": 98.27571997888188,
+    "CRMH protocol, MPJPE (mm)": 99.17645254146868,
     "CRMH protocol, people": 13196,
     "CRMH protocol, people in images without a prediction": 0,
-    "BEV protocol, MPJPE (mm)": 74.58375210069462,
+    "BEV protocol, MPJPE (mm)": 74.99967454318873,
     "BEV protocol, people": 13035,
     "BEV protocol, people missed": 24,
-    "detection precision": 99.78525960579799,
+    "detection precision": 99.81588032220944,
     "detection recall": 99.81588032220944,
-    "detection F1": 99.80056761524891,
-    "PA-MPJPE (mm)": 60.166781707117295,
-    "MRPE (mm)": 319.7390215934024,
-    "MRPE at the calibrated focal (mm)": 245.0488521284483,
-    "PCOD": 99.78454172366621,
-    "MPJVE_rel (mm/frame)": 4.585795511596934,
-    "Accel (m/s^2)": 4.484001435066061,
-    "Jitter (10 m/s^3)": 18.343829709199024,
-    "Jitter of the ground truth (10 m/s^3)": 10.977878614942455,
-    "Foot sliding, ankles (mm)": 4.374065530674238,
-    "W-MPJPE100 (mm)": 104.83311261408701,
-    "WA-MPJPE100 (mm)": 74.53109249544906,
-    "RTE (%)": 2.4286651696875645
+    "detection F1": 99.81588032220944,
+    "PA-MPJPE (mm)": 60.63555639758926,
+    "MRPE (mm)": 189.03770775319637,
+    "MRPE at the calibrated focal (mm)": 184.54404637134252,
+    "PCOD": 99.62377727614748,
+    "MPJVE_rel (mm/frame)": 4.561816041382364,
+    "Accel (m/s^2)": 4.465859424284388,
+    "Jitter (10 m/s^3)": 17.895171124419726,
+    "Jitter of the ground truth (10 m/s^3)": 10.979346283459464,
+    "Foot sliding, ankles (mm)": 4.292662019996691,
+    "W-MPJPE100 (mm)": 103.79423354878506,
+    "WA-MPJPE100 (mm)": 73.95989585077234,
+    "RTE (%)": 2.3027936765409627
    }
   },
   "per clip": {
@@ -660,415 +700,415 @@
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 49.0456995114903,
-    "MRPE (mm)": 437.8432987408036,
-    "MRPE at the calibrated focal (mm)": 131.4893209803133,
+    "PA-MPJPE (mm)": 49.26176224996999,
+    "MRPE (mm)": 273.72510163883777,
+    "MRPE at the calibrated focal (mm)": 117.95614766371725,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 3.007768678349124,
-    "Accel (m/s^2)": 3.152403085926013,
-    "Jitter (10 m/s^3)": 7.401940951554569,
+    "MPJVE_rel (mm/frame)": 3.003448752792174,
+    "Accel (m/s^2)": 3.1468663685856018,
+    "Jitter (10 m/s^3)": 7.400757105931515,
     "Jitter of the ground truth (10 m/s^3)": 7.483948557808512,
-    "Foot sliding, ankles (mm)": 1.051988838251155,
-    "W-MPJPE100 (mm)": 52.91536036667623,
-    "WA-MPJPE100 (mm)": 50.8386776077355,
-    "RTE (%)": 0.9717371293357532
+    "Foot sliding, ankles (mm)": 1.0464870296078723,
+    "W-MPJPE100 (mm)": 53.11670363000211,
+    "WA-MPJPE100 (mm)": 51.06034103817456,
+    "RTE (%)": 0.977662963126647
    },
    "haggling1-16-2942": {
     "detection precision": 100.0,
     "detection recall": 98.86877828054298,
     "detection F1": 99.43117178612059,
-    "PA-MPJPE (mm)": 45.764466960756366,
-    "MRPE (mm)": 257.61861185887216,
-    "MRPE at the calibrated focal (mm)": 212.9833095142668,
-    "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 3.3283153788007303,
-    "Accel (m/s^2)": 3.31335125267752,
-    "Jitter (10 m/s^3)": 11.059545805536068,
+    "PA-MPJPE (mm)": 45.91897648720227,
+    "MRPE (mm)": 185.34198673880624,
+    "MRPE at the calibrated focal (mm)": 199.54928350012344,
+    "PCOD": 93.17129629629629,
+    "MPJVE_rel (mm/frame)": 3.3364041059460257,
+    "Accel (m/s^2)": 3.324508754006739,
+    "Jitter (10 m/s^3)": 10.686375533832784,
     "Jitter of the ground truth (10 m/s^3)": 9.016203948696637,
-    "Foot sliding, ankles (mm)": 2.773367596237746,
-    "W-MPJPE100 (mm)": 74.2655873961573,
-    "WA-MPJPE100 (mm)": 51.23843780257856,
-    "RTE (%)": 1.4296487172985741
+    "Foot sliding, ankles (mm)": 2.952781361808362,
+    "W-MPJPE100 (mm)": 74.47311996636634,
+    "WA-MPJPE100 (mm)": 53.997360707120116,
+    "RTE (%)": 1.5556385308610738
    },
    "haggling1-30-1402": {
     "detection precision": 100.0,
     "detection recall": 97.83333333333333,
     "detection F1": 98.90480202190396,
-    "PA-MPJPE (mm)": 52.93712464602071,
-    "MRPE (mm)": 426.03222485170045,
-    "MRPE at the calibrated focal (mm)": 82.65991522679235,
+    "PA-MPJPE (mm)": 52.95757858643977,
+    "MRPE (mm)": 124.84711131496168,
+    "MRPE at the calibrated focal (mm)": 88.69393929118326,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 3.2349231213809437,
-    "Accel (m/s^2)": 3.2535641167259546,
-    "Jitter (10 m/s^3)": 7.316251175316347,
+    "MPJVE_rel (mm/frame)": 3.237500459567921,
+    "Accel (m/s^2)": 3.25891876133585,
+    "Jitter (10 m/s^3)": 7.514415414869213,
     "Jitter of the ground truth (10 m/s^3)": 7.578337718417626,
-    "Foot sliding, ankles (mm)": 1.1337447416857296,
-    "W-MPJPE100 (mm)": 63.419558322851515,
-    "WA-MPJPE100 (mm)": 56.68584967314977,
-    "RTE (%)": 1.1652426972863903
+    "Foot sliding, ankles (mm)": 1.1839719747839765,
+    "W-MPJPE100 (mm)": 63.45536109373094,
+    "WA-MPJPE100 (mm)": 56.53496811213969,
+    "RTE (%)": 1.104202420744679
    },
    "haggling1-30-2942": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 56.432802228718394,
-    "MRPE (mm)": 227.09604990900252,
-    "MRPE at the calibrated focal (mm)": 178.31898652094011,
-    "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 4.773952043475008,
-    "Accel (m/s^2)": 4.359258539116018,
-    "Jitter (10 m/s^3)": 26.87444928912408,
+    "PA-MPJPE (mm)": 56.585755449935995,
+    "MRPE (mm)": 133.05173128417377,
+    "MRPE at the calibrated focal (mm)": 127.03173774480948,
+    "PCOD": 99.88662131519274,
+    "MPJVE_rel (mm/frame)": 4.662182258952443,
+    "Accel (m/s^2)": 4.195443853627368,
+    "Jitter (10 m/s^3)": 24.438407229643648,
     "Jitter of the ground truth (10 m/s^3)": 9.177118644174517,
-    "Foot sliding, ankles (mm)": 6.322750463966678,
-    "W-MPJPE100 (mm)": 100.26517710903862,
-    "WA-MPJPE100 (mm)": 74.84512228412275,
-    "RTE (%)": 2.1813128099591808
+    "Foot sliding, ankles (mm)": 6.5900030567655286,
+    "W-MPJPE100 (mm)": 100.32763257281806,
+    "WA-MPJPE100 (mm)": 73.87441705259275,
+    "RTE (%)": 2.067997991114712
    },
    "mafia2-16-452": {
     "detection precision": 99.23636363636363,
     "detection recall": 81.82908545727136,
     "detection F1": 89.69597370583402,
-    "PA-MPJPE (mm)": 55.14533855256175,
-    "MRPE (mm)": 315.49831282611643,
-    "MRPE at the calibrated focal (mm)": 360.2294311220124,
-    "PCOD": 97.04433497536947,
-    "MPJVE_rel (mm/frame)": 6.6970437782942644,
-    "Accel (m/s^2)": 6.2113986626095805,
-    "Jitter (10 m/s^3)": 20.319377985729407,
-    "Jitter of the ground truth (10 m/s^3)": 17.155951330603685,
-    "Foot sliding, ankles (mm)": 5.61331851565462,
-    "W-MPJPE100 (mm)": 206.44811168734435,
-    "WA-MPJPE100 (mm)": 86.84831511961191,
-    "RTE (%)": 4.222790840928317
+    "PA-MPJPE (mm)": 55.30476088945743,
+    "MRPE (mm)": 224.28328210249884,
+    "MRPE at the calibrated focal (mm)": 269.0844350344991,
+    "PCOD": 97.88881069669247,
+    "MPJVE_rel (mm/frame)": 6.680595262961052,
+    "Accel (m/s^2)": 6.242857991194578,
+    "Jitter (10 m/s^3)": 20.268384162931138,
+    "Jitter of the ground truth (10 m/s^3)": 17.16279130366548,
+    "Foot sliding, ankles (mm)": 6.03902664586177,
+    "W-MPJPE100 (mm)": 178.1740057440808,
+    "WA-MPJPE100 (mm)": 85.15070268065348,
+    "RTE (%)": 3.6309618799448224
    },
    "mafia2-16-5402": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 47.888866113289104,
-    "MRPE (mm)": 305.9872547520675,
-    "MRPE at the calibrated focal (mm)": 195.39271385486933,
+    "PA-MPJPE (mm)": 47.749798530515385,
+    "MRPE (mm)": 130.603495217067,
+    "MRPE at the calibrated focal (mm)": 132.77433569832334,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 3.2320881945860065,
-    "Accel (m/s^2)": 3.607057391913777,
-    "Jitter (10 m/s^3)": 10.18619087104751,
+    "MPJVE_rel (mm/frame)": 3.257330664372449,
+    "Accel (m/s^2)": 3.624222981033356,
+    "Jitter (10 m/s^3)": 10.28400457739407,
     "Jitter of the ground truth (10 m/s^3)": 12.507355872588676,
-    "Foot sliding, ankles (mm)": 1.7337498621682284,
-    "W-MPJPE100 (mm)": 54.20910583069402,
-    "WA-MPJPE100 (mm)": 50.274363679722455,
-    "RTE (%)": 1.2577602573306528
+    "Foot sliding, ankles (mm)": 2.053013166851436,
+    "W-MPJPE100 (mm)": 56.97568640432881,
+    "WA-MPJPE100 (mm)": 51.63362632026114,
+    "RTE (%)": 1.443615045096606
    },
    "mafia2-30-452": {
     "detection precision": 99.42950285248574,
     "detection recall": 99.1869918699187,
     "detection F1": 99.3080993080993,
-    "PA-MPJPE (mm)": 63.26081278351716,
-    "MRPE (mm)": 212.5107595170004,
-    "MRPE at the calibrated focal (mm)": 264.10794731500835,
-    "PCOD": 99.44952416495615,
-    "MPJVE_rel (mm/frame)": 5.9459586691312065,
-    "Accel (m/s^2)": 5.525909046841413,
-    "Jitter (10 m/s^3)": 22.495344894951213,
+    "PA-MPJPE (mm)": 63.260640150210094,
+    "MRPE (mm)": 241.23784371915752,
+    "MRPE at the calibrated focal (mm)": 241.0228097553493,
+    "PCOD": 99.49617465945138,
+    "MPJVE_rel (mm/frame)": 5.931392966800597,
+    "Accel (m/s^2)": 5.512191314112807,
+    "Jitter (10 m/s^3)": 22.342890505404664,
     "Jitter of the ground truth (10 m/s^3)": 16.545022178838142,
-    "Foot sliding, ankles (mm)": 5.455444974203783,
-    "W-MPJPE100 (mm)": 146.80121752553262,
-    "WA-MPJPE100 (mm)": 85.1151322800961,
-    "RTE (%)": 2.678925380403664
+    "Foot sliding, ankles (mm)": 5.379649999089611,
+    "W-MPJPE100 (mm)": 145.79217794664893,
+    "WA-MPJPE100 (mm)": 83.31648122518793,
+    "RTE (%)": 2.656645582684841
    },
    "mafia2-30-5402": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 55.72123825938706,
-    "MRPE (mm)": 415.2956966895954,
-    "MRPE at the calibrated focal (mm)": 226.10073170062248,
-    "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 3.3622955200059694,
-    "Accel (m/s^2)": 3.807075460544645,
-    "Jitter (10 m/s^3)": 11.791115068981401,
+    "PA-MPJPE (mm)": 56.543944838168905,
+    "MRPE (mm)": 206.7863870478838,
+    "MRPE at the calibrated focal (mm)": 198.74513877874048,
+    "PCOD": 99.95238095238095,
+    "MPJVE_rel (mm/frame)": 3.3536049995670654,
+    "Accel (m/s^2)": 3.7990870194257615,
+    "Jitter (10 m/s^3)": 11.772019338407748,
     "Jitter of the ground truth (10 m/s^3)": 12.507355872577413,
-    "Foot sliding, ankles (mm)": 1.9207752412951615,
-    "W-MPJPE100 (mm)": 63.75423888701283,
-    "WA-MPJPE100 (mm)": 59.33644842448501,
-    "RTE (%)": 1.8617552710760097
+    "Foot sliding, ankles (mm)": 1.7940742917344707,
+    "W-MPJPE100 (mm)": 64.46135712439927,
+    "WA-MPJPE100 (mm)": 60.26165492719905,
+    "RTE (%)": 1.9731427993813564
    },
    "pizza1-16-2102": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 55.897892891994275,
-    "MRPE (mm)": 383.3181810084632,
-    "MRPE at the calibrated focal (mm)": 294.33042434037975,
-    "PCOD": 99.95555555555555,
-    "MPJVE_rel (mm/frame)": 4.201635808049586,
-    "Accel (m/s^2)": 4.106836198253332,
-    "Jitter (10 m/s^3)": 15.462573775801046,
+    "PA-MPJPE (mm)": 56.153328088590364,
+    "MRPE (mm)": 135.99912026598923,
+    "MRPE at the calibrated focal (mm)": 211.18228670852005,
+    "PCOD": 99.96666666666667,
+    "MPJVE_rel (mm/frame)": 4.1861191631891375,
+    "Accel (m/s^2)": 4.095556738988037,
+    "Jitter (10 m/s^3)": 15.304319667078,
     "Jitter of the ground truth (10 m/s^3)": 11.121534988482475,
-    "Foot sliding, ankles (mm)": 3.779863509454048,
-    "W-MPJPE100 (mm)": 85.54468676288852,
-    "WA-MPJPE100 (mm)": 65.03687860439337,
-    "RTE (%)": 1.8422634429116584
+    "Foot sliding, ankles (mm)": 3.7041115597511234,
+    "W-MPJPE100 (mm)": 81.92720261428475,
+    "WA-MPJPE100 (mm)": 64.62402394076459,
+    "RTE (%)": 1.8171049976896527
    },
    "pizza1-16-302": {
-    "detection precision": 99.17582417582418,
-    "detection recall": 99.31224209078404,
-    "detection F1": 99.24398625429554,
-    "PA-MPJPE (mm)": 58.38512300514217,
-    "MRPE (mm)": 294.82600727828486,
-    "MRPE at the calibrated focal (mm)": 249.58178491982602,
-    "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 4.469590622896351,
-    "Accel (m/s^2)": 4.5129129038968685,
-    "Jitter (10 m/s^3)": 18.873387403218018,
-    "Jitter of the ground truth (10 m/s^3)": 10.937281017778277,
-    "Foot sliding, ankles (mm)": 4.016117767381922,
-    "W-MPJPE100 (mm)": 93.55056524402214,
-    "WA-MPJPE100 (mm)": 67.985825760306,
-    "RTE (%)": 2.2836581143219177
+    "detection precision": 99.38101788170565,
+    "detection recall": 99.38101788170565,
+    "detection F1": 99.38101788170565,
+    "PA-MPJPE (mm)": 58.67072429748235,
+    "MRPE (mm)": 164.56757107641835,
+    "MRPE at the calibrated focal (mm)": 199.86625404881434,
+    "PCOD": 99.94604316546763,
+    "MPJVE_rel (mm/frame)": 4.475819654204722,
+    "Accel (m/s^2)": 4.524174979162639,
+    "Jitter (10 m/s^3)": 19.0252026342324,
+    "Jitter of the ground truth (10 m/s^3)": 10.945817543431913,
+    "Foot sliding, ankles (mm)": 4.01407656718019,
+    "W-MPJPE100 (mm)": 93.67779644338695,
+    "WA-MPJPE100 (mm)": 68.32237557149159,
+    "RTE (%)": 2.0527338556643815
    },
    "pizza1-30-2102": {
-    "detection precision": 99.88888888888889,
-    "detection recall": 99.88888888888889,
-    "detection F1": 99.88888888888889,
-    "PA-MPJPE (mm)": 62.25573206615101,
-    "MRPE (mm)": 274.03378030428553,
-    "MRPE at the calibrated focal (mm)": 245.85514503979033,
-    "PCOD": 99.75501113585746,
-    "MPJVE_rel (mm/frame)": 4.500795279253175,
-    "Accel (m/s^2)": 4.283602814490827,
-    "Jitter (10 m/s^3)": 17.61557402468626,
-    "Jitter of the ground truth (10 m/s^3)": 11.062562979214444,
-    "Foot sliding, ankles (mm)": 4.028341999233789,
-    "W-MPJPE100 (mm)": 104.86331766772115,
-    "WA-MPJPE100 (mm)": 74.27140145479676,
-    "RTE (%)": 2.187165426726206
+    "detection precision": 99.83333333333333,
+    "detection recall": 99.83333333333333,
+    "detection F1": 99.83333333333333,
+    "PA-MPJPE (mm)": 62.66313591494058,
+    "MRPE (mm)": 210.97979251139694,
+    "MRPE at the calibrated focal (mm)": 146.78881948163726,
+    "PCOD": 99.10813823857302,
+    "MPJVE_rel (mm/frame)": 4.473069223277201,
+    "Accel (m/s^2)": 4.262430545281926,
+    "Jitter (10 m/s^3)": 16.999407789321218,
+    "Jitter of the ground truth (10 m/s^3)": 11.061093066821826,
+    "Foot sliding, ankles (mm)": 4.188641368805135,
+    "W-MPJPE100 (mm)": 106.06377375075958,
+    "WA-MPJPE100 (mm)": 75.08229283241693,
+    "RTE (%)": 2.2061494087627755
    },
    "pizza1-30-302": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 64.63397901254716,
-    "MRPE (mm)": 322.2739922539781,
-    "MRPE at the calibrated focal (mm)": 178.97293850574988,
-    "PCOD": 99.35178696566223,
-    "MPJVE_rel (mm/frame)": 5.2828013130760745,
-    "Accel (m/s^2)": 5.172711466252445,
-    "Jitter (10 m/s^3)": 22.309467136244994,
+    "PA-MPJPE (mm)": 65.6270378533443,
+    "MRPE (mm)": 251.48996512554405,
+    "MRPE at the calibrated focal (mm)": 183.0112277993808,
+    "PCOD": 99.57953749124037,
+    "MPJVE_rel (mm/frame)": 5.222996164670934,
+    "Accel (m/s^2)": 5.120479707634659,
+    "Jitter (10 m/s^3)": 21.110748149576153,
     "Jitter of the ground truth (10 m/s^3)": 10.7341436563807,
-    "Foot sliding, ankles (mm)": 5.8946971617892,
-    "W-MPJPE100 (mm)": 139.85655920964658,
-    "WA-MPJPE100 (mm)": 93.09255030575291,
-    "RTE (%)": 3.5971078178856466
+    "Foot sliding, ankles (mm)": 5.427922186537543,
+    "W-MPJPE100 (mm)": 138.09410627499975,
+    "WA-MPJPE100 (mm)": 89.72122531842834,
+    "RTE (%)": 3.2715523779331086
    },
    "ultimatum1-16-1712": {
     "detection precision": 100.0,
     "detection recall": 99.66777408637874,
     "detection F1": 99.83361064891847,
-    "PA-MPJPE (mm)": 50.71386111484446,
-    "MRPE (mm)": 107.13754643290524,
-    "MRPE at the calibrated focal (mm)": 216.27184260603136,
+    "PA-MPJPE (mm)": 50.998304022687805,
+    "MRPE (mm)": 247.8388426318997,
+    "MRPE at the calibrated focal (mm)": 183.43087288794752,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 2.72198358269874,
-    "Accel (m/s^2)": 2.8596219203372577,
-    "Jitter (10 m/s^3)": 7.442792496967233,
+    "MPJVE_rel (mm/frame)": 2.7180278670469065,
+    "Accel (m/s^2)": 2.8542921606267364,
+    "Jitter (10 m/s^3)": 7.458932456937302,
     "Jitter of the ground truth (10 m/s^3)": 7.471858235156686,
-    "Foot sliding, ankles (mm)": 1.2564742148077719,
-    "W-MPJPE100 (mm)": 61.2344146411351,
-    "WA-MPJPE100 (mm)": 54.59541067519969,
-    "RTE (%)": 1.0415310925604255
+    "Foot sliding, ankles (mm)": 1.2524000508192514,
+    "W-MPJPE100 (mm)": 61.3527725104139,
+    "WA-MPJPE100 (mm)": 54.92418930014571,
+    "RTE (%)": 1.0488430945018827
    },
    "ultimatum1-16-332": {
     "detection precision": 100.0,
     "detection recall": 100.0,
     "detection F1": 100.0,
-    "PA-MPJPE (mm)": 52.60466172451038,
-    "MRPE (mm)": 356.6152782492219,
-    "MRPE at the calibrated focal (mm)": 161.02858972898505,
+    "PA-MPJPE (mm)": 52.849205172836434,
+    "MRPE (mm)": 111.99791619272749,
+    "MRPE at the calibrated focal (mm)": 149.04863728409424,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 5.5616154241302125,
-    "Accel (m/s^2)": 5.502424735295671,
-    "Jitter (10 m/s^3)": 15.51812126799104,
+    "MPJVE_rel (mm/frame)": 5.568800733143429,
+    "Accel (m/s^2)": 5.502586656662731,
+    "Jitter (10 m/s^3)": 15.673174118363468,
     "Jitter of the ground truth (10 m/s^3)": 13.703741517957024,
-    "Foot sliding, ankles (mm)": 3.5745425911982442,
-    "W-MPJPE100 (mm)": 92.3001732136348,
-    "WA-MPJPE100 (mm)": 60.57024629426692,
-    "RTE (%)": 0.9723565211772476
+    "Foot sliding, ankles (mm)": 3.656793084597956,
+    "W-MPJPE100 (mm)": 85.98235452914136,
+    "WA-MPJPE100 (mm)": 59.84848654784058,
+    "RTE (%)": 0.9341674913558173
    },
    "ultimatum1-30-1712": {
-    "detection precision": 99.86376021798365,
-    "detection recall": 98.32327297116029,
-    "detection F1": 99.08752957080095,
-    "PA-MPJPE (mm)": 60.02287304373567,
-    "MRPE (mm)": 165.91756796307,
-    "MRPE at the calibrated focal (mm)": 192.23667852642083,
+    "detection precision": 100.0,
+    "detection recall": 98.45741113346747,
+    "detection F1": 99.22271037512674,
+    "PA-MPJPE (mm)": 60.02081407972344,
+    "MRPE (mm)": 421.7545379471552,
+    "MRPE at the calibrated focal (mm)": 247.57807041547804,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 3.2058456675151823,
-    "Accel (m/s^2)": 2.975250218672582,
-    "Jitter (10 m/s^3)": 10.329365879002928,
-    "Jitter of the ground truth (10 m/s^3)": 7.072933837013155,
-    "Foot sliding, ankles (mm)": 3.294221613715385,
-    "W-MPJPE100 (mm)": 330.9443686972303,
-    "WA-MPJPE100 (mm)": 95.39985897148597,
-    "RTE (%)": 4.2760558507809625
+    "MPJVE_rel (mm/frame)": 3.4118323845769103,
+    "Accel (m/s^2)": 3.1494195290272704,
+    "Jitter (10 m/s^3)": 10.749827494825961,
+    "Jitter of the ground truth (10 m/s^3)": 7.1137471524559395,
+    "Foot sliding, ankles (mm)": 3.628334312446173,
+    "W-MPJPE100 (mm)": 327.16345028460495,
+    "WA-MPJPE100 (mm)": 94.55688279914708,
+    "RTE (%)": 4.338892311592519
    },
    "ultimatum1-30-332": {
     "detection precision": 100.0,
     "detection recall": 98.66666666666667,
     "detection F1": 99.32885906040268,
-    "PA-MPJPE (mm)": 63.82502089257118,
-    "MRPE (mm)": 421.15052607469624,
-    "MRPE at the calibrated focal (mm)": 129.12628096879442,
+    "PA-MPJPE (mm)": 64.03484402572441,
+    "MRPE (mm)": 123.86444086864493,
+    "MRPE at the calibrated focal (mm)": 127.45987135741521,
     "PCOD": 100.0,
-    "MPJVE_rel (mm/frame)": 6.04452499493669,
-    "Accel (m/s^2)": 5.714834509523461,
-    "Jitter (10 m/s^3)": 18.005603209586884,
+    "MPJVE_rel (mm/frame)": 6.02870604686177,
+    "Accel (m/s^2)": 5.702505335592732,
+    "Jitter (10 m/s^3)": 18.017713628589103,
     "Jitter of the ground truth (10 m/s^3)": 13.677203804086961,
-    "Foot sliding, ankles (mm)": 4.5174791196046336,
-    "W-MPJPE100 (mm)": 111.98814451011454,
-    "WA-MPJPE100 (mm)": 72.84047417359807,
-    "RTE (%)": 0.99432199219051
+    "Foot sliding, ankles (mm)": 4.560979157082716,
+    "W-MPJPE100 (mm)": 107.28663937432059,
+    "WA-MPJPE100 (mm)": 72.17970540957266,
+    "RTE (%)": 0.8997650751943478
    }
   },
   "tracking": {
-   "IDs": 1,
-   "MOTA": 98.15904112623366,
-   "IDF1": 99.05090381251318,
-   "HOTA, combined over clips": 83.4359293494079,
-   "DetA, combined over clips": 80.73317879320314,
-   "AssA, combined over clips": 86.69082843925653,
-   "HOTA, mean of clips": 84.20730160371129,
-   "DetA, mean of clips": 82.49430907914228,
-   "AssA, mean of clips": 86.35449464498956,
-   "precision": 99.88992294606224,
-   "recall": 98.26979399965543,
+   "IDs": 2,
+   "MOTA": 98.16396347616352,
+   "IDF1": 99.04215985508326,
+   "HOTA, combined over clips": 83.96732101207213,
+   "DetA, combined over clips": 81.38701676975282,
+   "AssA, combined over clips": 87.01116945920975,
+   "HOTA, mean of clips": 84.90071736914521,
+   "DetA, mean of clips": 83.24020397868847,
+   "AssA, mean of clips": 87.0121708362955,
+   "precision": 99.8999174318813,
+   "recall": 98.26733282469051,
    "per clip": {
     "haggling1-16-1402": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 89.68692776277713,
-     "DetA": 89.30903630981224,
-     "AssA": 90.10520355601636
+     "HOTA": 90.12525307240337,
+     "DetA": 89.8120274281226,
+     "AssA": 90.46126843486073
     },
     "haggling1-16-2942": {
      "IDs": 0,
      "MOTA": 99.94279176201373,
      "IDF1": 99.97138769670958,
-     "HOTA": 90.92906443759618,
-     "DetA": 90.09555697325304,
-     "AssA": 91.98263909715338
+     "HOTA": 91.28531621064833,
+     "DetA": 90.60045014041165,
+     "AssA": 92.18794198719283
     },
     "haggling1-30-1402": {
      "IDs": 0,
      "MOTA": 99.82993197278913,
      "IDF1": 99.91489361702128,
-     "HOTA": 87.67286607565131,
-     "DetA": 85.5456399642318,
-     "AssA": 90.63123851971635
+     "HOTA": 89.38957129518383,
+     "DetA": 87.9740150873458,
+     "AssA": 91.31385223653913
     },
     "haggling1-30-2942": {
      "IDs": 0,
      "MOTA": 99.88776655443323,
      "IDF1": 99.94385176866929,
-     "HOTA": 76.79767336379236,
-     "DetA": 75.60456806742923,
-     "AssA": 78.1436686161003
+     "HOTA": 79.50934136620977,
+     "DetA": 77.06372848058824,
+     "AssA": 83.01800584820256
     },
     "mafia2-16-452": {
-     "IDs": 1,
-     "MOTA": 81.16941529235382,
-     "IDF1": 89.4001643385374,
-     "HOTA": 69.62720741406268,
-     "DetA": 60.838900532782105,
-     "AssA": 80.44202726376635
+     "IDs": 2,
+     "MOTA": 81.13943028485757,
+     "IDF1": 89.23582580115037,
+     "HOTA": 70.48017176031948,
+     "DetA": 62.19245564304966,
+     "AssA": 80.60256096499526
     },
     "mafia2-16-5402": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 88.43492195224869,
-     "DetA": 88.14662196722362,
-     "AssA": 88.74913266395474
+     "HOTA": 88.75271780318765,
+     "DetA": 88.46535587284284,
+     "AssA": 89.06837861762304
     },
     "mafia2-30-452": {
      "IDs": 0,
-     "MOTA": 98.26558265582655,
-     "IDF1": 99.12972531955398,
-     "HOTA": 77.0406494491006,
-     "DetA": 72.9586003628559,
-     "AssA": 82.17330044682933
+     "MOTA": 98.23848238482384,
+     "IDF1": 99.11600707194343,
+     "HOTA": 77.17026336237915,
+     "DetA": 73.16255247539667,
+     "AssA": 82.17273551826341
     },
     "mafia2-30-5402": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 83.94888111403702,
-     "DetA": 81.44584551755587,
-     "AssA": 87.61201299806118
+     "HOTA": 84.32483972508763,
+     "DetA": 82.11546277143495,
+     "AssA": 87.37216022116941
     },
     "pizza1-16-2102": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 87.38754502981605,
-     "DetA": 86.92123265392875,
-     "AssA": 87.89829813031965
+     "HOTA": 88.11484935293832,
+     "DetA": 87.79358087437616,
+     "AssA": 88.46819768576198
     },
     "pizza1-16-302": {
      "IDs": 0,
-     "MOTA": 99.86244841815682,
-     "IDF1": 99.93127147766323,
-     "HOTA": 82.18141785620145,
-     "DetA": 81.44167636034967,
-     "AssA": 83.00486758318769
+     "MOTA": 100.0,
+     "IDF1": 100.0,
+     "HOTA": 83.41639744127886,
+     "DetA": 82.73278070773753,
+     "AssA": 84.18116433724346
     },
     "pizza1-30-2102": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 84.1523487980097,
-     "DetA": 82.99123383614388,
-     "AssA": 85.50509694017092
+     "HOTA": 84.09103295670137,
+     "DetA": 82.96736526524636,
+     "AssA": 85.3841455613878
     },
     "pizza1-30-302": {
      "IDs": 0,
      "MOTA": 99.8975059788179,
      "IDF1": 99.94872671338233,
-     "HOTA": 78.27609596596893,
-     "DetA": 76.76444452529047,
-     "AssA": 80.0286585142556
+     "HOTA": 77.67839908926526,
+     "DetA": 76.22194080716561,
+     "AssA": 79.39494600699642
     },
     "ultimatum1-16-1712": {
      "IDs": 0,
      "MOTA": 99.66777408637874,
      "IDF1": 99.83361064891847,
-     "HOTA": 91.87022072763462,
-     "DetA": 90.91403402825928,
-     "AssA": 93.16874410749965
+     "HOTA": 91.90268996840022,
+     "DetA": 90.95714562506748,
+     "AssA": 93.1783595780783
     },
     "ultimatum1-16-332": {
      "IDs": 0,
      "MOTA": 100.0,
      "IDF1": 100.0,
-     "HOTA": 89.86604939824029,
-     "DetA": 88.90646432504707,
-     "AssA": 91.15455737630136
+     "HOTA": 90.35992664622556,
+     "DetA": 89.91274530585851,
+     "AssA": 90.85620825206135
     },
     "ultimatum1-30-1712": {
      "IDs": 0,
      "MOTA": 98.45741113346747,
      "IDF1": 99.22271037512674,
-     "HOTA": 84.2729215683051,
-     "DetA": 82.94555980047856,
-     "AssA": 85.79541316678785
+     "HOTA": 84.30138827267231,
+     "DetA": 82.56307219857932,
+     "AssA": 86.80492531343728
     },
     "ultimatum1-30-332": {
      "IDs": 0,
      "MOTA": 98.66666666666667,
      "IDF1": 99.32885906040269,
-     "HOTA": 85.17203474593845,
-     "DetA": 85.07953004163524,
-     "AssA": 85.27705533971232
+     "HOTA": 87.50931958342247,
+     "DetA": 87.30858497579209,
+     "AssA": 87.72988281691511
     }
    }
   }
@@ -1076,354 +1116,354 @@
  "frame alignment (px)": {
   "haggling1-16-1402": {
    "-2": {
-    "all people": 20.676946859407995,
-    "fastest tenth": 20.948129847936443
+    "all people": 20.762956673005625,
+    "fastest tenth": 21.06276564864257
    },
    "-1": {
-    "all people": 20.382244402013285,
-    "fastest tenth": 19.422920738020377
+    "all people": 20.469431452376885,
+    "fastest tenth": 19.538981339722003
    },
    "+0": {
-    "all people": 20.28957199650097,
-    "fastest tenth": 18.86430073396851
+    "all people": 20.377355243538386,
+    "fastest tenth": 18.98255411716569
    },
    "+1": {
-    "all people": 20.45483794993496,
-    "fastest tenth": 19.70949916413609
+    "all people": 20.54253014714237,
+    "fastest tenth": 19.828998944780547
    },
    "+2": {
-    "all people": 20.798755891169048,
-    "fastest tenth": 21.401556673450326
+    "all people": 20.88595364166461,
+    "fastest tenth": 21.51726681313677
    }
   },
   "haggling1-16-2942": {
    "-2": {
-    "all people": 25.57455547996605,
-    "fastest tenth": 37.30529037616966
+    "all people": 25.393457238060144,
+    "fastest tenth": 36.85480428479987
    },
    "-1": {
-    "all people": 24.919850758993196,
-    "fastest tenth": 33.21085286196049
+    "all people": 24.736012588640783,
+    "fastest tenth": 32.77083723782379
    },
    "+0": {
-    "all people": 24.70115696314383,
-    "fastest tenth": 31.71086671636102
+    "all people": 24.521107949586924,
+    "fastest tenth": 31.300802345794114
    },
    "+1": {
-    "all people": 25.048550076306082,
-    "fastest tenth": 33.69912167461294
+    "all people": 24.87313533152466,
+    "fastest tenth": 33.3264287495505
    },
    "+2": {
-    "all people": 25.776321328932664,
-    "fastest tenth": 37.871684075557006
+    "all people": 25.604861149872534,
+    "fastest tenth": 37.5195547139303
    }
   },
   "haggling1-30-1402": {
    "-2": {
-    "all people": 24.668640351838057,
-    "fastest tenth": 23.810401671597035
+    "all people": 24.708560346504605,
+    "fastest tenth": 23.851330508177462
    },
    "-1": {
-    "all people": 24.44422010931273,
-    "fastest tenth": 22.571717850192567
+    "all people": 24.483283626770252,
+    "fastest tenth": 22.614226851692166
    },
    "+0": {
-    "all people": 24.3838815797815,
-    "fastest tenth": 22.225633294518868
+    "all people": 24.42135270827844,
+    "fastest tenth": 22.254550631326936
    },
    "+1": {
-    "all people": 24.500713306452255,
-    "fastest tenth": 22.78805272916471
+    "all people": 24.538528567775845,
+    "fastest tenth": 22.817840383519833
    },
    "+2": {
-    "all people": 24.758457864180663,
-    "fastest tenth": 24.134266606886168
+    "all people": 24.797971980811894,
+    "fastest tenth": 24.17149395339667
    }
   },
   "haggling1-30-2942": {
    "-2": {
-    "all people": 50.03267351590031,
-    "fastest tenth": 56.504760172186415
+    "all people": 48.897684411173735,
+    "fastest tenth": 55.47938739454677
    },
    "-1": {
-    "all people": 49.27150978913861,
-    "fastest tenth": 52.22254210169133
+    "all people": 48.13147786299114,
+    "fastest tenth": 51.16786517624146
    },
    "+0": {
-    "all people": 49.00941443550647,
-    "fastest tenth": 51.53365116555569
+    "all people": 47.8708834751039,
+    "fastest tenth": 50.445509672715886
    },
    "+1": {
-    "all people": 49.31887655528754,
-    "fastest tenth": 55.51404335050374
+    "all people": 48.19240270251774,
+    "fastest tenth": 54.41115329419137
    },
    "+2": {
-    "all people": 50.10718278646657,
-    "fastest tenth": 61.83295111079634
+    "all people": 48.988692860707836,
+    "fastest tenth": 60.68684061296944
    }
   },
   "mafia2-16-452": {
    "-2": {
-    "all people": 35.88111160938525,
-    "fastest tenth": 50.73540425407344
+    "all people": 35.44481262971869,
+    "fastest tenth": 50.308428554868094
    },
    "-1": {
-    "all people": 34.702122213061386,
-    "fastest tenth": 44.49297765385352
+    "all people": 34.14464267099771,
+    "fastest tenth": 44.074309109919454
    },
    "+0": {
-    "all people": 34.09914702612195,
-    "fastest tenth": 40.73842794674148
+    "all people": 33.80026715406577,
+    "fastest tenth": 40.37662900014924
    },
    "+1": {
-    "all people": 34.2665271432839,
-    "fastest tenth": 42.36802120638387
+    "all people": 34.104507196957236,
+    "fastest tenth": 42.57408430963322
    },
    "+2": {
-    "all people": 34.98913200666972,
-    "fastest tenth": 47.308511918044054
+    "all people": 34.94439089764257,
+    "fastest tenth": 47.53035691946439
    }
   },
   "mafia2-16-5402": {
    "-2": {
-    "all people": 21.778256432610966,
-    "fastest tenth": 29.70526708720666
+    "all people": 21.83496045663954,
+    "fastest tenth": 29.810304093132835
    },
    "-1": {
-    "all people": 21.666326567172216,
-    "fastest tenth": 29.097472409224874
+    "all people": 21.723060607799898,
+    "fastest tenth": 29.201180773723618
    },
    "+0": {
-    "all people": 21.635905026975745,
-    "fastest tenth": 29.02552177853846
+    "all people": 21.692552997697813,
+    "fastest tenth": 29.124055945398116
    },
    "+1": {
-    "all people": 21.689038190932028,
-    "fastest tenth": 29.445197668421784
+    "all people": 21.746098131588322,
+    "fastest tenth": 29.54230878729044
    },
    "+2": {
-    "all people": 21.81560076101174,
-    "fastest tenth": 30.31968663113099
+    "all people": 21.873151852179326,
+    "fastest tenth": 30.414441031229693
    }
   },
   "mafia2-30-452": {
    "-2": {
-    "all people": 51.92766605088026,
-    "fastest tenth": 48.09806928218125
+    "all people": 51.9049172049456,
+    "fastest tenth": 47.87817466514988
    },
    "-1": {
-    "all people": 50.78860681961505,
-    "fastest tenth": 41.492876246355635
+    "all people": 50.76842815023992,
+    "fastest tenth": 41.28324817735049
    },
    "+0": {
-    "all people": 50.304053068471234,
-    "fastest tenth": 38.60789482175111
+    "all people": 50.216972633873105,
+    "fastest tenth": 38.3978762676211
    },
    "+1": {
-    "all people": 50.97208064747592,
-    "fastest tenth": 42.83291287753077
+    "all people": 50.81655696857072,
+    "fastest tenth": 42.62151823412836
    },
    "+2": {
-    "all people": 52.153847074465716,
-    "fastest tenth": 50.690189351326005
+    "all people": 52.00201245141789,
+    "fastest tenth": 50.48165036786323
    }
   },
   "mafia2-30-5402": {
    "-2": {
-    "all people": 28.821866105517643,
-    "fastest tenth": 31.102156296633463
+    "all people": 28.71966428998025,
+    "fastest tenth": 31.14520230084144
    },
    "-1": {
-    "all people": 28.711086033462227,
-    "fastest tenth": 30.43638458346312
+    "all people": 28.608871262240644,
+    "fastest tenth": 30.48438460099519
    },
    "+0": {
-    "all people": 28.666657061601615,
-    "fastest tenth": 30.189175489586532
+    "all people": 28.564529834400943,
+    "fastest tenth": 30.239842186191883
    },
    "+1": {
-    "all people": 28.699449254758722,
-    "fastest tenth": 30.449632076522157
+    "all people": 28.597818832502266,
+    "fastest tenth": 30.50586676511971
    },
    "+2": {
-    "all people": 28.80017494786537,
-    "fastest tenth": 31.161098345379333
+    "all people": 28.69974725191697,
+    "fastest tenth": 31.22322472052932
    }
   },
   "pizza1-16-2102": {
    "-2": {
-    "all people": 29.478763357837572,
-    "fastest tenth": 33.970453839206684
+    "all people": 29.344305141058342,
+    "fastest tenth": 34.036820021387065
    },
    "-1": {
-    "all people": 29.00994653582852,
-    "fastest tenth": 30.68524177085345
+    "all people": 28.876747785014636,
+    "fastest tenth": 30.75762830102902
    },
    "+0": {
-    "all people": 28.828380349197655,
-    "fastest tenth": 29.082524787395332
+    "all people": 28.69577919949134,
+    "fastest tenth": 29.14579618678126
    },
    "+1": {
-    "all people": 29.022985802809096,
-    "fastest tenth": 30.17007348444492
+    "all people": 28.89032445643447,
+    "fastest tenth": 30.233211780599113
    },
    "+2": {
-    "all people": 29.50167012652472,
-    "fastest tenth": 33.06996173490499
+    "all people": 29.362608157934304,
+    "fastest tenth": 33.13337175909977
    }
   },
   "pizza1-16-302": {
    "-2": {
-    "all people": 31.95593128533067,
-    "fastest tenth": 49.30462458993632
+    "all people": 31.858220715919206,
+    "fastest tenth": 49.66158958639906
    },
    "-1": {
-    "all people": 31.467986285061652,
-    "fastest tenth": 45.977670304104194
+    "all people": 31.364113305605173,
+    "fastest tenth": 45.800552374822495
    },
    "+0": {
-    "all people": 31.401825892414333,
-    "fastest tenth": 44.58008728023258
+    "all people": 31.224544447950972,
+    "fastest tenth": 44.1793927674777
    },
    "+1": {
-    "all people": 31.780151051084275,
-    "fastest tenth": 45.714455176946615
+    "all people": 31.524660504391182,
+    "fastest tenth": 45.23568501022781
    },
    "+2": {
-    "all people": 32.44102710509625,
-    "fastest tenth": 49.159694607998574
+    "all people": 32.18677225831086,
+    "fastest tenth": 48.02178323909263
    }
   },
   "pizza1-30-2102": {
    "-2": {
-    "all people": 37.32472517319901,
-    "fastest tenth": 52.804184798862345
+    "all people": 36.75900190347225,
+    "fastest tenth": 51.65400308409863
    },
    "-1": {
-    "all people": 36.91802714524875,
-    "fastest tenth": 50.576366221046804
+    "all people": 36.26350192840187,
+    "fastest tenth": 48.70136181073061
    },
    "+0": {
-    "all people": 36.734637226644104,
-    "fastest tenth": 49.66719608729301
+    "all people": 36.12107186443237,
+    "fastest tenth": 48.16345934609347
    },
    "+1": {
-    "all people": 36.87451513482681,
-    "fastest tenth": 50.5302019436037
+    "all people": 36.30532971771294,
+    "fastest tenth": 49.41649192391552
    },
    "+2": {
-    "all people": 37.20145822305739,
-    "fastest tenth": 52.948435849241754
+    "all people": 36.636818068018314,
+    "fastest tenth": 51.84154941562673
    }
   },
   "pizza1-30-302": {
    "-2": {
-    "all people": 40.04076598138418,
-    "fastest tenth": 50.71439651057071
+    "all people": 39.39458800525122,
+    "fastest tenth": 49.810976782303314
    },
    "-1": {
-    "all people": 39.584511413975015,
-    "fastest tenth": 48.00019830135178
+    "all people": 38.93611836998042,
+    "fastest tenth": 47.07088464385475
    },
    "+0": {
-    "all people": 39.399911184687426,
-    "fastest tenth": 46.774193137452855
+    "all people": 38.75424727142814,
+    "fastest tenth": 45.91692023145087
    },
    "+1": {
-    "all people": 39.623596747075375,
-    "fastest tenth": 48.35955786977821
+    "all people": 38.980610496978294,
+    "fastest tenth": 47.48210414255296
    },
    "+2": {
-    "all people": 40.13821541606343,
-    "fastest tenth": 51.35144654595231
+    "all people": 39.49471626667008,
+    "fastest tenth": 50.5036675817886
    }
   },
   "ultimatum1-16-1712": {
    "-2": {
-    "all people": 20.55835666279775,
-    "fastest tenth": 24.17454918768915
+    "all people": 20.644075846177486,
+    "fastest tenth": 24.257486416598
    },
    "-1": {
-    "all people": 20.120794646188692,
-    "fastest tenth": 20.821357959749907
+    "all people": 20.2073199478959,
+    "fastest tenth": 20.907216724797344
    },
    "+0": {
-    "all people": 19.90587643965682,
-    "fastest tenth": 19.024912683342784
+    "all people": 19.992227263552323,
+    "fastest tenth": 19.11079079347015
    },
    "+1": {
-    "all people": 20.029431809710925,
-    "fastest tenth": 19.865631596870823
+    "all people": 20.113351679821164,
+    "fastest tenth": 19.934787137201223
    },
    "+2": {
-    "all people": 20.394393801171272,
-    "fastest tenth": 22.46373717211208
+    "all people": 20.477267225626196,
+    "fastest tenth": 22.53137788746404
    }
   },
   "ultimatum1-16-332": {
    "-2": {
-    "all people": 24.53111182165641,
-    "fastest tenth": 36.985497210393774
+    "all people": 24.531153106569537,
+    "fastest tenth": 36.93282371676831
    },
    "-1": {
-    "all people": 22.9598719190335,
-    "fastest tenth": 30.133369954387064
+    "all people": 22.9609165724896,
+    "fastest tenth": 30.094130417980857
    },
    "+0": {
-    "all people": 22.292033993526523,
-    "fastest tenth": 27.075283448872085
+    "all people": 22.296616087517712,
+    "fastest tenth": 27.06385877153188
    },
    "+1": {
-    "all people": 23.055531865929826,
-    "fastest tenth": 30.38628661434615
+    "all people": 23.061803777346682,
+    "fastest tenth": 30.38870283659912
    },
    "+2": {
-    "all people": 24.68189307512349,
-    "fastest tenth": 37.90907404278172
+    "all people": 24.689828103664418,
+    "fastest tenth": 37.91468933887141
    }
   },
   "ultimatum1-30-1712": {
    "-2": {
-    "all people": 41.38057939393426,
-    "fastest tenth": 54.11360014937904
+    "all people": 40.76892405784424,
+    "fastest tenth": 51.88687579080171
    },
    "-1": {
-    "all people": 41.07003543677817,
-    "fastest tenth": 52.784829079792495
+    "all people": 40.537798579991524,
+    "fastest tenth": 51.39856394527474
    },
    "+0": {
-    "all people": 41.05975835064966,
-    "fastest tenth": 53.14363650401358
+    "all people": 40.50052448673997,
+    "fastest tenth": 52.787835371109274
    },
    "+1": {
-    "all people": 41.48682468261081,
-    "fastest tenth": 56.3195093876856
+    "all people": 40.792159996456604,
+    "fastest tenth": 54.56894016931921
    },
    "+2": {
-    "all people": 41.95067492993423,
-    "fastest tenth": 58.76961060113629
+    "all people": 41.24677364869766,
+    "fastest tenth": 56.897871722530404
    }
   },
   "ultimatum1-30-332": {
    "-2": {
-    "all people": 32.083668107970475,
-    "fastest tenth": 37.66991213759995
+    "all people": 31.772222393300673,
+    "fastest tenth": 37.615428847743054
    },
    "-1": {
-    "all people": 30.411874493347803,
-    "fastest tenth": 30.2830166825627
+    "all people": 30.098688989876546,
+    "fastest tenth": 30.223380615833477
    },
    "+0": {
-    "all people": 29.78191751995736,
-    "fastest tenth": 26.872278540013834
+    "all people": 29.465629061364382,
+    "fastest tenth": 26.807013083899555
    },
    "+1": {
-    "all people": 30.828334946202524,
-    "fastest tenth": 31.070808361625556
+    "all people": 30.51340902420302,
+    "fastest tenth": 31.039222221112794
    },
    "+2": {
-    "all people": 32.87641420182123,
-    "fastest tenth": 39.78767400219416
+    "all people": 32.563647337293006,
+    "fastest tenth": 39.77233175845551
    }
   }
  }

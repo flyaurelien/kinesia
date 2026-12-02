@@ -225,7 +225,7 @@ def run_many(
                 [],
             )
         else:
-            weights = os.environ.get("MOGE_WEIGHTS")
+            weights = os.environ.get("ANYCALIB_WEIGHTS")
             focal, source, samples = estimate_focal(
                 a.video,
                 a.frames,
