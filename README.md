@@ -5,9 +5,9 @@
 <p align="center">
   <a href="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: CC0-1.0" src="https://img.shields.io/badge/license-CC0--1.0-lightgrey.svg"></a>
-  <a href="#2-results"><img alt="MuPoTS-3D: 3DPCK 93.4" src="https://img.shields.io/badge/MuPoTS--3D-3DPCK%2093.4-2b7bba.svg"></a>
-  <a href="#2-results"><img alt="MuPoTS-3D: HOTA 82.4" src="https://img.shields.io/badge/MuPoTS--3D-HOTA%2082.4-2b7bba.svg"></a>
-  <a href="#2-results"><img alt="BEDLAM: 15 ID switches" src="https://img.shields.io/badge/BEDLAM-15%20ID%20switches-2b7bba.svg"></a>
+  <a href="#2-results"><img alt="MuPoTS-3D: 3DPCK 93.3" src="https://img.shields.io/badge/MuPoTS--3D-3DPCK%2093.3-2b7bba.svg"></a>
+  <a href="#2-results"><img alt="MuPoTS-3D: HOTA 82.3" src="https://img.shields.io/badge/MuPoTS--3D-HOTA%2082.3-2b7bba.svg"></a>
+  <a href="#2-results"><img alt="BEDLAM: 13 ID switches" src="https://img.shields.io/badge/BEDLAM-13%20ID%20switches-2b7bba.svg"></a>
 </p>
 
 <p align="center">
