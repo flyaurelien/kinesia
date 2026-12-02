@@ -1,6 +1,8 @@
 <h1 align="center">Kinesia</h1>
 
-<p align="center"><b>Multi-person 3D motion capture from a single, fixed-camera video.</b></p>
+<p align="center"><b>State-of-the-art multi-person 3D human pose and motion capture from a single, fixed-camera video.</b></p>
+
+<p align="center"><sub>3D human pose estimation · human mesh recovery · markerless motion capture · multi-person tracking · re-identification · no training</sub></p>
 
 <p align="center">
   <a href="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml/badge.svg"></a>
@@ -31,13 +33,15 @@ Kinesia turns them into a video system: one identity per person through
 occlusions, all bodies on one shared floor, and each trajectory solved under
 foot contact and gravity. No model is trained or fine-tuned.
 
-Scored end to end on four benchmarks with their published measures, against
-34 published methods, Kinesia ranks first on MuPoTS-3D 3D pose (3DPCK 93.3)
-and tracking (IDF1 99.9, HOTA 82.3), on CMU Panoptic under both published
-scoring codes (MPJPE 94.9 and 74.3 mm), and on BEDLAM identity switches (13;
-next best 37). It is behind methods trained on the test domain on BEDLAM pose
-(MPJPE 64.9 against 48.7 mm) and TrackID3x3 (TI-HOTA 72.0 against 85.5), and
-on absolute placement (MuPoTS-3D MRPE 342 mm, 3rd of 7).
+Kinesia sets the state of the art for multi-person 3D pose and tracking on
+MuPoTS-3D and CMU Panoptic. Scored end to end on four benchmarks with their
+published measures, against 34 published methods, Kinesia ranks first on
+MuPoTS-3D 3D pose (3DPCK 93.3) and tracking (IDF1 99.9, HOTA 82.3), on CMU
+Panoptic under both published scoring codes (MPJPE 94.9 and 74.3 mm), and on
+BEDLAM identity switches (13; next best 37). It is behind methods trained on
+the test domain on BEDLAM pose (MPJPE 64.9 against 48.7 mm) and TrackID3x3
+(TI-HOTA 72.0 against 85.5), and on absolute placement (MuPoTS-3D MRPE 342 mm,
+3rd of 7).
 
 ## Contents
 

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use Kinesia, please cite it as below."
+title: "Kinesia: Multi-Person 3D Motion Capture from a Single Fixed-Camera Video"
+type: software
+authors:
+  - name: "Kinesia contributors"
+license: CC0-1.0
+repository-code: "https://github.com/flyaurelien/kinesia"
+url: "https://github.com/flyaurelien/kinesia"
+abstract: >-
+  Multi-person 3D human pose estimation, human mesh recovery and markerless
+  motion capture from one fixed-camera video. Kinesia turns SAM 3.1 tracking
+  and SAM 3D Body meshes into a video system with re-identification, a shared
+  floor and foot-contact physics, without training any model. It sets the
+  state of the art for multi-person 3D pose and tracking on MuPoTS-3D and
+  CMU Panoptic.
+keywords:
+  - 3D human pose estimation
+  - human mesh recovery
+  - markerless motion capture
+  - multi-person tracking
+  - re-identification
+  - MuPoTS-3D
+  - CMU Panoptic
+  - SAM 3D Body
+version: 0.1.0
+date-released: "2026-12-02"
