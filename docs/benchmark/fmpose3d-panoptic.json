@@ -1,0 +1,421 @@
+{
+ "fmpose3d": {
+  "CRMH protocol": {
+   "MPJPE, mean of sequences (mm)": 230.77037089739264
+  },
+  "BEV protocol": {
+   "MPJPE, all people (mm)": 240.80870035122254,
+   "MPJPE, mean of sequences (mm)": 239.2592961454599
+  },
+  "outside the published protocols": {
+   "detection precision": 96.25911531327684,
+   "detection recall": 93.35011087356443,
+   "detection F1": 94.76678680897506,
+   "PA-MPJPE (mm)": 194.21883851294595
+  },
+  "per sequence": {
+   "haggling1": {
+    "CRMH protocol, MPJPE (mm)": 220.00346892625498,
+    "CRMH protocol, people": 7134,
+    "CRMH protocol, people in images without a prediction": 66,
+    "BEV protocol, MPJPE (mm)": 237.3757156390547,
+    "BEV protocol, people": 7150,
+    "BEV protocol, people missed": 189,
+    "detection precision": 99.49971412235563,
+    "detection recall": 97.35664335664336,
+    "detection F1": 98.41651350205005,
+    "PA-MPJPE (mm)": 189.8455236583402
+   },
+   "mafia2": {
+    "CRMH protocol, MPJPE (mm)": 220.6942876604962,
+    "CRMH protocol, people": 16496,
+    "CRMH protocol, people in images without a prediction": 0,
+    "BEV protocol, MPJPE (mm)": 239.9919474281016,
+    "BEV protocol, people": 15425,
+    "BEV protocol, people missed": 1531,
+    "detection precision": 93.64426770910562,
+    "detection recall": 90.07455429497568,
+    "detection F1": 91.82473068534796,
+    "PA-MPJPE (mm)": 187.22292659948317
+   },
+   "ultimatum1": {
+    "CRMH protocol, MPJPE (mm)": 244.11648180389275,
+    "CRMH protocol, people": 5938,
+    "CRMH protocol, people in images without a prediction": 0,
+    "BEV protocol, MPJPE (mm)": 232.95058779233662,
+    "BEV protocol, people": 5077,
+    "BEV protocol, people missed": 95,
+    "detection precision": 97.87819253438114,
+    "detection recall": 98.12881623005713,
+    "detection F1": 98.00334415265073,
+    "PA-MPJPE (mm)": 185.15913232406817
+   },
+   "pizza1": {
+    "CRMH protocol, MPJPE (mm)": 238.26724519892662,
+    "CRMH protocol, people": 13196,
+    "CRMH protocol, people in images without a prediction": 0,
+    "BEV protocol, MPJPE (mm)": 246.71893372234675,
+    "BEV protocol, people": 13035,
+    "BEV protocol, people missed": 1585,
+    "detection precision": 94.01428688726496,
+    "detection recall": 87.84042961258152,
+    "detection F1": 90.82255889585151,
+    "PA-MPJPE (mm)": 214.64777146989232
+   }
+  }
+ },
+ "frame alignment (px)": {
+  "haggling1-16-1402": {
+   "-2": {
+    "all people": 17.48961356461253,
+    "fastest tenth": 15.095182334708344
+   },
+   "-1": {
+    "all people": 17.084694431237285,
+    "fastest tenth": 13.438774744718234
+   },
+   "+0": {
+    "all people": 16.94716354265394,
+    "fastest tenth": 12.893990095721602
+   },
+   "+1": {
+    "all people": 17.197280371257747,
+    "fastest tenth": 14.315730676683527
+   },
+   "+2": {
+    "all people": 17.65431404950165,
+    "fastest tenth": 16.53394371374901
+   }
+  },
+  "haggling1-16-2942": {
+   "-2": {
+    "all people": 52.13398608319385,
+    "fastest tenth": 86.77624674649736
+   },
+   "-1": {
+    "all people": 51.44588472564618,
+    "fastest tenth": 84.05052930905596
+   },
+   "+0": {
+    "all people": 51.288869397780694,
+    "fastest tenth": 84.32392625794546
+   },
+   "+1": {
+    "all people": 51.76434088983635,
+    "fastest tenth": 87.2176803896159
+   },
+   "+2": {
+    "all people": 52.61507825012454,
+    "fastest tenth": 91.98124836853916
+   }
+  },
+  "haggling1-30-1402": {
+   "-2": {
+    "all people": 37.51713200415601,
+    "fastest tenth": 26.51710554266973
+   },
+   "-1": {
+    "all people": 37.21193771445651,
+    "fastest tenth": 25.286632555597883
+   },
+   "+0": {
+    "all people": 37.06147612666004,
+    "fastest tenth": 24.33449536016695
+   },
+   "+1": {
+    "all people": 37.234935617893434,
+    "fastest tenth": 24.727319869534462
+   },
+   "+2": {
+    "all people": 37.595947323453636,
+    "fastest tenth": 27.06588349552533
+   }
+  },
+  "haggling1-30-2942": {
+   "-2": {
+    "all people": 114.18964190109537,
+    "fastest tenth": 131.15538459125176
+   },
+   "-1": {
+    "all people": 113.37765662308671,
+    "fastest tenth": 125.97667686799508
+   },
+   "+0": {
+    "all people": 113.04728060489425,
+    "fastest tenth": 125.20286688399223
+   },
+   "+1": {
+    "all people": 113.32359410234046,
+    "fastest tenth": 126.93743843194756
+   },
+   "+2": {
+    "all people": 113.80360282831462,
+    "fastest tenth": 130.833382851957
+   }
+  },
+  "mafia2-16-452": {
+   "-2": {
+    "all people": 38.95692639317623,
+    "fastest tenth": 89.2761450651105
+   },
+   "-1": {
+    "all people": 38.14297453047854,
+    "fastest tenth": 86.40068246559727
+   },
+   "+0": {
+    "all people": 37.967374386509476,
+    "fastest tenth": 85.54326501517295
+   },
+   "+1": {
+    "all people": 38.865675737654065,
+    "fastest tenth": 90.39708612981644
+   },
+   "+2": {
+    "all people": 39.985149010646964,
+    "fastest tenth": 95.35570278070956
+   }
+  },
+  "mafia2-16-5402": {
+   "-2": {
+    "all people": 40.15014426500417,
+    "fastest tenth": 81.14053698278167
+   },
+   "-1": {
+    "all people": 40.015608810444384,
+    "fastest tenth": 80.33980583131539
+   },
+   "+0": {
+    "all people": 39.99783389038913,
+    "fastest tenth": 80.05917467597752
+   },
+   "+1": {
+    "all people": 40.04901788292143,
+    "fastest tenth": 80.98584507752271
+   },
+   "+2": {
+    "all people": 40.22633746258631,
+    "fastest tenth": 82.01531109479168
+   }
+  },
+  "mafia2-30-452": {
+   "-2": {
+    "all people": 61.0471476586859,
+    "fastest tenth": 105.93441319549044
+   },
+   "-1": {
+    "all people": 59.652704979122404,
+    "fastest tenth": 96.91639316878148
+   },
+   "+0": {
+    "all people": 59.22419830773878,
+    "fastest tenth": 95.56328300277467
+   },
+   "+1": {
+    "all people": 59.762308898658716,
+    "fastest tenth": 99.7212132881147
+   },
+   "+2": {
+    "all people": 61.42205567368948,
+    "fastest tenth": 107.90561588000956
+   }
+  },
+  "mafia2-30-5402": {
+   "-2": {
+    "all people": 71.74051917778387,
+    "fastest tenth": 76.25814050254941
+   },
+   "-1": {
+    "all people": 71.61644438457428,
+    "fastest tenth": 75.73332953587665
+   },
+   "+0": {
+    "all people": 71.57673007881021,
+    "fastest tenth": 75.20383903326601
+   },
+   "+1": {
+    "all people": 71.63872132210463,
+    "fastest tenth": 77.70847316017809
+   },
+   "+2": {
+    "all people": 71.80343477397105,
+    "fastest tenth": 76.35815255280444
+   }
+  },
+  "pizza1-16-2102": {
+   "-2": {
+    "all people": 59.729909090246565,
+    "fastest tenth": 90.2577416482573
+   },
+   "-1": {
+    "all people": 59.45012647817924,
+    "fastest tenth": 86.32748105613389
+   },
+   "+0": {
+    "all people": 59.373651768510925,
+    "fastest tenth": 84.28569722530044
+   },
+   "+1": {
+    "all people": 59.598311570922725,
+    "fastest tenth": 85.06946650723324
+   },
+   "+2": {
+    "all people": 60.03879915303307,
+    "fastest tenth": 87.75487393311306
+   }
+  },
+  "pizza1-16-302": {
+   "-2": {
+    "all people": 50.94439942360826,
+    "fastest tenth": 58.04384793487522
+   },
+   "-1": {
+    "all people": 50.234111051411084,
+    "fastest tenth": 53.68625167131465
+   },
+   "+0": {
+    "all people": 49.97401287069879,
+    "fastest tenth": 52.77545839586684
+   },
+   "+1": {
+    "all people": 50.315700317779836,
+    "fastest tenth": 55.39622029548712
+   },
+   "+2": {
+    "all people": 50.775044537064865,
+    "fastest tenth": 57.496408017716625
+   }
+  },
+  "pizza1-30-2102": {
+   "-2": {
+    "all people": 94.35853521297227,
+    "fastest tenth": 101.58333759204187
+   },
+   "-1": {
+    "all people": 93.71580747694904,
+    "fastest tenth": 99.58027123528348
+   },
+   "+0": {
+    "all people": 93.18713748203749,
+    "fastest tenth": 99.24489739588269
+   },
+   "+1": {
+    "all people": 93.12688848602278,
+    "fastest tenth": 100.273591689678
+   },
+   "+2": {
+    "all people": 93.28973411720905,
+    "fastest tenth": 103.22298272113429
+   }
+  },
+  "pizza1-30-302": {
+   "-2": {
+    "all people": 96.71986989269612,
+    "fastest tenth": 114.08013851782538
+   },
+   "-1": {
+    "all people": 96.2736413162015,
+    "fastest tenth": 111.41150794681523
+   },
+   "+0": {
+    "all people": 96.24577787607986,
+    "fastest tenth": 111.39809478330058
+   },
+   "+1": {
+    "all people": 96.43601972155528,
+    "fastest tenth": 111.48900339085463
+   },
+   "+2": {
+    "all people": 96.89509617693707,
+    "fastest tenth": 114.07523127920409
+   }
+  },
+  "ultimatum1-16-1712": {
+   "-2": {
+    "all people": 8.091987214983991,
+    "fastest tenth": 16.667702071029613
+   },
+   "-1": {
+    "all people": 7.614933699390711,
+    "fastest tenth": 13.484054030083618
+   },
+   "+0": {
+    "all people": 7.513601733286818,
+    "fastest tenth": 12.888661953911884
+   },
+   "+1": {
+    "all people": 7.936899083040865,
+    "fastest tenth": 15.91723863761457
+   },
+   "+2": {
+    "all people": 8.506179408729157,
+    "fastest tenth": 19.63918834397282
+   }
+  },
+  "ultimatum1-16-332": {
+   "-2": {
+    "all people": 33.21830127282781,
+    "fastest tenth": 61.352876056907135
+   },
+   "-1": {
+    "all people": 31.737623094317478,
+    "fastest tenth": 56.55469471296208
+   },
+   "+0": {
+    "all people": 31.225565856353345,
+    "fastest tenth": 56.24810360059581
+   },
+   "+1": {
+    "all people": 32.37154369904567,
+    "fastest tenth": 61.87326196376728
+   },
+   "+2": {
+    "all people": 34.15719743139259,
+    "fastest tenth": 68.76828009281888
+   }
+  },
+  "ultimatum1-30-1712": {
+   "-2": {
+    "all people": 63.16420369465178,
+    "fastest tenth": 76.83731426763391
+   },
+   "-1": {
+    "all people": 62.747986347760275,
+    "fastest tenth": 73.42276237206586
+   },
+   "+0": {
+    "all people": 62.571089502122256,
+    "fastest tenth": 70.75199259375435
+   },
+   "+1": {
+    "all people": 63.049600429742334,
+    "fastest tenth": 73.86063450105695
+   },
+   "+2": {
+    "all people": 63.46595035880294,
+    "fastest tenth": 78.0284039034023
+   }
+  },
+  "ultimatum1-30-332": {
+   "-2": {
+    "all people": 73.96661963434127,
+    "fastest tenth": 58.69070671441315
+   },
+   "-1": {
+    "all people": 71.71620858678152,
+    "fastest tenth": 50.17675931689425
+   },
+   "+0": {
+    "all people": 70.47217099787086,
+    "fastest tenth": 46.44371150133156
+   },
+   "+1": {
+    "all people": 71.50729251908791,
+    "fastest tenth": 51.57388489592269
+   },
+   "+2": {
+    "all people": 73.51911273466072,
+    "fastest tenth": 58.799076886459865
+   }
+  }
+ }
+}

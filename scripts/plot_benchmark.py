@@ -4,7 +4,8 @@
         docs/benchmark/kinesia-all.json docs/benchmark/sambody4d-all.json \\
         docs/benchmark/kinesia-analysed.json docs/benchmark/sambody4d-analysed.json \\
         docs/benchmark/panoptic.json docs/benchmark/trackid3x3.json \\
-        docs/benchmark/bedlam.json [--out docs]
+        docs/benchmark/bedlam.json docs/benchmark/fmpose3d-mupots.json \\
+        docs/benchmark/fmpose3d-panoptic.json [--out docs]
 
 The score files are written by the ``benchmark_*.py`` scripts with ``--json``.
 Kinesia's values are read from them; published values are copied from the
@@ -95,7 +96,7 @@ PUBLISHED_BEDLAM_MPJPE = {
 }
 
 OURS = "#1f3f6e"  # Kinesia
-RUN_HERE = "#8c8c8c"  # SAM-Body4D, run here
+RUN_HERE = "#8c8c8c"  # SAM-Body4D, FMPose3D and BEV's predictions, run here
 OTHERS = "#d0d0d0"  # published
 TEXT = "#000000"
 
@@ -184,6 +185,7 @@ def plot(scores: dict, out: Path) -> None:
         gridspec_kw={"width_ratios": [1.05, 1, 1], "wspace": 0.95, "hspace": 0.95},
     )
     bars(axes["a"], published(PUBLISHED_3DPCK) + [
+        ("FMPose3D", scores["fmpose3d_mupots"]["fmpose3d"]["3DPCK_rel all"], RUN_HERE),
         ("SAM-Body4D", sambody4d["3DPCK_rel all"], RUN_HERE),
         ("Kinesia", kinesia["3DPCK_rel all"], OURS),
     ], "3DPCK, all annotated people (%) $\\uparrow$", lower_better=False,
@@ -204,6 +206,8 @@ def plot(scores: dict, out: Path) -> None:
     axes["c"].text(truth, -1.4, " ground truth", fontsize=6.5, va="center")
     bars(axes["d"], published(PANOPTIC_CRMH_CODE) + [
         ("BEV", PANOPTIC_BEV_RESCORED, RUN_HERE),
+        ("FMPose3D", scores["fmpose3d_panoptic"]["fmpose3d"]["CRMH protocol"][
+            "MPJPE, mean of sequences (mm)"], RUN_HERE),
         ("Kinesia", panoptic["CRMH protocol"]["MPJPE, mean of sequences (mm)"], OURS),
     ], "MPJPE, CRMH code (mm) $\\downarrow$", lower_better=True, slots=5,
         title="CMU Panoptic, 3D pose")  # fmt: skip
@@ -229,7 +233,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     names = ("kinesia_all", "sambody4d_all", "kinesia_analysed", "sambody4d_analysed",
-             "panoptic", "trackid3x3", "bedlam")  # fmt: skip
+             "panoptic", "trackid3x3", "bedlam", "fmpose3d_mupots", "fmpose3d_panoptic")  # fmt: skip
     for name in names:
         parser.add_argument(name, type=Path)
     parser.add_argument("--out", type=Path, default=Path("docs"))
