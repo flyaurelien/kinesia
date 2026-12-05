@@ -442,7 +442,7 @@ Counting people the labels omit as errors, Kinesia scores 28, 80.3, 90.7 and 80.
   python scripts/benchmark_panoptic.py <panoptic_annot> <panoptic raw> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <run id>... --check-bev <cmu_panoptic_predictions.npz> --json <panoptic.json>
   python scripts/benchmark_trackid3x3.py <TrackID3x3 repo> <run id>... [--no-merge | --learn-margin] --json <trackid3x3.json>
   python scripts/benchmark_bedlam.py <20221018_3-8_250_batch01hand_6fps.npz> <SMPL-X models> <mhr2smplx_mapping.npz> <SMPLX_to_J14.npy> <run id>... --json <bedlam.json>
-  python scripts/plot_benchmark.py <kinesia-all.json> <sambody4d-all.json> <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json> <trackid3x3.json> <bedlam.json>
+  python scripts/plot_benchmark.py <kinesia-all.json> <sambody4d-all.json> <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json> <trackid3x3.json> <bedlam.json> <fmpose3d-mupots.json> <fmpose3d-panoptic.json>
   ```
 
 </details>
