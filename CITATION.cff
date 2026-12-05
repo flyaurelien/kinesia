@@ -11,9 +11,7 @@ abstract: >-
   Multi-person 3D human pose estimation, human mesh recovery and markerless
   motion capture from one fixed-camera video. Kinesia turns SAM 3.1 tracking
   and SAM 3D Body meshes into a video system with re-identification, a shared
-  floor and foot-contact physics, without training any model. It sets the
-  state of the art for multi-person 3D pose and tracking on MuPoTS-3D and
-  CMU Panoptic.
+  floor and foot-contact physics, without training any model.
 keywords:
   - 3D human pose estimation
   - human mesh recovery
