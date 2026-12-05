@@ -489,6 +489,11 @@ uv run kinesia setup    # models, GPU packages when a CUDA GPU is found, web app
 uv run kinesia app      # http://127.0.0.1:4001
 ```
 
+With [Claude Code](https://code.claude.com/docs/en/overview), open the
+cloned folder and type `/kinesia`: it checks what the computer can run,
+installs it, starts the app and tells you where to drop your video. You
+still accept the model licenses and sign in to Hugging Face yourself.
+
 | Machine | View analyses, build 3D scenes | Analyse a new video |
 | --- | :---: | :---: |
 | Linux, NVIDIA GPU ≥ 32 GB | yes | yes (tested: A100 40 GB) |
