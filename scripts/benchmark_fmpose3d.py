@@ -214,6 +214,10 @@ def score_panoptic(args) -> dict:
         preds, frames = people(path)
         if frames != len(truth):
             raise SystemExit(f"{path.name}: {frames} frames, {len(truth)} annotated")
+        with np.load(path) as data:
+            width = int(data["size"][0])
+        if width != 1920:  # the evaluators take pixels of Panoptic's HD frames
+            raise SystemExit(f"{path.name}: run on a {width}-px-wide video, not the 1920-px original")
         key = (sequence, camera, start)
         alignment["-".join(map(str, key))] = frame_alignment(truth, preds)
         clips[key] = score_clip(truth, preds, 29.97, 1.0)

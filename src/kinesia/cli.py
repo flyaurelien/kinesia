@@ -23,6 +23,15 @@ from pathlib import Path
 from .paths import run_dir, runs_root
 from .settings import FOCAL_MODELS, load_local_env
 
+MAX_PEOPLE = 128  # the web app's limit too (components/library/new-analysis.tsx)
+
+
+def people_limit(text: str) -> int:
+    value = int(text)
+    if not 1 <= value <= MAX_PEOPLE:
+        raise argparse.ArgumentTypeError(f"must be between 1 and {MAX_PEOPLE}")
+    return value
+
 
 def slug(text: str) -> str:
     value = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
@@ -74,10 +83,11 @@ def main(argv: list[str] | None = None) -> int:
     create = sub.add_parser("new", help="create an analysis from a video file")
     create.add_argument("video", type=Path)
     create.add_argument("--name")
-    create.add_argument("--max-people", type=int)
+    create.add_argument("--max-people", type=people_limit, help=f"at most this many people (1 to {MAX_PEOPLE})")
     create.add_argument("--moving-camera", action="store_true", help="the camera moves: skip the steps that assume it is still")
-    create.add_argument("--focal", type=float, help="the camera's focal length in pixels of this video, if it is calibrated")
-    create.add_argument("--focal-model", choices=list(FOCAL_MODELS),
+    lens = create.add_mutually_exclusive_group()
+    lens.add_argument("--focal", type=float, help="the camera's focal length in pixels of this video, if it is calibrated")
+    lens.add_argument("--focal-model", choices=list(FOCAL_MODELS),
                         help=f"the model that estimates the focal length when --focal is not given (default: {next(iter(FOCAL_MODELS))})")
     create.add_argument("--first-people", action="store_true",
                         help="follow only the people already in the picture when it starts (a patient and a therapist, not passers-by)")

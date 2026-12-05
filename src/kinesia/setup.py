@@ -60,7 +60,10 @@ GPU_IMPORTS = "import sam3.model_builder, sam_3d_body, anycalib, moge.model.v2, 
 
 SYSTEMS = {"Darwin": "macOS"}
 BODY_FILES = ("model_config.yaml", "model.ckpt", "assets/mhr_model.pt")
-DINOV3_HUB = "facebookresearch_dinov3_main"
+DINOV3_HUB = "facebookresearch_dinov3_main"  # the folder name SAM 3D Body loads its backbone code from
+# Pinned sources: the code and checkpoint a fresh setup fetches are the ones Kinesia was tested with.
+DINOV3_COMMIT = "54694f7627fd815f62a5dcc82944ffa6153bbb76"
+BODY_REVISION = "11aaa346c7204874a1cbafe3d39a979080b2c55a"
 
 
 def accelerator() -> str | None:
@@ -128,6 +131,7 @@ def install_body(offline: bool) -> None:
         return
     snapshot_download(
         repo_id="facebook/sam-3d-body-dinov3",
+        revision=BODY_REVISION,
         local_dir=body,
         allow_patterns=["model_config.yaml", "model.ckpt", "assets/*"],
         local_files_only=offline,
@@ -151,13 +155,18 @@ def install_dinov3_source(offline: bool) -> None:
     elif offline:
         raise RuntimeError("the DINOv3 source is not downloaded yet: run setup once without --offline")
     else:
-        import torch
+        import tarfile
+        import urllib.request
 
-        torch.hub.set_dir(str(target.parent))
-        try:
-            torch.hub.load("facebookresearch/dinov3", "dinov3_vith16plus", source="github", pretrained=False, trust_repo=True)
-        except OSError as error:
-            raise RuntimeError(f"the DINOv3 source could not be fetched from GitHub ({error})") from error
+        url = f"https://codeload.github.com/facebookresearch/dinov3/tar.gz/{DINOV3_COMMIT}"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+            try:
+                with urllib.request.urlopen(url, timeout=120) as response, tarfile.open(fileobj=response, mode="r|gz") as archive:
+                    archive.extractall(folder, filter="data")
+            except OSError as error:
+                raise RuntimeError(f"the DINOv3 source could not be fetched from GitHub ({error})") from error
+            (Path(folder) / f"dinov3-{DINOV3_COMMIT}").rename(target)
     print(f"installed: DINOv3 source -> {target}")
 
 

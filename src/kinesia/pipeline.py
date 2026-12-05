@@ -29,7 +29,7 @@ from pathlib import Path
 import psutil
 
 from .paths import project_root, run_dir
-from .settings import inference_environment, load_local_env, model_files
+from .settings import FOCAL_MODELS, inference_environment, load_local_env, model_files
 from .video import normalize, probe, write_poster
 
 EVENT_PREFIX = "KINESIA "
@@ -260,8 +260,9 @@ class LocalRunner(Runner):
     """The GPU stages on this machine's NVIDIA GPU."""
 
     job_module = "kinesia.inference.job"
-    # What the GPU stages import, beyond the locked environment (``kinesia setup``).
-    packages = ("sam3", "triton", "anycalib", "moge", "timm", "roma")
+    # What the GPU stages import, beyond the locked environment (``kinesia setup``);
+    # MoGe-2 is only imported by runs created with ``--focal-model moge-2``.
+    packages = ("sam3", "triton", "anycalib", "timm", "roma")
 
     @classmethod
     def check(cls) -> dict:
@@ -282,7 +283,8 @@ class LocalRunner(Runner):
         packages = [name for name in cls.packages if importlib.util.find_spec(name) is None and not (checkout and name == "sam3")]
         if packages:
             return not_ready("Setup needed", f"Run `kinesia setup`: missing Python packages {', '.join(packages)}")
-        missing = [f"{name} ({path})" for name, path in model_files().items() if not path.exists()]
+        optional = set(list(FOCAL_MODELS.values())[1:])  # checked by the runs that ask for them
+        missing = [f"{name} ({path})" for name, path in model_files().items() if name not in optional and not path.exists()]
         if missing:
             return not_ready("Models missing", "Run `kinesia setup`. Not found: " + ", ".join(missing))
         tools = [name for name in ("ffmpeg", "ffprobe") if shutil.which(name) is None]

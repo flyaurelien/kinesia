@@ -32,7 +32,7 @@ export async function PUT(request: Request, { params }: Context) {
         .filter(([key, value]) => /^\d+$/.test(key) && typeof value === "string")
         .map(([key, value]) => [key, value.trim().slice(0, 60)]),
     ),
-    hidden: (body.hidden ?? []).filter((value) => Number.isInteger(value)),
+    hidden: Array.isArray(body.hidden) ? body.hidden.filter((value) => Number.isInteger(value)) : [],
   };
   fs.writeFileSync(runFile(params.id, "edits.json"), JSON.stringify(edits, null, 1));
   return Response.json(edits);

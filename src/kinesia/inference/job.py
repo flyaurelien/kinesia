@@ -228,6 +228,11 @@ def run_many(
         else:
             model_name = a.request.get("focal_model", DEFAULT_MODEL)
             weights = os.environ.get(FOCAL_MODELS.get(model_name, ""))
+            # A model the run asked for by name must not fall back to the image diagonal.
+            if "focal_model" in a.request and not (weights and Path(weights).is_file()):
+                raise RuntimeError(
+                    f"no weights for the focal-length model {model_name}: run `kinesia setup`"
+                )
             focal, source, samples = estimate_focal(
                 a.video,
                 a.frames,

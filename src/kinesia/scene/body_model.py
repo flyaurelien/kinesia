@@ -53,7 +53,7 @@ class BodyModel:
     def keypoint_mapping(self) -> np.ndarray:
         """(70, V + 127) linear map from mesh vertices and joints to the MHR70 keypoints."""
         torch = self._torch
-        checkpoint = torch.load(self.model_dir / "model.ckpt", map_location="cpu", weights_only=False, mmap=True)
+        checkpoint = torch.load(self.model_dir / "model.ckpt", map_location="cpu", weights_only=True, mmap=True)
         state = checkpoint.get("state_dict", checkpoint)
         return state["head_pose.keypoint_mapping"][:70].numpy().astype(np.float64)
 
