@@ -34,13 +34,14 @@ occlusions, all bodies on one shared floor, and each trajectory solved under
 foot contact and gravity. No model is trained or fine-tuned.
 
 Scored end to end on four benchmarks with their published measures, against
-34 published methods, Kinesia ranks first on
-MuPoTS-3D 3D pose (3DPCK 93.3) and tracking (IDF1 99.9, HOTA 82.3), on CMU
-Panoptic under both published scoring codes (MPJPE 94.9 and 74.3 mm), and on
-BEDLAM identity switches (13; next best 37). It is behind methods trained on
-the test domain on BEDLAM pose (MPJPE 64.9 against 48.7 mm) and TrackID3x3
-(TI-HOTA 72.0 against 85.5), and on absolute placement (MuPoTS-3D MRPE 342 mm,
-3rd of 7).
+34 published methods (the best other published value in brackets), Kinesia
+reaches 3DPCK 93.3 on MuPoTS-3D 3D pose (92.9, within the 95 % confidence
+interval), IDF1 99.9 and HOTA 82.3 on MuPoTS-3D tracking (99.2 and 80.7),
+MPJPE 94.9 and 74.3 mm on CMU Panoptic under its two published scoring codes
+(127.5 and 109.5 mm), and 13 identity switches on BEDLAM (37). Methods trained
+on the test domain do better on BEDLAM pose (MPJPE 48.7 against 64.9 mm) and
+TrackID3x3 (TI-HOTA 85.5 against 72.0), and two methods place people more
+accurately in absolute terms (MuPoTS-3D MRPE 252 against 342 mm).
 
 ## Contents
 
