@@ -545,7 +545,7 @@ uv run kinesia doctor               # what this machine can run
 | `--focal-model` | which model estimates the focal length: `anycalib` (default) or `moge-2` |
 | `--first-people` | keep only the people present at the start (a patient and a therapist) |
 | `--moving-camera` | panning or hand-held camera: tracking, identities and smoothing kept; floor, contact and gravity skipped |
-| `--tracker roster` | crowds: every frame detected on its own (in tiles when people are small) and linked, with no limit on the number of people; GPU memory stays flat (a 20 s street clip: 10 GB, 85 people per frame) |
+| `--tracker roster` | crowds: every frame detected on its own (in tiles when people are small) and linked, with no limit on the number of people; GPU memory stays flat (a 20 s street clip: 10 GB, 106 people per frame) |
 | `--min-person-height` | people shorter than this many pixels get no 3D body (default 48) |
 
 Each analysis lives in `output/<run-id>/`: `video.mp4`, raw model outputs in
