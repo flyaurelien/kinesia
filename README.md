@@ -111,7 +111,13 @@ the measure on that benchmark, Kinesia and SAM-Body4D included; ties share a
 rank. † run here; * trained on the benchmark's own data or domain. The
 second and third columns give Kinesia MoGe-2's focal length and, where the
 benchmark has one, the camera's calibrated focal length; ranks are those of
-the first column.
+the first column. None of these four benchmarks is in the training data of a
+model Kinesia runs: SAM 3D Body ([arXiv:2602.15989](https://arxiv.org/abs/2602.15989),
+Table 1), SAM 3 ([arXiv:2511.16719](https://arxiv.org/abs/2511.16719), §5 and
+App. E.1; its videos come from SA-V, YouTube-1B and SA-FARI), DINOv3
+(self-supervised on web images, [arXiv:2508.10104](https://arxiv.org/abs/2508.10104)),
+AnyCalib (panoramas, [arXiv:2503.12701](https://arxiv.org/abs/2503.12701)) and
+MoGe-2 ([arXiv:2507.02546](https://arxiv.org/abs/2507.02546), Table A.1).
 
 | Benchmark | Measure | Kinesia, AnyCalib (default) | Kinesia, MoGe-2 | Kinesia, camera's focal length | Best other method | Rank |
 | --- | --- | ---: | ---: | ---: | --- | :---: |
