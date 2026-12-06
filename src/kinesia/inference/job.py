@@ -160,19 +160,26 @@ def run_many(
                 emit("error", run=a.dir.name, message=failed[a.dir])
                 traceback.print_exc()
 
-    # 1. People: SAM 3.1 video tracking.
+    # 1. People: SAM 3.1 video tracking, or per-frame detection (the roster) with no cap.
+    from .roster import CAP as ROSTER_CAP
+
+    def objects(a: Analysis) -> int:
+        return ROSTER_CAP if a.request.get("tracker") == "roster" else int(a.request.get("max_people", 64))
+
     todo = [a for a in runs if a.lacks("tracks.jsonl.gz")]
-    for max_people in sorted({int(a.request.get("max_people", 64)) for a in todo}):
+    for max_objects in sorted({objects(a) for a in todo}):
+        from .roster import track_roster
         from .tracking import build_predictor, track_video
 
         emit("stage", stage="tracking", state="loading")
         predictor = build_predictor(
-            sam31_checkpoint, sam3_source, max_objects=max_people
+            sam31_checkpoint, sam3_source, max_objects=max_objects
         )
 
         def track(a: Analysis, predictor=predictor) -> None:
             emit("stage", stage="tracking", state="running", total=a.frames)
-            result = track_video(
+            tracker = track_roster if a.request.get("tracker") == "roster" else track_video
+            result = tracker(
                 predictor,
                 a.video,
                 a.raw / "tracks.jsonl.gz",
@@ -194,11 +201,7 @@ def run_many(
             a.save_receipts()
             emit("stage", stage="tracking", state="done", **result)
 
-        each(
-            "tracking",
-            [a for a in todo if int(a.request.get("max_people", 64)) == max_people],
-            track,
-        )
+        each("tracking", [a for a in todo if objects(a) == max_objects], track)
         # ``track`` holds the predictor too: both must go to free the GPU.
         del track, predictor
         release_memory(device)

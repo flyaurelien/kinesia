@@ -91,6 +91,11 @@ def main(argv: list[str] | None = None) -> int:
                         help=f"the model that estimates the focal length when --focal is not given (default: {next(iter(FOCAL_MODELS))})")
     create.add_argument("--first-people", action="store_true",
                         help="follow only the people already in the picture when it starts (a patient and a therapist, not passers-by)")
+    create.add_argument("--tracker", choices=("video", "roster"),
+                        help="video (default): SAM 3.1's video tracker, up to --max-people; "
+                             "roster: every frame detected on its own and linked, no limit on the number of people (crowds)")
+    create.add_argument("--min-person-height", type=int, metavar="PIXELS",
+                        help="people shorter than this get no 3D body (default: 48)")
 
     for command in ("process", "cancel", "status", "scene"):
         sub.add_parser(command).add_argument("run_id")
@@ -128,6 +133,10 @@ def main(argv: list[str] | None = None) -> int:
             request["camera"] = "moving"
         if args.first_people:
             request["people"] = "first"
+        if args.tracker:
+            request["tracker"] = args.tracker
+        if args.min_person_height:
+            request["min_person_height"] = args.min_person_height
         if args.focal_model:
             request["focal_model"] = args.focal_model
         if args.focal:
