@@ -36,7 +36,6 @@ export function Viewer({ run, onRenamed, onDelete }: Props) {
   const [display, setDisplay] = useState<Display>({ mesh: true, skeleton: false, trails: true, labels: true });
   const [videoLayout, setVideoLayout] = useState<"pip" | "split" | "hidden">("pip");
   const [outlines, setOutlines] = useState(true);
-  const [visibleNow, setVisibleNow] = useState<Set<number>>(new Set());
   const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>();
 
@@ -65,17 +64,6 @@ export function Viewer({ run, onRenamed, onDelete }: Props) {
     },
     [labels, persist, selected],
   );
-
-  useEffect(() => {
-    if (!data || !clock) return;
-    const timer = setInterval(() => {
-      const frame = clock.frame();
-      const now = new Set<number>();
-      for (const p of data.people) if (p.visibleAt(frame)) now.add(p.entry.id);
-      setVisibleNow((prev) => (prev.size === now.size && [...now].every((id) => prev.has(id)) ? prev : now));
-    }, 200);
-    return () => clearInterval(timer);
-  }, [data, clock]);
 
   useEffect(() => {
     if (!clock) return;
@@ -227,7 +215,8 @@ export function Viewer({ run, onRenamed, onDelete }: Props) {
                 hidden={hidden}
                 selected={selected}
                 solo={solo}
-                visibleNow={visibleNow}
+                tracks={data.people}
+                clock={clock}
                 onSelect={setSelected}
                 onSolo={setSolo}
                 onToggleHidden={(id) => {

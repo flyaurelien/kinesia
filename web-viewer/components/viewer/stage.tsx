@@ -1,8 +1,8 @@
 "use client";
 
-import { Grid, Html, OrbitControls } from "@react-three/drei";
+import { Grid, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
@@ -54,8 +54,9 @@ function sceneBounds(data: LoadedScene) {
   );
 }
 
-function People({ clock, hidden, selected, solo, display, labels, onSelect, objects, cameraMode, video }: Props & { objects: PersonObject[] }) {
+function People({ clock, hidden, selected, solo, display, onSelect, objects, cameraMode, video }: Props & { objects: PersonObject[] }) {
   const group = useRef<THREE.Group>(null);
+  const gl = useThree((state) => state.gl);
   useEffect(() => {
     const root = group.current;
     if (!root) return;
@@ -65,24 +66,37 @@ function People({ clock, hidden, selected, solo, display, labels, onSelect, obje
     };
   }, [objects]);
 
+  // The shadow map depends on the bodies only, not on the viewpoint: redraw it
+  // when someone moves or the display changes, not on every orbiting frame.
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl, objects, hidden, selected, solo, display, cameraMode, video]);
+
   useFrame(() => {
     const frame = clock.frame();
+    let moved = false;
     for (const o of objects) {
       const id = o.track.entry.id;
       if (hidden.has(id)) {
         o.root.visible = false;
         continue;
       }
-      o.update(frame, {
-        mesh: display.mesh,
-        skeleton: display.skeleton,
-        trails: display.trails,
-        markers: cameraMode === "top",
-        selected: selected === id,
-        dimmed: solo && selected !== null && selected !== id,
-        opacity: cameraMode === "camera" && video ? 0.82 : 1,
-      });
+      moved =
+        o.update(frame, {
+          mesh: display.mesh,
+          skeleton: display.skeleton,
+          trails: display.trails,
+          markers: cameraMode === "top",
+          selected: selected === id,
+          dimmed: solo && selected !== null && selected !== id,
+          opacity: cameraMode === "camera" && video ? 0.82 : 1,
+        }) || moved;
     }
+    if (moved) gl.shadowMap.needsUpdate = true;
   });
 
   return (
@@ -94,25 +108,109 @@ function People({ clock, hidden, selected, solo, display, labels, onSelect, obje
         const id = event.object.userData.personId;
         if (typeof id === "number") onSelect(id === selected ? null : id);
       }}
-    >
-      {display.labels &&
-        objects.map((o) =>
-          hidden.has(o.track.entry.id) ? null : (
-            <primitive key={o.track.entry.id} object={o.labelAnchor}>
-              <Html center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-                <span
-                  className={`person-label${selected === o.track.entry.id ? " on" : ""}`}
-                  style={{ borderColor: o.track.entry.color }}
-                >
-                  <i style={{ background: o.track.entry.color }} />
-                  {labels[o.track.entry.id] ?? o.track.entry.label}
-                </span>
-              </Html>
-            </primitive>
-          ),
-        )}
-    </group>
+    />
   );
+}
+
+/**
+ * Name tags drawn on one 2D canvas over the 3D view: a DOM element per person
+ * costs a layout per tag and frame, too much for a crowd.
+ */
+function Labels({ layer, objects, hidden, selected, labels, show }: {
+  layer: RefObject<HTMLCanvasElement>;
+  objects: PersonObject[];
+  hidden: Set<number>;
+  selected: number | null;
+  labels: Record<number, string>;
+  show: boolean;
+}) {
+  const camera = useThree((state) => state.camera);
+  const widths = useMemo(() => new Map<string, number>(), []);
+  const point = useMemo(() => new THREE.Vector3(), []);
+  useEffect(() => {
+    const c = layer.current;
+    if (!show && c) c.getContext("2d")?.clearRect(0, 0, c.width, c.height);
+  }, [show, layer]);
+
+  useFrame(() => {
+    const c = layer.current;
+    if (!c || !show) return;
+    const ratio = window.devicePixelRatio || 1;
+    const w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.round(w * ratio) || c.height !== Math.round(h * ratio)) {
+      c.width = Math.round(w * ratio);
+      c.height = Math.round(h * ratio);
+    }
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.textBaseline = "middle";
+    // Nearest first; a tag that would cover one already drawn is left out (crowds).
+    const tags: { id: number; text: string; colour: string; x: number; y: number; z: number }[] = [];
+    for (const o of objects) {
+      const id = o.track.entry.id;
+      if (!o.isVisible || hidden.has(id)) continue;
+      o.labelAnchor.getWorldPosition(point).project(camera);
+      if (point.z > 1 || Math.abs(point.x) > 1.1 || Math.abs(point.y) > 1.1) continue;
+      const z = id === selected ? -Infinity : point.z;
+      tags.push({ id, text: labels[id] ?? o.track.entry.label, colour: o.track.entry.color, x: ((point.x + 1) / 2) * w, y: ((1 - point.y) / 2) * h - 4, z });
+    }
+    tags.sort((a, b) => a.z - b.z);
+    const placed: number[] = [];
+    const drawn: (typeof tags)[number][] = [];
+    for (const t of tags) {
+      const on = t.id === selected;
+      const [tw, th] = tagSize(ctx, widths, t.text, on);
+      const x0 = t.x - tw / 2, y0 = t.y - th / 2;
+      let free = true;
+      for (let k = 0; k < placed.length && free; k += 4) {
+        free = x0 >= placed[k + 2] || x0 + tw <= placed[k] || y0 >= placed[k + 3] || y0 + th <= placed[k + 1];
+      }
+      if (!free && !on) continue;
+      placed.push(x0, y0, x0 + tw, y0 + th);
+      drawn.push(t);
+    }
+    // far ones first, so the nearest (and the selected one) end up on top
+    for (let k = drawn.length - 1; k >= 0; k--) {
+      const t = drawn[k];
+      drawTag(ctx, widths, t.text, t.colour, t.x, t.y, t.id === selected);
+    }
+  });
+  return null;
+}
+
+/** Width and height of a tag, with its text measured once. */
+function tagSize(ctx: CanvasRenderingContext2D, widths: Map<string, number>, text: string, on: boolean): [number, number] {
+  const size = on ? 13 : 11.5;
+  const key = `${size}|${text}`;
+  let tw = widths.get(key);
+  if (tw === undefined) {
+    ctx.font = `600 ${size}px Inter, system-ui, sans-serif`;
+    tw = ctx.measureText(text).width;
+    widths.set(key, tw);
+  }
+  return [tw + 25, size + 7];
+}
+
+function drawTag(ctx: CanvasRenderingContext2D, widths: Map<string, number>, text: string, colour: string, x: number, y: number, on: boolean) {
+  const size = on ? 13 : 11.5;
+  const [width, height] = tagSize(ctx, widths, text, on);
+  ctx.font = `600 ${size}px Inter, system-ui, sans-serif`;
+  const left = x - width / 2, top = y - height / 2;
+  ctx.beginPath();
+  ctx.roundRect(left, top, width, height, height / 2);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = colour;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(left + 10, y, 3.5, 0, Math.PI * 2);
+  ctx.fillStyle = colour;
+  ctx.fill();
+  ctx.fillStyle = "#1d2330";
+  ctx.fillText(text, left + 18, y + 0.5);
 }
 
 function Rig({ data, clock, selected, cameraMode, objects, bounds }: {
@@ -301,6 +399,7 @@ function Floor({ bounds }: { bounds: THREE.Box3 }) {
 
 export function Stage(props: Props) {
   const { data } = props;
+  const layer = useRef<HTMLCanvasElement>(null);
   const shared = useMemo(() => new SharedBody(data.mesh), [data.mesh]);
   const objects = useMemo(
     () => data.people.map((track) => new PersonObject(track, shared, data.scene.bones, data.scene.fps, data.scene.frames)),
@@ -310,6 +409,7 @@ export function Stage(props: Props) {
   const bounds = useMemo(() => sceneBounds(data), [data]);
 
   return (
+    <>
     <Canvas
       shadows
       dpr={[1, 2]}
@@ -322,8 +422,11 @@ export function Stage(props: Props) {
       <Lights bounds={bounds} />
       <Floor bounds={bounds} />
       <People {...props} objects={objects} />
+      <Labels layer={layer} objects={objects} hidden={props.hidden} selected={props.selected} labels={props.labels} show={props.display.labels} />
       {props.cameraMode === "camera" && props.video && <VideoBackdrop video={props.video} data={data} />}
       <Rig data={data} clock={props.clock} selected={props.selected} cameraMode={props.cameraMode} objects={objects} bounds={bounds} />
     </Canvas>
+    <canvas ref={layer} className="label-layer" />
+    </>
   );
 }

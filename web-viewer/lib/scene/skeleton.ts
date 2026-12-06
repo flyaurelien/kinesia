@@ -26,9 +26,14 @@ export function compose(
   b: ArrayLike<number>, bo: number,
   out: Float32Array | Float64Array, o: number,
 ): void {
+  // rotate() inlined: no arrays allocated per joint (thousands per frame in a crowd)
   const sa = a[ao + 7];
-  const [rx, ry, rz] = rotate(a, ao + 3, [sa * b[bo], sa * b[bo + 1], sa * b[bo + 2]]);
   const ax = a[ao + 3], ay = a[ao + 4], az = a[ao + 5], aw = a[ao + 6];
+  const vx = sa * b[bo], vy = sa * b[bo + 1], vz = sa * b[bo + 2];
+  const tx = 2 * (ay * vz - az * vy), ty = 2 * (az * vx - ax * vz), tz = 2 * (ax * vy - ay * vx);
+  const rx = vx + aw * tx + (ay * tz - az * ty);
+  const ry = vy + aw * ty + (az * tx - ax * tz);
+  const rz = vz + aw * tz + (ax * ty - ay * tx);
   const bx = b[bo + 3], by = b[bo + 4], bz = b[bo + 5], bw = b[bo + 6];
   out[o] = a[ao] + rx;
   out[o + 1] = a[ao + 1] + ry;

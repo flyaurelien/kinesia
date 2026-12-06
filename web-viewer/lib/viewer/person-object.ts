@@ -26,6 +26,11 @@ export type DisplayOptions = {
 };
 
 const scratchPosition = new THREE.Vector3();
+const noRaycast = () => {};
+// What clicks hit: an upright cylinder per person. Raycasting the skinned meshes
+// skins every vertex on the CPU (seconds for a crowd).
+const pickGeometry = new THREE.CylinderGeometry(0.32, 0.32, 1.8, 10).rotateX(Math.PI / 2).translate(0, 0, 0.9);
+const pickMaterial = new THREE.MeshBasicMaterial({ visible: false });
 const scratchQuaternion = new THREE.Quaternion();
 const scratchScale = new THREE.Vector3();
 
@@ -56,6 +61,7 @@ export class PersonObject {
   readonly root = new THREE.Group();
   readonly body: THREE.SkinnedMesh;
   readonly labelAnchor = new THREE.Object3D();
+  private readonly pick = new THREE.Mesh(pickGeometry, pickMaterial);
   readonly pose: Pose = newPose();
   private readonly bones: THREE.Bone[];
   private readonly material: THREE.MeshStandardMaterial;
@@ -68,6 +74,9 @@ export class PersonObject {
   private readonly colour: THREE.Color;
   private visible = false;
   private lastTrailFrame = -1;
+  private sampledFrame = NaN;
+  private linesFrame = NaN;
+  private bonesMoved = true;
   private readonly lastFrame: number;
 
   constructor(track: PersonTrack, shared: SharedBody, bones: [number, number][], fps: number, frames: number) {
@@ -98,6 +107,14 @@ export class PersonObject {
     });
     this.body.bindMode = THREE.DetachedBindMode;
     this.body.bind(new THREE.Skeleton(this.bones, shared.boneInverses), new THREE.Matrix4());
+    // The renderer refreshes every skeleton on every frame; only a moved one needs it.
+    const skeleton = this.body.skeleton;
+    const refresh = skeleton.update.bind(skeleton);
+    skeleton.update = () => {
+      if (!this.bonesMoved) return;
+      this.bonesMoved = false;
+      refresh();
+    };
     this.body.frustumCulled = false;
     this.body.castShadow = true;
     this.body.receiveShadow = false;
@@ -131,7 +148,9 @@ export class PersonObject {
     this.trail = new THREE.Line(trailGeometry, new THREE.LineBasicMaterial({ color: this.colour, transparent: true, opacity: 0.75 }));
     this.trail.frustumCulled = false;
 
-    this.root.add(this.body, this.skeletonLines, this.ring, this.marker, this.trail, this.labelAnchor);
+    this.pick.userData.personId = track.entry.id;
+    for (const o of [this.body, this.skeletonLines, this.ring, this.marker, this.trail]) o.raycast = noRaycast;
+    this.root.add(this.body, this.skeletonLines, this.ring, this.marker, this.trail, this.labelAnchor, this.pick);
   }
 
   get isVisible(): boolean {
@@ -156,14 +175,22 @@ export class PersonObject {
     return 0;
   }
 
-  update(frame: number, options: DisplayOptions): void {
-    const present = this.track.sample(frame, this.pose);
-    this.visible = present;
-    this.root.visible = present;
-    if (!present) return;
+  /** Pose and display at ``frame``; returns whether the body moved (the shadows need redrawing). */
+  update(frame: number, options: DisplayOptions): boolean {
+    const moved = frame !== this.sampledFrame;
+    if (moved) {
+      this.sampledFrame = frame;
+      this.visible = this.track.sample(frame, this.pose);
+      if (this.visible) {
+        const joints = this.pose.joints;
+        for (let j = 0; j < JOINTS; j++) stateMatrix(joints, j * 8, this.bones[j].matrixWorld);
+        this.bonesMoved = true;
+      }
+    }
+    this.root.visible = this.visible;
+    if (!this.visible) return moved;
 
     const joints = this.pose.joints;
-    for (let j = 0; j < JOINTS; j++) stateMatrix(joints, j * 8, this.bones[j].matrixWorld);
 
     const alpha = this.fade(frame, this.lastFrame) * (options.dimmed ? 0.25 : 1) * options.opacity;
     this.body.visible = options.mesh;
@@ -172,6 +199,10 @@ export class PersonObject {
 
     this.skeletonLines.visible = options.skeleton;
     if (options.skeleton) {
+      (this.skeletonLines.material as THREE.LineBasicMaterial).opacity = options.dimmed ? 0.3 : 1;
+    }
+    if (options.skeleton && this.linesFrame !== frame) {
+      this.linesFrame = frame;
       const kp = this.pose.keypoints;
       const position = this.skeletonLines.geometry.getAttribute("position") as THREE.BufferAttribute;
       const array = position.array as Float32Array;
@@ -179,7 +210,6 @@ export class PersonObject {
         array.set([kp[a * 3], kp[a * 3 + 1], kp[a * 3 + 2], kp[b * 3], kp[b * 3 + 1], kp[b * 3 + 2]], i * 6);
       });
       position.needsUpdate = true;
-      (this.skeletonLines.material as THREE.LineBasicMaterial).opacity = options.dimmed ? 0.3 : 1;
     }
 
     this.ring.visible = options.selected;
@@ -193,9 +223,11 @@ export class PersonObject {
     const kp = this.pose.keypoints;
     const head = Math.max(kp[2], kp[3 * 3 + 2], kp[4 * 3 + 2]);
     this.labelAnchor.position.set(kp[0], kp[1], head + 0.28);
+    this.pick.position.set(joints[8], joints[9], 0);
 
     this.trail.visible = options.trails;
     if (options.trails) this.updateTrail(Math.floor(frame));
+    return moved;
   }
 
   private updateTrail(frame: number): void {

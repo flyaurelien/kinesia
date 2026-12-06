@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import type { PersonTrack } from "@/lib/scene/tracks";
+import type { PlaybackClock } from "@/lib/viewer/clock";
 
 import type { PersonEntry } from "@/lib/scene/types";
 import { Download, Eye, EyeOff, Target } from "../icons";
@@ -11,7 +14,8 @@ type Props = {
   hidden: Set<number>;
   selected: number | null;
   solo: boolean;
-  visibleNow: Set<number>;
+  tracks: PersonTrack[];
+  clock: PlaybackClock;
   onSelect: (id: number | null) => void;
   onToggleHidden: (id: number) => void;
   onShowOnly: (ids: number[] | null) => void;
@@ -20,8 +24,24 @@ type Props = {
   onExport: () => void;
 };
 
+/** Who is on screen, polled here so only this panel re-renders as people come and go. */
+function useVisibleNow(tracks: PersonTrack[], clock: PlaybackClock): Set<number> {
+  const [now, setNow] = useState<Set<number>>(new Set());
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const frame = clock.frame();
+      const next = new Set<number>();
+      for (const t of tracks) if (t.visibleAt(frame)) next.add(t.entry.id);
+      setNow((prev) => (prev.size === next.size && [...next].every((id) => prev.has(id)) ? prev : next));
+    }, 200);
+    return () => clearInterval(timer);
+  }, [tracks, clock]);
+  return now;
+}
+
 export function PeoplePanel(props: Props) {
-  const { people, labels, hidden, selected, visibleNow } = props;
+  const { people, labels, hidden, selected, tracks, clock } = props;
+  const visibleNow = useVisibleNow(tracks, clock);
   const [editing, setEditing] = useState<number | null>(null);
   const [briefHidden, setBriefHidden] = useState(false);
   const ordered = [...people].sort((a, b) => a.first - b.first);
