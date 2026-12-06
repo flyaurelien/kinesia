@@ -5,7 +5,8 @@
         docs/benchmark/kinesia-analysed.json docs/benchmark/sambody4d-analysed.json \\
         docs/benchmark/panoptic.json docs/benchmark/trackid3x3.json \\
         docs/benchmark/bedlam.json docs/benchmark/fmpose3d-mupots.json \\
-        docs/benchmark/fmpose3d-panoptic.json [--out docs]
+        docs/benchmark/fmpose3d-panoptic.json docs/benchmark/multihmr2-mupots.json \\
+        docs/benchmark/multihmr2-panoptic.json [--out docs]
 
 The score files are written by the ``benchmark_*.py`` scripts with ``--json``.
 Kinesia's values are read from them; published values are copied from the
@@ -96,7 +97,7 @@ PUBLISHED_BEDLAM_MPJPE = {
 }
 
 OURS = "#1f3f6e"  # Kinesia
-RUN_HERE = "#8c8c8c"  # SAM-Body4D, FMPose3D and BEV's predictions, run here
+RUN_HERE = "#8c8c8c"  # SAM-Body4D, Multi-HMR 2, FMPose3D and BEV's predictions, run here
 OTHERS = "#d0d0d0"  # published
 TEXT = "#000000"
 
@@ -177,6 +178,7 @@ def plot(scores: dict, out: Path) -> None:
         scores["sambody4d_analysed"]["sambody4d"],
     )
     panoptic = scores["panoptic"]["kinesia"]
+    multihmr2 = scores["multihmr2_mupots"]["multihmr2"]
     bedlam = scores["bedlam"]
     filtered = "tracking, annotated people only"
     fig, axes = plt.subplot_mosaic(
@@ -186,17 +188,20 @@ def plot(scores: dict, out: Path) -> None:
     )
     bars(axes["a"], published(PUBLISHED_3DPCK) + [
         ("FMPose3D", scores["fmpose3d_mupots"]["fmpose3d"]["3DPCK_rel all"], RUN_HERE),
+        ("Multi-HMR 2", multihmr2["3DPCK_rel all"], RUN_HERE),
         ("SAM-Body4D", sambody4d["3DPCK_rel all"], RUN_HERE),
         ("Kinesia", kinesia["3DPCK_rel all"], OURS),
     ], "3DPCK, all annotated people (%) $\\uparrow$", lower_better=False,
         title="MuPoTS-3D, 3D pose")  # fmt: skip
     axes["a"].set_xlim(0, 108)
     bars(axes["b"], published(PUBLISHED_IDF1) + [
+        ("Multi-HMR 2", multihmr2[filtered]["IDF1"], RUN_HERE),
         ("SAM-Body4D", sambody4d[filtered]["IDF1"], RUN_HERE),
         ("Kinesia", kinesia[filtered]["IDF1"], OURS),
     ], "IDF1 (%) $\\uparrow$", lower_better=False, title="MuPoTS-3D, tracking")  # fmt: skip
     axes["b"].set_xlim(0, 118)
     bars(axes["c"], [
+        ("Multi-HMR 2", multihmr2["Jitter (10 m/s^3)"], RUN_HERE),
         ("SAM-Body4D", motion4d["Jitter (10 m/s^3)"], RUN_HERE),
         ("Kinesia", motion["Jitter (10 m/s^3)"], OURS),
     ], "Jitter (10 m s$^{-3}$) $\\downarrow$", lower_better=True, slots=4,
@@ -208,8 +213,10 @@ def plot(scores: dict, out: Path) -> None:
         ("BEV", PANOPTIC_BEV_RESCORED, RUN_HERE),
         ("FMPose3D", scores["fmpose3d_panoptic"]["fmpose3d"]["CRMH protocol"][
             "MPJPE, mean of sequences (mm)"], RUN_HERE),
+        ("Multi-HMR 2", scores["multihmr2_panoptic"]["multihmr2"]["CRMH protocol"][
+            "MPJPE, mean of sequences (mm)"], RUN_HERE),
         ("Kinesia", panoptic["CRMH protocol"]["MPJPE, mean of sequences (mm)"], OURS),
-    ], "MPJPE, CRMH code (mm) $\\downarrow$", lower_better=True, slots=5,
+    ], "MPJPE, CRMH code (mm) $\\downarrow$", lower_better=True, slots=6,
         title="CMU Panoptic, 3D pose")  # fmt: skip
     bars(axes["e"], published(PUBLISHED_TI_HOTA) + [
         ("Kinesia", scores["trackid3x3"]["summary"]["TI-HOTA"]["mean"], OURS),
@@ -233,7 +240,8 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     names = ("kinesia_all", "sambody4d_all", "kinesia_analysed", "sambody4d_analysed",
-             "panoptic", "trackid3x3", "bedlam", "fmpose3d_mupots", "fmpose3d_panoptic")  # fmt: skip
+             "panoptic", "trackid3x3", "bedlam", "fmpose3d_mupots", "fmpose3d_panoptic",
+             "multihmr2_mupots", "multihmr2_panoptic")  # fmt: skip
     for name in names:
         parser.add_argument(name, type=Path)
     parser.add_argument("--out", type=Path, default=Path("docs"))

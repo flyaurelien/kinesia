@@ -158,7 +158,8 @@ def people(path: Path) -> tuple[list[list[dict]], int]:
     return out, frames
 
 
-def score_mupots(args) -> dict:
+def score_mupots(args, load=people, name="fmpose3d", keys=MUPOTS_KEYS) -> dict:
+    """MuPoTS-3D table of ``load``'s predictions; ``keys=None`` keeps every measure."""
     from benchmark_mupots import pose_errors, summarise, unpickle_numpy
     from scipy.io import loadmat
 
@@ -170,7 +171,7 @@ def score_mupots(args) -> dict:
         occlusion = loadmat(args.dataset / f"TS{seq}" / "occlusion.mat")[
             "occlusion_labels"
         ]
-        preds, frames = people(path)
+        preds, frames = load(path)
         if frames != annotations.shape[0]:
             raise SystemExit(f"{path.name}: {frames} frames, {annotations.shape[0]} annotated")
         per_30 = 1 if seq <= 5 else 2  # source frames per 1/30 s
@@ -179,15 +180,22 @@ def score_mupots(args) -> dict:
         r = rows[seq]
         print(f"TS{seq:<3d} missed {r['undetected']}/{r['annotated']}")
     table = summarise(rows, tracks, native=True)
-    keep = {key: table[key] for key in MUPOTS_KEYS}
+    if keys is None:
+        return {name: table}
+    keep = {key: table[key] for key in keys}
     keep["per sequence"] = {
-        seq: {key: scores[key] for key in MUPOTS_KEYS}
+        seq: {key: scores[key] for key in keys}
         for seq, scores in table["per sequence"].items()
     }
-    return {"fmpose3d": keep}
+    return {name: keep}
 
 
-def score_panoptic(args) -> dict:
+def score_panoptic(
+    args, load=people, name="fmpose3d", keys=PANOPTIC_OTHER_KEYS, focal=None
+) -> dict:
+    """Panoptic table of ``load``'s predictions; ``keys=None`` keeps every
+    measure; ``focal(path)`` is the focal length (px) the predictions were made
+    with, for the MRPE at the calibrated focal length."""
     from benchmark_panoptic import (
         BLOCKS,
         SEQUENCES,
@@ -211,7 +219,7 @@ def score_panoptic(args) -> dict:
             annotations[sequence] = load_annotations(args.annotations, sequence)
             studios[sequence] = Studio(args.raw, sequence)
         truth = clip_truth(annotations[sequence], studios[sequence], sequence, camera, start)
-        preds, frames = people(path)
+        preds, frames = load(path)
         if frames != len(truth):
             raise SystemExit(f"{path.name}: {frames} frames, {len(truth)} annotated")
         with np.load(path) as data:
@@ -220,20 +228,24 @@ def score_panoptic(args) -> dict:
             raise SystemExit(f"{path.name}: run on a {width}-px-wide video, not the 1920-px original")
         key = (sequence, camera, start)
         alignment["-".join(map(str, key))] = frame_alignment(truth, preds)
-        clips[key] = score_clip(truth, preds, 29.97, 1.0)
+        calibrated = studios[sequence].focals[f"00_{camera}"]
+        refocus = calibrated / focal(path) if focal else 1.0
+        clips[key] = score_clip(truth, preds, 29.97, refocus)
         print(path.stem, "BEV protocol people missed", clips[key]["missed"])
     table = summarise(clips)
+    if keys is None:
+        return {name: table, "frame alignment (px)": alignment}
     others = table["outside the published protocols"]
     keep = {
         "CRMH protocol": table["CRMH protocol"],
         "BEV protocol": table["BEV protocol"],
-        "outside the published protocols": {k: others[k] for k in PANOPTIC_OTHER_KEYS},
+        "outside the published protocols": {k: others[k] for k in keys},
         "per sequence": {
-            s: {k: v for k, v in row.items() if "protocol" in k or k in PANOPTIC_OTHER_KEYS}
+            s: {k: v for k, v in row.items() if "protocol" in k or k in keys}
             for s, row in table["per sequence"].items()
         },
     }
-    return {"fmpose3d": keep, "frame alignment (px)": alignment}
+    return {name: keep, "frame alignment (px)": alignment}
 
 
 def main() -> int:

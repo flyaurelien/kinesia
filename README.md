@@ -34,11 +34,11 @@ occlusions, all bodies on one shared floor, and each trajectory solved under
 foot contact and gravity. No model is trained or fine-tuned.
 
 Scored end to end on four benchmarks with their published measures, against
-34 published methods (the best other published value in brackets), Kinesia
+34 published methods (the best other method's value in brackets), Kinesia
 reaches 3DPCK 93.3 on MuPoTS-3D 3D pose (92.9, within the 95 % confidence
 interval), IDF1 99.9 and HOTA 82.3 on MuPoTS-3D tracking (99.2 and 80.7),
 MPJPE 94.9 and 74.3 mm on CMU Panoptic under its two published scoring codes
-(127.5 and 109.5 mm), and 13 identity switches on BEDLAM (37). Methods trained
+(123.1 and 98.3 mm, Multi-HMR 2), and 13 identity switches on BEDLAM (37). Methods trained
 on the test domain do better on BEDLAM pose (MPJPE 48.7 against 64.9 mm) and
 TrackID3x3 (TI-HOTA 85.5 against 72.0), and two methods place people more
 accurately in absolute terms (MuPoTS-3D MRPE 252 against 342 mm).
@@ -102,7 +102,7 @@ papers' tables. SAM-Body4D ([Gao et al., 2025](https://arxiv.org/abs/2512.08406)
 the open-source video pipeline built on the same models, publishes no numbers
 and is run here with the same scoring code.
 
-<p align="center"><img src="docs/benchmark.png" width="100%" alt="Seven bar charts. (a) MuPoTS-3D 3DPCK, all people: Kinesia 93.3, SAM-Body4D 92.9, InterMesh 89.9, SAT-HMR 89.0, down to FMPose3D 56.7 and LCR-Net 53.8. (b) MuPoTS-3D IDF1: Kinesia 99.9, SAM-Body4D 99.2, DETRAM 97.4, CoMotion 95.9, TRACE 93.4, ByteTrack 84.6, PHALP 81.4, T3DP 79.1. (c) MuPoTS-3D jitter: Kinesia 21.3, SAM-Body4D 222.4, ground truth 60.8. (d) CMU Panoptic MPJPE with CRMH's code: Kinesia 94.9, BEV 127.5, 3DCrowdNet 127.6, CRMH 143.2, FMPose3D 230.8. (e) TrackID3x3 TI-HOTA: CAMELTrack with rules 85.5, RAM 75.1, Kinesia 72.0, CoMotion 42.2, 4DHumans 5.2. (f) BEDLAM ID switches, log scale: Kinesia 13, DETRAM 37, MaQ 128, Multi-HMR with ByteTrack 515, CoMotion 885, SMPLer-X with ByteTrack 1660. (g) BEDLAM MPJPE: DETRAM 48.7, CoMotion 55.4, Kinesia 64.9, MaQ 79.9, Multi-HMR with ByteTrack 81.6, SMPLer-X with ByteTrack 119.2."></p>
+<p align="center"><img src="docs/benchmark.png" width="100%" alt="Seven bar charts. (a) MuPoTS-3D 3DPCK, all people: Kinesia 93.3, SAM-Body4D 92.9, InterMesh 89.9, SAT-HMR 89.0, Multi-HMR 2 87.9, down to FMPose3D 56.7 and LCR-Net 53.8. (b) MuPoTS-3D IDF1: Kinesia 99.9, SAM-Body4D 99.2, DETRAM 97.4, Multi-HMR 2 96.6, CoMotion 95.9, TRACE 93.4, ByteTrack 84.6, PHALP 81.4, T3DP 79.1. (c) MuPoTS-3D jitter: Kinesia 21.3, SAM-Body4D 222.4, Multi-HMR 2 391.3, ground truth 60.8. (d) CMU Panoptic MPJPE with CRMH's code: Kinesia 94.9, Multi-HMR 2 123.1, BEV 127.5, 3DCrowdNet 127.6, CRMH 143.2, FMPose3D 230.8. (e) TrackID3x3 TI-HOTA: CAMELTrack with rules 85.5, RAM 75.1, Kinesia 72.0, CoMotion 42.2, 4DHumans 5.2. (f) BEDLAM ID switches, log scale: Kinesia 13, DETRAM 37, MaQ 128, Multi-HMR with ByteTrack 515, CoMotion 885, SMPLer-X with ByteTrack 1660. (g) BEDLAM MPJPE: DETRAM 48.7, CoMotion 55.4, Kinesia 64.9, MaQ 79.9, Multi-HMR with ByteTrack 81.6, SMPLer-X with ByteTrack 119.2."></p>
 
 <p align="center"><sub><b>Figure 1.</b> One panel per headline measure, best at the top. Dark blue: Kinesia; mid grey: run here with the same scoring code; light grey: as published.</sub></p>
 
@@ -121,22 +121,22 @@ MoGe-2 ([arXiv:2507.02546](https://arxiv.org/abs/2507.02546), Table A.1).
 
 | Benchmark | Measure | Kinesia, AnyCalib (default) | Kinesia, MoGe-2 | Kinesia, camera's focal length | Best other method | Rank |
 | --- | --- | ---: | ---: | ---: | --- | :---: |
-| **MuPoTS-3D**<br><sub>20 sequences, 2–3 annotated people</sub> | 3DPCK, all annotated people (%) ↑ | **93.3** | 93.4 | 93.4 | 92.9 SAM-Body4D†; 89.9 InterMesh | **1 / 19** |
-| | 3DPCK, matched people (%) ↑ | 93.4 | 93.6 | 93.6 | 95.5 NLF-L* | 3 / 18 |
-| | MPJPE (mm) ↓ | **94.1** | 94.0 | 94.0 | 94.3 SAM-Body4D† | **1 / 3** |
-| | PCOD, depth order (%) ↑ | **99.6** | 99.6 | 99.6 | 99.3 SAM-Body4D†; 97.0 SMAP | **1 / 7** |
-| | MRPE, root position (mm) ↓ | 342 | 405 | 249 | 252 Veges & Lorincz | 3 / 7 |
-| | 3DPCK_abs (%) ↑ | 5.5 | 7.8 | 22.1 | 50.9 POTR-3D | 4 / 5 |
-| | IDF1 (%) ↑ | **99.9** | 99.9 | 99.9 | 99.2 SAM-Body4D†; 97.4 DETRAM | **1 / 8** |
-| | HOTA (%) ↑ | **82.3** | 82.4 | 82.4 | 80.7 SAM-Body4D†; 71.3 DETRAM | **1 / 8** |
-| | ID switches ↓ | **0** | 0 | 0 | 0 TRACE, CoMotion, DETRAM, SAM-Body4D† | **1 / 8** |
-| | Jitter (10 m/s³) ↓ | **21** | 21 | 21 | 222 SAM-Body4D† | **1 / 2** |
-| | Foot sliding (mm) ↓ | **3.9** | 3.9 | 3.8 | 28.2 SAM-Body4D† | **1 / 2** |
-| **CMU Panoptic**<br><sub>16 clips, 3–7 people</sub> | MPJPE, CRMH's code (mm) ↓ | **94.9** | 94.0 | 94.7 | 127.5 BEV†; 127.6 3DCrowdNet | **1 / 5** |
-| | MPJPE, BEV's code (mm) ↓ | **74.3** | 73.6 | 74.3 | 109.5 BEV | **1 / 3** |
+| **MuPoTS-3D**<br><sub>20 sequences, 2–3 annotated people</sub> | 3DPCK, all annotated people (%) ↑ | **93.3** | 93.4 | 93.4 | 92.9 SAM-Body4D†; 89.9 InterMesh | **1 / 20** |
+| | 3DPCK, matched people (%) ↑ | 93.4 | 93.6 | 93.6 | 95.5 NLF-L* | 3 / 19 |
+| | MPJPE (mm) ↓ | **94.1** | 94.0 | 94.0 | 94.3 SAM-Body4D† | **1 / 4** |
+| | PCOD, depth order (%) ↑ | **99.6** | 99.6 | 99.6 | 99.3 SAM-Body4D†; 98.8 Multi-HMR 2† | **1 / 8** |
+| | MRPE, root position (mm) ↓ | 342 | 405 | 249 | 252 Veges & Lorincz | 3 / 8 |
+| | 3DPCK_abs (%) ↑ | 5.5 | 7.8 | 22.1 | 50.9 POTR-3D | 5 / 6 |
+| | IDF1 (%) ↑ | **99.9** | 99.9 | 99.9 | 99.2 SAM-Body4D†; 97.4 DETRAM | **1 / 9** |
+| | HOTA (%) ↑ | **82.3** | 82.4 | 82.4 | 80.7 SAM-Body4D†; 78.2 Multi-HMR 2† | **1 / 9** |
+| | ID switches ↓ | **0** | 0 | 0 | 0 TRACE, CoMotion, DETRAM, SAM-Body4D† | **1 / 9** |
+| | Jitter (10 m/s³) ↓ | **21** | 21 | 21 | 222 SAM-Body4D† | **1 / 3** |
+| | Foot sliding (mm) ↓ | **3.9** | 3.9 | 3.8 | 28.2 SAM-Body4D† | **1 / 3** |
+| **CMU Panoptic**<br><sub>16 clips, 3–7 people</sub> | MPJPE, CRMH's code (mm) ↓ | **94.9** | 94.0 | 94.7 | 123.1 Multi-HMR 2†; 127.5 BEV† | **1 / 6** |
+| | MPJPE, BEV's code (mm) ↓ | **74.3** | 73.6 | 74.3 | 98.3 Multi-HMR 2†; 109.5 BEV | **1 / 4** |
 | | MPJPE, code not named (mm) ↓ | 74.3–94.9 | 73.6–94.0 | 74.3–94.7 | 75.9 InterMesh | 1–7 / 13 |
-| | MRPE (mm) ↓ | **201** | 307 | 168 | 355 Multi-HMR | **1 / 4** |
-| | PCOD (%) ↑ | **99.4** | 99.8 | 99.4 | 98.5 Multi-HMR | **1 / 4** |
+| | MRPE (mm) ↓ | **201** | 307 | 168 | 257 Multi-HMR 2†; 355 Multi-HMR | **1 / 5** |
+| | PCOD (%) ↑ | **99.4** | 99.8 | 99.4 | 98.5 Multi-HMR | **1 / 5** |
 | **TrackID3x3 Indoor**<br><sub>42 basketball clips, 6 players</sub> | TI-HOTA (%) ↑ | 72.0 | 72.0 | – | 85.5 CAMELTrack + rules* | 3 / 5 |
 | **BEDLAM**<br><sub>250 rendered videos, 3–8 people</sub> | ID switches ↓ | **13** | 15 | 20 | 37 DETRAM* | **1 / 6** |
 | | IDF1 (%) ↑ | 95.7 | 95.4 | 95.8 | 99.4 DETRAM* | 4 / 6 |
@@ -154,6 +154,7 @@ Multi-HMR's MRPE and PCOD are without the camera, like Kinesia's first two colum
 TrackID3x3: the baseline's detector produced the annotated boxes; with the annotations' box margin, learnt on the other clips, Kinesia scores 83.9.
 BEDLAM: DETRAM, CoMotion and MaQ train on BEDLAM; SAM 3D Body does not.
 FMPose3D†, DeepLabCut's 3D model, lifts each person's 2D keypoints to a pose relative to the pelvis (trained on Human3.6M only); it enters the pose rows of MuPoTS-3D and Panoptic only.
+Multi-HMR 2† runs its released checkpoint, detector and tracker on every frame; it trains on BEDLAM, so it does not enter the BEDLAM rows.
 </sub>
 
 **Where Kinesia is behind, measured causes.**
@@ -207,6 +208,7 @@ within 150 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
 | MUG | IJCV'26 | 78.0 | 78.9 | – | – | – | – | – | – |
 | InterMesh | arXiv'26 | 89.9 | 90.3 | – | – | – | – | – | – |
 | FMPose3D, run hereᵖ | CVPR'26 | 56.7 | 61.3 | 193.5 | 133.4 | – | – | – | – |
+| Multi-HMR 2, run hereᵛ | arXiv'26 | 87.9 | 90.0 | 106.5 | 71.7 | 9.1 | 346 | 247 | 98.8 |
 | SAM-Body4D, run here | arXiv'25 | 92.9 | 93.8 | 94.3 | **63.3** | 5.0 | 384 | 212 | 99.3 |
 | **Kinesia** | | **93.3** | 93.4 | **94.1** | 63.7 | 5.5 | 342 | **193** | **99.6** |
 | *Kinesia, MoGe-2 focal length*ᵍ | | *93.4* | *93.6* | *94.0* | *63.7* | *7.8* | *405* | *213* | *99.6* |
@@ -219,6 +221,7 @@ within 150 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
 ᵍ `--focal-model moge-2`; not ranked.
 ᵖ Its own human pipeline on every person: YOLOv3, HRNet-W48 keypoints, then the lifter trained on Human3.6M; no position in the scene, no tracking.
 ʲ `--focal` set to each sequence's focal length fitted to its 2D and 3D annotations (`mupots-focal.json`); not ranked.
+ᵛ Its released checkpoint (Multi-HMR 2.b), detector, predicted camera and tracker on every frame; joints from its Anny mesh through Anny's SMPL map and the same regressor.
 DETRAM (ECCV'26) states 97.8 3DPCK@150 in an ablation without saying whether missed people count; left out.
 
 **Table 3. MuPoTS-3D, tracking.** Boxes and identities of T3DP and PHALP;
@@ -232,6 +235,7 @@ HOTA is one figure for the dataset.
 | TRACE | CVPR'23 | left out | **0** | 86.9 | 93.4 | 65.3 |
 | CoMotion | ICLR'25 | not stated | **0** | 92.1 | 95.9 | 69.2 |
 | DETRAM | ECCV'26 | not stated | **0** | 95.9 | 97.4 | 71.3 |
+| Multi-HMR 2, run here | arXiv'26 | left out | 7 | 96.6 | 96.6 | 78.2 |
 | SAM-Body4D, run here | arXiv'25 | left out | **0** | 98.3 | 99.2 | 80.7 |
 | **Kinesia** | | left out | **0** | **99.8** | **99.9** | **82.3** |
 
@@ -242,15 +246,15 @@ Kinesia scores 0, 43.8, 78.0 and 66.3.
 **Table 4. MuPoTS-3D, motion** (30 fps). No paper publishes these measures on
 MuPoTS-3D.
 
-| Measure ↓ | SAM-Body4D, run here | **Kinesia** |
-| --- | ---: | ---: |
-| Jitter (10 m/s³); ground truth 61 | 222 | **21** |
-| Accel error (m/s²) | 22.5 | **15.3** |
-| MPJVE, pelvis-centred (mm/frame) | 19.5 | **15.8** |
-| Foot sliding, ankles (mm) | 28.2 | **3.9** |
-| WA-MPJPE100 (mm) | 96.6 | **84.2** |
-| W-MPJPE100 (mm) | 137 | **123** |
-| RTE (%) | 2.5 | **2.0** |
+| Measure ↓ | Multi-HMR 2, run here | SAM-Body4D, run here | **Kinesia** |
+| --- | ---: | ---: | ---: |
+| Jitter (10 m/s³); ground truth 61 | 391 | 222 | **21** |
+| Accel error (m/s²) | 26.4 | 22.5 | **15.3** |
+| MPJVE, pelvis-centred (mm/frame) | 22.5 | 19.5 | **15.8** |
+| Foot sliding, ankles (mm) | 53.8 | 28.2 | **3.9** |
+| WA-MPJPE100 (mm) | 143.5 | 96.6 | **84.2** |
+| W-MPJPE100 (mm) | 216 | 137 | **123** |
+| RTE (%) | 4.2 | 2.5 | **2.0** |
 
 Kinesia's jitter is below the ground truth's own (a markerless capture), so
 part of the gain is smoothing below the annotation's noise.
@@ -277,6 +281,7 @@ BEV's matches in 2D and counts a miss as 150 mm.
 | CoMHR | arXiv'26 | – | – | 104.2 | – | – |
 | InterMesh | arXiv'26 | – | – | **75.9** | – | – |
 | FMPose3D, run hereᵖ | CVPR'26 | 230.8 | 240.8 | – | – | – |
+| Multi-HMR 2, run hereᵛ | arXiv'26 | 123.1 | 98.3 | – | 257 | 95.3 |
 | **Kinesia** | | **94.9** | **74.3** | – | **201** | **99.4** |
 | *Kinesia, MoGe-2 focal length*ᵍ | | *94.0* | *73.6* | – | *307* | *99.8* |
 | *Kinesia, camera's focal length*ʲ | | *94.7* | *74.3* | – | *168* | *99.4* |
@@ -285,9 +290,10 @@ BEV's matches in 2D and counts a miss as 150 mm.
 ᵉ BEV's released predictions, scored here with CRMH's code.
 ⁱ ROMP with its HRNet-32 backbone, the value BEV and Multi-HMR quote.
 ᵖ As in Table 2: YOLOv3, HRNet-W48, then the lifter, on every person; its PA-MPJPE here is 194 mm.
+ᵛ As in Table 2; MRPE and PCOD with the camera it predicts; its PA-MPJPE here is 68.1 mm.
 ᵍ `--focal-model moge-2`; not ranked.
 ʲ `--focal` set to the focal length in each camera's calibration file; not ranked.
-Not comparable: Multi-HMR 2 (MPJPE divided by detection F1), MuPPet and Luvizon et al. (three sequences), SMAP (trains on Panoptic).
+Multi-HMR 2's published values divide MPJPE by detection F1; the row above is its run here. Not comparable: MuPPet and Luvizon et al. (three sequences), SMAP (trains on Panoptic).
 
 **Table 6. CMU Panoptic, Kinesia's other measures** (no paper publishes them on this test set).
 
@@ -313,7 +319,7 @@ needs jersey numbers read, is not run.
 ᵏ Its YOLOX detector is the one whose boxes were corrected into the ground truth.
 ᵐ Diagnostic, not the protocol: each box bottom lowered by the ground-truth boxes' margin (3.4% of box height), measured on the other 41 clips.
 With MoGe-2's focal length (`--focal-model moge-2`) Kinesia also scores 72.0.
-RAM's and CoMotion's rows are RAM's Table 2, which does not say how court positions and labels were obtained.
+The 4DHumans, CoMotion and RAM rows are RAM's Table 2, which does not say how court positions and labels were obtained; they are not rerun here (4DHumans and CoMotion need the SMPL model, which is behind a registration).
 
 **Table 8. BEDLAM**, MaQ's 250-video 6 fps subset (30,201 annotated person-frames). MPJPE, PA-MPJPE and PVE in mm.
 
@@ -393,6 +399,15 @@ Counting people the labels omit as errors, Kinesia scores 28, 80.3, 90.7 and 80.
   integration steps; joints in its Human3.6M order, legs swapped to the
   regressor's. Checked: on a single-person crop the same calls match its
   `predict` within 0.1 mm.
+- **Multi-HMR 2** ([arXiv:2606.14841](https://arxiv.org/abs/2606.14841),
+  [code](https://github.com/naver/multi-hmr2), commit f066532; NAVER's
+  non-commercial license): its released `multihmr2.pt` (Multi-HMR 2.b), full
+  Anny mesh, default detection threshold (0.4) and 3D suppression (0.25 m),
+  and its `FeatPelvisTracker` fed as its `infer_video` feeds it, on every
+  frame; its own camera. Joints: the Anny mesh carried onto SMPL by
+  Anny's `anny2smpl.pth` (the map its paper uses), then SPIN's Human3.6M
+  regressor. Checked on three frames of TS1: 2D joints within 23–40 px of
+  the annotations on 2048-px frames.
 - **SAM-Body4D** ([code](https://github.com/gaomingqi/sam-body4d), commit
   21af102): automatic mode, every frame, NVIDIA H100 (80 GB) GPUs, occlusion
   refiner off (it multiplies memory and time), SAM 3.1 in place of SAM 3, same boxes.
@@ -446,10 +461,13 @@ Counting people the labels omit as errors, Kinesia scores 28, 80.3, 90.7 and 80.
   python scripts/benchmark_fmpose3d.py run <out> <video>...   # in FMPose3D's environment, GPU
   python scripts/benchmark_fmpose3d.py score mupots <MultiPersonTestSet> <mupots_gt.pickle> <npz>... --json <fmpose3d-mupots.json>
   python scripts/benchmark_fmpose3d.py score panoptic <panoptic_annot> <panoptic raw> <npz>... --json <fmpose3d-panoptic.json>
+  python scripts/benchmark_multihmr2.py run <out> <multihmr2.pt> <anny2smpl.pth> <J_regressor_h36m.npy> <video>...   # with multihmr2 installed, GPU
+  python scripts/benchmark_multihmr2.py score mupots <MultiPersonTestSet> <mupots_gt.pickle> <npz>... --json <multihmr2-mupots.json>
+  python scripts/benchmark_multihmr2.py score panoptic <panoptic_annot> <panoptic raw> <npz>... --json <multihmr2-panoptic.json>
   python scripts/benchmark_panoptic.py <panoptic_annot> <panoptic raw> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <run id>... --check-bev <cmu_panoptic_predictions.npz> --json <panoptic.json>
   python scripts/benchmark_trackid3x3.py <TrackID3x3 repo> <run id>... [--no-merge | --learn-margin] --json <trackid3x3.json>
   python scripts/benchmark_bedlam.py <20221018_3-8_250_batch01hand_6fps.npz> <SMPL-X models> <mhr2smplx_mapping.npz> <SMPLX_to_J14.npy> <run id>... --json <bedlam.json>
-  python scripts/plot_benchmark.py <kinesia-all.json> <sambody4d-all.json> <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json> <trackid3x3.json> <bedlam.json> <fmpose3d-mupots.json> <fmpose3d-panoptic.json>
+  python scripts/plot_benchmark.py <kinesia-all.json> <sambody4d-all.json> <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json> <trackid3x3.json> <bedlam.json> <fmpose3d-mupots.json> <fmpose3d-panoptic.json> <multihmr2-mupots.json> <multihmr2-panoptic.json>
   ```
 
 </details>
