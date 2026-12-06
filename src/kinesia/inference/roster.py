@@ -40,8 +40,11 @@ from ..tracks import FrameTracks, TracksWriter
 
 CAP = 200  # objects of a one-frame session: the image detector's number of queries
 INPUT = 1008  # px: SAM 3.1's input side
-# shortcut: TARGET was measured on fish (the count stops rising at ~20 px of sqrt(mask area)); re-measure on people if small ones are missed
-TARGET = 20
+# Measured on a 20 s street crowd (median person 29 px): 669 px tiles track 106 people per
+# frame instead of 85 with 1472 px tiles (73 instead of 68 tall enough for a body), for 2.8x
+# the tracking time; 336 px tiles found only ~20 more per frame on 3 frames, for 4x more.
+# shortcut: one clip; re-measure on clips whose people are much smaller or larger
+TARGET = 44  # px of sqrt(mask area) at SAM's input
 TILE, MIN_TILE, OVERLAP = 2000, 336, 160  # px: largest and smallest tile side; shared by neighbours
 MIN_SCORE, INSIDE = 0.5, 0.5  # detections kept; share of a mask inside a better one that drops it
 MIN_MASK_PIXELS = 64
