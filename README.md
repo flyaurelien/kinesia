@@ -33,15 +33,19 @@ Kinesia turns them into a video system: one identity per person through
 occlusions, all bodies on one shared floor, and each trajectory solved under
 foot contact and gravity. No model is trained or fine-tuned.
 
-Scored end to end on four benchmarks with their published measures, against
-34 published methods (the best other method's value in brackets), Kinesia
+Scored end to end on five benchmarks with their published measures, against
+41 published methods (the best other method's value in brackets), Kinesia
 reaches 3DPCK 93.3 on MuPoTS-3D 3D pose (92.9, within the 95 % confidence
 interval), IDF1 99.9 and HOTA 82.3 on MuPoTS-3D tracking (99.2 and 80.7),
 MPJPE 94.9 and 74.3 mm on CMU Panoptic under its two published scoring codes
 (123.1 and 98.3 mm, Multi-HMR 2), and 13 identity switches on BEDLAM (37). Methods trained
 on the test domain do better on BEDLAM pose (MPJPE 48.7 against 64.9 mm) and
 TrackID3x3 (TI-HOTA 85.5 against 72.0), and two methods place people more
-accurately in absolute terms (MuPoTS-3D MRPE 252 against 342 mm).
+accurately in absolute terms (MuPoTS-3D MRPE 252 against 342 mm). On
+MPI-INF-3DHP, from the video alone, Kinesia reaches PCK 90.0 (86.4, FMPose3D
+given the true 2D joints) but AUC 51.8 (54.6): its scene stage, made for
+people standing on a floor, turns sitting and lying bodies away from SAM 3D
+Body's own, better pose.
 
 ## Contents
 
@@ -111,7 +115,7 @@ the measure on that benchmark, Kinesia and SAM-Body4D included; ties share a
 rank. † run here; * trained on the benchmark's own data or domain. The
 second and third columns give Kinesia MoGe-2's focal length and, where the
 benchmark has one, the camera's calibrated focal length; ranks are those of
-the first column. None of these four benchmarks is in the training data of a
+the first column. None of these five benchmarks is in the training data of a
 model Kinesia runs: SAM 3D Body ([arXiv:2602.15989](https://arxiv.org/abs/2602.15989),
 Table 1), SAM 3 ([arXiv:2511.16719](https://arxiv.org/abs/2511.16719), §5 and
 App. E.1; its videos come from SA-V, YouTube-1B and SA-FARI), DINOv3
@@ -144,6 +148,8 @@ MoGe-2 ([arXiv:2507.02546](https://arxiv.org/abs/2507.02546), Table A.1).
 | | MPJPE (mm) ↓ | 64.9 | 66.6 | 64.4 | 48.7 DETRAM* | 3 / 6 |
 | | PA-MPJPE (mm) ↓ | 47.9 | 48.2 | 47.7 | 24.5 CoMotion* | 5 / 6 |
 | | PVE, vertices (mm) ↓ | 61.8 | 64.4 | 60.2 | 56.3 DETRAM* | 2 / 6 |
+| **MPI-INF-3DHP**<br><sub>6 sequences, 1 person, 2,875 scored frames</sub> | PCK (%) ↑ | **90.0** | – | – | 86.4 FMPose3D, true 2D | **1 / 9** |
+| | AUC (%) ↑ | 51.8 | – | – | 54.6 FMPose3D, true 2D | 4 / 8 |
 
 <sub>
 MuPoTS-3D and BEDLAM tracking leave unannotated people out, as TRACE does; BEDLAM's labels omit people cut off at the picture's edges.
@@ -155,6 +161,7 @@ TrackID3x3: the baseline's detector produced the annotated boxes; with the annot
 BEDLAM: DETRAM, CoMotion and MaQ train on BEDLAM; SAM 3D Body does not.
 FMPose3D†, DeepLabCut's 3D model, lifts each person's 2D keypoints to a pose relative to the pelvis (trained on Human3.6M only); it enters the pose rows of MuPoTS-3D and Panoptic only.
 Multi-HMR 2† runs its released checkpoint, detector and tracker on every frame; it trains on BEDLAM, so it does not enter the BEDLAM rows.
+MPI-INF-3DHP: the other methods are the lifters of FMPose3D's Table 2, trained on Human3.6M and given the true 2D joints; Kinesia sees only the video. Not run with MoGe-2's or the camera's focal length.
 </sub>
 
 **Where Kinesia is behind, measured causes.**
@@ -176,6 +183,13 @@ Multi-HMR 2† runs its released checkpoint, detector and tracker on every frame
   offset gains 2 mm). Bodies come out 5% small whatever the focal length.
   AnyCalib reads the renders' focal length 22% off on average, yet the true
   one only lowers MPJPE to 64.4 mm.
+- **People sitting or lying** (MPI-INF-3DHP AUC 51.8 against 54.6; MPJPE
+  72.6 mm, against 60.6 for SAM 3D Body's own estimate on the frames it analyses).
+  The scene stage assumes people stand on the floor. On TS2, sitting people
+  score PCK 46.5 (SAM 3D Body alone: 87.2) and people on the floor MPJPE 129
+  mm (63), with PA-MPJPE close to SAM 3D Body's (61 and 56 against 57 and
+  50 mm): the body's shape is kept, its orientation is lost. Standing and
+  moving people score as SAM 3D Body does (sports: PCK 98.5 against 99.0).
 - **TrackID3x3** (72.0 against 85.5). Every player keeps the right label (249
   of 252 first-frame matches); the loss is position. Kinesia's box is the
   person's mask, whose bottom sits about 3 px above the annotated box, some
@@ -340,6 +354,35 @@ The 4DHumans, CoMotion and RAM rows are RAM's Table 2, which does not say how co
 Kinesia finds 96.9% of the annotated person-frames; nearly half (46%) of those it misses are less than a tenth visible.
 Counting people the labels omit as errors, Kinesia scores 28, 80.3, 90.7 and 80.9.
 
+**Table 9. MPI-INF-3DHP**, the six test sequences (2,875 frames marked
+valid in the test set's `annot_data.mat`; its README's weights add up to
+2,929). PCK: % of the 17 joints within 150 mm of `univ_annot3`, both centred
+on the pelvis, no rescaling; AUC over 0–150 mm; pooled over every frame, as
+FMPose3D's evaluation code. GS: studio with green screen (TS1–2); noGS:
+studio without (TS3–4); outdoors: TS5–6.
+
+| Method | Venue | 2D input | GS ↑ | noGS ↑ | Outdoors ↑ | PCK ↑ | AUC ↑ | MPJPE ↓ |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SimpleBaseline | | true | 49.8 | 42.5 | 31.2 | 42.5 | 17.0 | – |
+| GraFormer | | true | 80.1 | 77.9 | 74.1 | 79.0 | 43.8 | – |
+| GraphSH | | true | 81.5 | 81.7 | 75.2 | 80.1 | 45.8 | – |
+| PerturbPE | | true | 80.0 | 79.0 | 84.0 | 82.0 | – | – |
+| Zeng et al. | | true | – | – | 84.6 | 82.1 | 46.2 | – |
+| UGRN | | true | **86.2** | 84.7 | 81.9 | 84.1 | 53.7 | – |
+| ProPose | | true | 83.9 | 85.5 | 83.4 | 84.4 | 52.1 | – |
+| FMPose3D | CVPR'26 | true | 86.1 | 87.1 | 86.5 | 86.4 | **54.6** | – |
+| SAM 3D Body alone, matched framesˢ | | video | 97.3 | 97.7 | 98.0 | 97.5 | 59.9 | 60.6 |
+| **Kinesia** | | video | 84.7 | **92.5** | **94.9** | **90.0** | 51.8 | 72.6 |
+| *Kinesia, matched frames* | | video | *89.8* | *95.6* | *95.2* | *93.2* | *53.7* | *72.6* |
+
+The published rows are FMPose3D's Table 2; all are trained on Human3.6M and
+lift the true 2D joints, which never miss a frame. Kinesia counts a frame
+where it finds nobody within 40 px of the true 2D joints as every joint
+wrong (3.5% of frames); "matched frames" leaves them out.
+ˢ Kinesia's own SAM 3D Body pass, on the frames it analyses and finds the
+person (85.8% of frames: TS5–6 are filmed at 50 fps and analysed at 25);
+not ranked, as it is a part of Kinesia scored on fewer frames.
+
 </details>
 
 <details>
@@ -391,6 +434,18 @@ Counting people the labels omit as errors, Kinesia scores 28, 80.3, 90.7 and 80.
   people only, as in the published tables. Tracking: py-motmetrics and
   TrackEval, boxes around each projected mesh clipped to the picture, IoU
   0.5, unlabelled tracks left out as on MuPoTS-3D.
+- **MPI-INF-3DHP**: the test set's six sequences made into videos at their
+  frame rates (TS1–4 at 25 fps, the studio rate of the dataset's
+  `mpii_get_sequence_info.m`; TS5–6 at 50 fps, the test videos [Einfalt et
+  al.](https://arxiv.org/abs/2210.06110), Sec. 4.1, find at 50 Hz). Tracking
+  3,000 frames needs about 45 GB, more than the 40 GB GPU used, so each
+  studio sequence is analysed as four consecutive videos of at most 1,600
+  frames.
+  Measures as FMPose3D's `3dhp_test/lib/eval_cal.py` and
+  `lib/dataset_3dhp.py` (commit cdf9159); on each valid frame the person
+  whose projected joints lie within 40 px of at least half the true ones is
+  scored. Checked: the true joints given as a prediction score PCK 100, AUC
+  96.8 (the 0 mm threshold counts nothing) and MPJPE 0.
 - **FMPose3D** ([arXiv:2602.05755](https://arxiv.org/abs/2602.05755),
   [code](https://github.com/AdaptiveMotorControlLab/FMPose3D), commit
   cdf9159; DeepLabCut's `fmpose3d_humans`): its human pipeline, run for
@@ -411,7 +466,8 @@ Counting people the labels omit as errors, Kinesia scores 28, 80.3, 90.7 and 80.
 - **SAM-Body4D** ([code](https://github.com/gaomingqi/sam-body4d), commit
   21af102): automatic mode, every frame, NVIDIA H100 (80 GB) GPUs, occlusion
   refiner off (it multiplies memory and time), SAM 3.1 in place of SAM 3, same boxes.
-- **Published numbers**: [InterMesh](https://arxiv.org/abs/2605.04554) Tables
+- **Published numbers**: [FMPose3D](https://arxiv.org/abs/2602.05755) Table 2
+  (also the other MPI-INF-3DHP lifters); [InterMesh](https://arxiv.org/abs/2605.04554) Tables
   I and II; [DETRAM](https://arxiv.org/abs/2607.09089) Table 1b (also
   CoMotion) and Sec. 4.4; [MA-HMR](https://arxiv.org/abs/2511.13282) Table 2;
   [DGG-HMR](https://openreview.net/forum?id=mJr1VDMOf2) Table 1;
@@ -466,6 +522,7 @@ Counting people the labels omit as errors, Kinesia scores 28, 80.3, 90.7 and 80.
   python scripts/benchmark_multihmr2.py score panoptic <panoptic_annot> <panoptic raw> <npz>... --json <multihmr2-panoptic.json>
   python scripts/benchmark_panoptic.py <panoptic_annot> <panoptic raw> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <run id>... --check-bev <cmu_panoptic_predictions.npz> --json <panoptic.json>
   python scripts/benchmark_trackid3x3.py <TrackID3x3 repo> <run id>... [--no-merge | --learn-margin] --json <trackid3x3.json>
+  python scripts/benchmark_3dhp.py <mpi_inf_3dhp_test_set> <mhr2smpl_mapping.npz> <J_regressor_h36m.npy> <run id>... --json <3dhp.json>
   python scripts/benchmark_bedlam.py <20221018_3-8_250_batch01hand_6fps.npz> <SMPL-X models> <mhr2smplx_mapping.npz> <SMPLX_to_J14.npy> <run id>... --json <bedlam.json>
   python scripts/plot_benchmark.py <kinesia-all.json> <sambody4d-all.json> <kinesia-analysed.json> <sambody4d-analysed.json> <panoptic.json> <trackid3x3.json> <bedlam.json> <fmpose3d-mupots.json> <fmpose3d-panoptic.json> <multihmr2-mupots.json> <multihmr2-panoptic.json>
   ```
@@ -600,8 +657,9 @@ video for four people.
 - **Joint angles carry the body model's bias**: standing straight reads about
   15° of knee flexion. Compare over time or between people.
 - **Identity uses appearance only**; shirt numbers are not read.
-- **Not evaluated**: RICH; 3DPW, EgoHumans and Harmony4D are in SAM 3D Body's
-  training data.
+- **Not evaluated**: RICH; Human3.6M (its download needs an account, and
+  registration was not open to us); 3DPW, EgoHumans and Harmony4D are in SAM
+  3D Body's training data.
 - Research tool; not a medical device, not validated against marker-based
   motion capture.
 
