@@ -21,8 +21,6 @@ occlusions. A masklet that loses its person under another one is closed after
 ``PATIENCE`` frames, or follows the wrong person for a moment; the scene build
 cuts masklets where they change person and joins the pieces of each person by
 appearance (``scene/identity.py``), which is where identity is settled.
-
-Ported from the open roster used for fish (80-100 animals per frame).
 """
 
 from __future__ import annotations

@@ -40,8 +40,9 @@ interval), IDF1 99.9 and HOTA 82.3 on MuPoTS-3D tracking (99.2 and 80.7),
 MPJPE 94.9 and 74.3 mm on CMU Panoptic under its two published scoring codes
 (123.1 and 98.3 mm, Multi-HMR 2), and 13 identity switches on BEDLAM (37). Methods trained
 on the test domain do better on BEDLAM pose (MPJPE 48.7 against 64.9 mm) and
-TrackID3x3 (TI-HOTA 85.5 against 72.0), and two methods place people more
-accurately in absolute terms (MuPoTS-3D MRPE 252 against 342 mm). On
+TrackID3x3 (TI-HOTA 85.5 against 72.0), and Kinesia is behind in absolute
+placement on MuPoTS-3D (MRPE 342 mm against 252, third of 8; 3DPCK_abs 5.5
+against 50.9, fifth of 6). On
 MPI-INF-3DHP, from the video alone, Kinesia reaches PCK 92.5 (86.4, FMPose3D
 given the true 2D joints) but AUC 53.3 (54.6): its scene stage, made for
 people standing on a floor, turns seated bodies away from SAM 3D Body's own,
@@ -125,7 +126,7 @@ MoGe-2 ([arXiv:2507.02546](https://arxiv.org/abs/2507.02546), Table A.1).
 
 | Benchmark | Measure | Kinesia, AnyCalib (default) | Kinesia, MoGe-2 | Kinesia, camera's focal length | Best other method | Rank |
 | --- | --- | ---: | ---: | ---: | --- | :---: |
-| **MuPoTS-3D**<br><sub>20 sequences, 2–3 annotated people</sub> | 3DPCK, all annotated people (%) ↑ | **93.3** | 93.4 | 93.4 | 92.9 SAM-Body4D†; 89.9 InterMesh | **1 / 20** |
+| **MuPoTS-3D**<br><sub>20 sequences, 2–3 annotated people</sub> | 3DPCK, all annotated people (%) ↑ | **93.3** | 93.4 | 93.4 | 92.9 SAM-Body4D†; 89.9 InterMesh | **1 / 21** |
 | | 3DPCK, matched people (%) ↑ | 93.4 | 93.6 | 93.6 | 95.5 NLF-L* | 3 / 19 |
 | | MPJPE (mm) ↓ | **94.1** | 94.0 | 94.0 | 94.3 SAM-Body4D† | **1 / 4** |
 | | PCOD, depth order (%) ↑ | **99.6** | 99.6 | 99.6 | 99.3 SAM-Body4D†; 98.8 Multi-HMR 2† | **1 / 8** |
@@ -189,8 +190,10 @@ MPI-INF-3DHP: the other methods are the lifters of FMPose3D's Table 2, trained o
   score PCK 46.5 (SAM 3D Body alone: 87.2) and MPJPE 138 mm (93), with
   PA-MPJPE close to SAM 3D Body's (61 against 57 mm): the body's shape is
   kept, its orientation is lost. People lying on the floor score PCK 84.5
-  (95.9). Standing and moving people score as SAM 3D Body does (sports: PCK
-  98.5 against 99.0).
+  (95.9). Standing and moving people are close in PCK (sports: 98.5 against
+  99.0), but sitting does not explain all of the gap: MPJPE is higher than SAM
+  3D Body's on all six sequences, by 4 to 20 mm (TS5–6 compare different
+  frame sets).
 - **TrackID3x3** (72.0 against 85.5). Every player keeps the right label (249
   of 252 first-frame matches); the loss is position. Kinesia's box is the
   person's mask, whose bottom sits about 3 px above the annotated box, some
@@ -209,11 +212,11 @@ within 150 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
 | Moon et al. | ICCV'19 | 81.8 | 82.5 | – | – | 31.8 | – | – | 92.6 |
 | CRMH | CVPR'20 | 69.1 | 72.2 | – | – | – | – | – | – |
 | SMAP | ECCV'20 | 73.5 | 80.5 | – | – | 38.7 | – | – | 97.0 |
-| Veges & Lorincz | ICONIP'20 | 85.3ᶠ | – | 103ᶠ | – | – | 252ᶠ | 221ᶠ | – |
+| Veges & Lorincz | ICONIP'20 | 85.3ᶠ | – | 103ᶠ | – | – | **252**ᶠ | 221ᶠ | – |
 | ROMP | ICCV'21 | 69.9 | 72.2 | – | – | – | 1688 | – | 91.2 |
 | 3DCrowdNet | CVPR'22 | 72.7 | 73.3 | – | – | – | – | – | – |
 | BEV | CVPR'22 | 70.2 | 75.2 | – | – | – | 1884 | – | 91.3 |
-| Luvizon et al. | CGF'23 | – | – | – | – | – | **266** | – | – |
+| Luvizon et al. | CGF'23 | 78.9 | – | – | – | – | 266 | – | – |
 | POTR-3D | ICCV'23 | 83.7 | – | – | – | **50.9**ᵃ | – | – | – |
 | Multi-HMR | ECCV'24 | 85.0 | 89.3 | – | – | – | 1125ᵇ | – | 95.1ᵇ |
 | NLF-L | NeurIPS'24 | – | **95.5** | 54.9ʰ | – | – | – | – | – |
@@ -224,7 +227,7 @@ within 150 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
 | InterMesh | arXiv'26 | 89.9 | 90.3 | – | – | – | – | – | – |
 | FMPose3D, run hereᵖ | CVPR'26 | 56.7 | 61.3 | 193.5 | 133.4 | – | – | – | – |
 | Multi-HMR 2, run hereᵛ | arXiv'26 | 87.9 | 90.0 | 106.5 | 71.7 | 9.1 | 346 | 247 | 98.8 |
-| SAM-Body4D, run here | arXiv'25 | 92.9 | 93.8 | 94.3 | **63.3** | 5.0 | 384 | 212 | 99.3 |
+| SAM-Body4D, run here | arXiv'25 | 92.9 | 93.8 | 94.3 | **63.3** | 5.0 | 383 | 210 | 99.3 |
 | **Kinesia** | | **93.3** | 93.4 | **94.1** | 63.7 | 5.5 | 342 | **193** | **99.6** |
 | *Kinesia, MoGe-2 focal length*ᵍ | | *93.4* | *93.6* | *94.0* | *63.7* | *7.8* | *405* | *213* | *99.6* |
 | *Kinesia, camera's focal length*ʲ | | *93.4* | *93.6* | *94.0* | *63.7* | *22.1* | *249* | *189* | *99.6* |
@@ -258,8 +261,8 @@ Published HOTA is measured on each system's own boxes; the rows run here on
 boxes around the projected joints. Counting unannotated bystanders as errors,
 Kinesia scores 0, 43.8, 78.0 and 66.3.
 
-**Table 4. MuPoTS-3D, motion** (30 fps). No paper publishes these measures on
-MuPoTS-3D.
+**Table 4. MuPoTS-3D, motion** (30 fps). No published value on MuPoTS-3D is
+comparable (see Protocol).
 
 | Measure ↓ | Multi-HMR 2, run here | SAM-Body4D, run here | **Kinesia** |
 | --- | ---: | ---: | ---: |
@@ -504,8 +507,8 @@ not ranked, as it is a part of Kinesia scored on fewer frames.
 - **Reproduce.** The scores are in `docs/benchmark/`, per sequence or clip;
   each script's header lists the data and packages it needs. The files also
   hold a `sam3d` row, SAM 3D Body on each analysed frame, which this section
-  does not use. `kinesia-first-people` and `kinesia-calibrated-*` are the
-  first command on runs created with `--first-people` and with `--focal` set
+  does not use. `kinesia-calibrated-*` is the
+  first command on runs created with `--focal` set
   to the values of `mupots-focal.json` (least-squares pinhole fit to each
   sequence's 2D and 3D annotations). The `*-moge2` files are the same
   commands on runs created with `--focal-model moge-2`. `panoptic-calibrated` and

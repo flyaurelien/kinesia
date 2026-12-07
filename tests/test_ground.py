@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from kinesia.scene.ground import Plane, WorldFrame, depth_scales, find_floor, fit_plane, lowest_point, smooth_scales
+from kinesia.scene.ground import Plane, WorldFrame, find_floor, fit_plane, floor_factors, lowest_point, smooth_scales
 from kinesia.scene.keypoints import FEET, LEFT_HIP, LEFT_SHOULDER, NECK, RIGHT_HIP
 
 
@@ -24,7 +24,7 @@ class GroundTest(unittest.TestCase):
         plane = Plane(np.array([0.0, -1.0, 0.0]), 1.5)
         # a foot seen along a ray, reconstructed 20% too close
         true_foot = np.array([1.0, 1.5, 10.0])
-        k = depth_scales((true_foot / 1.2)[None], plane)[0]
+        k = floor_factors((true_foot / 1.2)[None], plane)[0][0]
         self.assertAlmostEqual(k, 1.2, places=6)
 
     def test_smoothed_scales_ignore_a_short_jump(self):

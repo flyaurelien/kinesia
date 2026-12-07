@@ -105,14 +105,3 @@ def outline(mask: np.ndarray, tolerance: float = 1.5, max_points: int = 96) -> l
         if len(simplified) >= 3:
             polygons.append(simplified.reshape(-1).astype(int).tolist())
     return polygons
-
-
-def touches_border(box: tuple[float, float, float, float], width: int, height: int, margin: int = 2) -> dict:
-    """Which image edges a box touches (a person cut by the frame)."""
-    x0, y0, x1, y1 = box
-    return {
-        "left": x0 <= margin,
-        "top": y0 <= margin,
-        "right": x1 >= width - margin,
-        "bottom": y1 >= height - margin,
-    }

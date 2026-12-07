@@ -169,53 +169,6 @@ def flights(height: np.ndarray, airborne: np.ndarray, rate: float) -> tuple[np.n
     return jumping, falling
 
 
-def solve(self) -> np.ndarray:
-        """Banded Cholesky factorisation and the two triangular solves."""
-        band, n, w = self.band, 3 * self.count, self.WIDTH
-        low = np.zeros_like(band)  # low[i, k] = L[i, i - k]
-        for i in range(n):
-            start = max(0, i - w)
-            for j in range(start, i + 1):
-                m = np.arange(start, j)
-                value = band[i, i - j] - low[i, i - m] @ low[j, j - m]
-                low[i, i - j] = np.sqrt(max(value, 1e-12)) if j == i else value / low[j, 0]
-        y = np.zeros(n)
-        for i in range(n):
-            m = np.arange(max(0, i - w), i)
-            y[i] = (self.rhs[i] - low[i, i - m] @ y[m]) / low[i, 0]
-        x = np.zeros(n)
-        for i in range(n - 1, -1, -1):
-            m = np.arange(i + 1, min(n, i + w + 1))
-            x[i] = (y[i] - low[m, m - i] @ x[m]) / low[i, 0]
-        return x.reshape(self.count, 3)
-
-
-def free_falls(height: np.ndarray, airborne: np.ndarray, rate: float) -> np.ndarray:
-    """The frames of ``airborne`` runs (no foot near the floor) that are true free falls.
-
-    ``height`` is the centre of mass from an unconstrained pass. A run counts
-    only if a parabola fitted to it curves at about -g; take-off and landing
-    may blur ``FLIGHT_TRIM`` frames at either end, so the longest trimmed run
-    that passes is kept. Feet that only look lifted (a pose or scale error
-    while the person still stands) leave a flat height and are not flights.
-    """
-    out = np.zeros(len(airborne), dtype=bool)
-    shortest = max(4, int(round(MIN_FLIGHT_SECONDS * rate)))
-    edges = np.flatnonzero(np.diff(np.r_[0, airborne.astype(np.int8), 0]))
-    for a, b in zip(edges[::2], edges[1::2]):
-        trims = sorted(((left, right) for left in range(FLIGHT_TRIM + 1) for right in range(FLIGHT_TRIM + 1)), key=sum)
-        for left, right in trims:
-            lo, hi = a + left, b - right
-            if hi - lo < shortest:
-                continue
-            t = np.arange(hi - lo) / rate
-            (_, _, curve), *_ = np.linalg.lstsq(np.column_stack([np.ones_like(t), t, 0.5 * t * t]), height[lo:hi], rcond=None)
-            if abs(curve + GRAVITY) <= FALL_TOLERANCE:
-                out[lo:hi] = True
-                break
-    return out
-
-
 def solve(
     estimates: np.ndarray,
     camera: np.ndarray,

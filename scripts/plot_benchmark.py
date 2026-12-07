@@ -32,7 +32,8 @@ import matplotlib.pyplot as plt
 # 3DCrowdNet Table 6; SMAP Table 2; Veges and Lorincz Table 1; POTR-3D
 # Table 1; SAT-HMR Table 2; MUG (IJCV 2026) Table 3; DGG-HMR (ICML 2026)
 # Table 1, 896 px; MA-HMR (CVPR 2026 Findings) Table 2, trained on
-# DTO-Humans; InterMesh (arXiv 2605.04554) Table I.
+# DTO-Humans; InterMesh (arXiv 2605.04554) Table I;
+# Luvizon et al. (arXiv 2301.05175) Table 1, universal ground truth.
 PUBLISHED_3DPCK = {
     "LCR-Net": 53.8,
     "Mehta et al.": 65.0,
@@ -42,6 +43,7 @@ PUBLISHED_3DPCK = {
     "3DCrowdNet": 72.7,
     "SMAP": 73.5,
     "MUG": 78.0,
+    "Luvizon et al.": 78.9,
     "Moon et al.": 81.8,
     "POTR-3D": 83.7,
     "Multi-HMR": 85.0,

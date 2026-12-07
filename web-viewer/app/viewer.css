@@ -118,7 +118,7 @@
 }
 
 /* A narrow stage (side by side, small windows) stacks the two toolbars. */
-@container (max-width: 480px) {
+@container (max-width: 640px) {
   .stage-toolbar.right {
     top: 56px;
     left: 12px;

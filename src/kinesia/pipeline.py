@@ -168,6 +168,7 @@ def parse_event(line: str) -> dict | None:
 
 
 def parse_events(log: str) -> list[dict]:
+    """Every event of a job's log, for a custom :class:`Runner` that reads it after the fact."""
     return [event for event in map(parse_event, log.splitlines()) if event is not None]
 
 

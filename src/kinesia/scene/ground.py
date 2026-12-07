@@ -180,11 +180,6 @@ def floor_factors(lowest_world: np.ndarray, plane: Plane) -> tuple[np.ndarray, n
     return np.clip(np.where(solved, k, 1.0), MIN_SCALE, MAX_SCALE), reachable
 
 
-def depth_scales(lowest_world: np.ndarray, plane: Plane) -> np.ndarray:
-    """Per person-frame factor ``k`` that puts the lowest foot on the floor."""
-    return floor_factors(lowest_world, plane)[0]
-
-
 def smooth_scales(k: np.ndarray, rate: float) -> np.ndarray:
     """Remove jumps and jitter from one person's depth factors (log domain)."""
     window = max(3, int(round(1.5 * rate)) | 1)

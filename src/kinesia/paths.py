@@ -49,10 +49,3 @@ def run_dir(run_id: str) -> Path:
     if not run_id or "/" in run_id or "\\" in run_id or run_id.startswith("."):
         raise ValueError(f"invalid run id: {run_id!r}")
     return runs_root() / run_id
-
-
-def mhr_model_path() -> Path:
-    """The Momentum Human Rig TorchScript model shipped with SAM 3D Body."""
-    return _configured(
-        "KINESIA_MHR_MODEL", models_root() / "sam-3d-body-dinov3" / "assets" / "mhr_model.pt"
-    )

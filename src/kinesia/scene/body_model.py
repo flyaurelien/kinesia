@@ -24,10 +24,7 @@ import numpy as np
 
 from . import quat
 
-NUM_JOINTS = 127
 NUM_VERTICES = 18439
-POSE_PARAMS = 136  # 3 translation x10, 3 root rotation, 130 body/hand angles
-SCALE_PARAMS = 68
 
 
 class BodyModel:

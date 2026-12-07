@@ -257,7 +257,9 @@ function Rig({ data, clock, selected, cameraMode, objects, bounds }: {
       const q = cam.rotation;
       perspective.position.copy(recordedPosition);
       perspective.quaternion.copy(WORLD_TO_THREE).multiply(new THREE.Quaternion(q[0], q[1], q[2], q[3])).multiply(CAMERA_AXES);
-      const fov = (2 * Math.atan(data.scene.height / 2 / cam.focal) * 180) / Math.PI;
+      // A panel narrower than the video widens the view rather than cropping people at the sides.
+      const tall = Math.max(data.scene.height, (data.scene.width * size.height) / size.width);
+      const fov = (2 * Math.atan(tall / 2 / cam.focal) * 180) / Math.PI;
       if (Math.abs(perspective.fov - fov) > 1e-3 || perspective.aspect !== size.width / size.height) {
         perspective.fov = fov;
         perspective.updateProjectionMatrix();
