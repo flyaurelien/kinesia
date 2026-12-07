@@ -42,10 +42,10 @@ MPJPE 94.9 and 74.3 mm on CMU Panoptic under its two published scoring codes
 on the test domain do better on BEDLAM pose (MPJPE 48.7 against 64.9 mm) and
 TrackID3x3 (TI-HOTA 85.5 against 72.0), and two methods place people more
 accurately in absolute terms (MuPoTS-3D MRPE 252 against 342 mm). On
-MPI-INF-3DHP, from the video alone, Kinesia reaches PCK 90.0 (86.4, FMPose3D
-given the true 2D joints) but AUC 51.8 (54.6): its scene stage, made for
-people standing on a floor, turns sitting and lying bodies away from SAM 3D
-Body's own, better pose.
+MPI-INF-3DHP, from the video alone, Kinesia reaches PCK 92.5 (86.4, FMPose3D
+given the true 2D joints) but AUC 53.3 (54.6): its scene stage, made for
+people standing on a floor, turns seated bodies away from SAM 3D Body's own,
+better pose.
 
 ## Contents
 
@@ -148,8 +148,8 @@ MoGe-2 ([arXiv:2507.02546](https://arxiv.org/abs/2507.02546), Table A.1).
 | | MPJPE (mm) ↓ | 64.9 | 66.6 | 64.4 | 48.7 DETRAM* | 3 / 6 |
 | | PA-MPJPE (mm) ↓ | 47.9 | 48.2 | 47.7 | 24.5 CoMotion* | 5 / 6 |
 | | PVE, vertices (mm) ↓ | 61.8 | 64.4 | 60.2 | 56.3 DETRAM* | 2 / 6 |
-| **MPI-INF-3DHP**<br><sub>6 sequences, 1 person, 2,875 scored frames</sub> | PCK (%) ↑ | **90.0** | – | – | 86.4 FMPose3D, true 2D | **1 / 9** |
-| | AUC (%) ↑ | 51.8 | – | – | 54.6 FMPose3D, true 2D | 4 / 8 |
+| **MPI-INF-3DHP**<br><sub>6 sequences, 1 person, 2,875 scored frames</sub> | PCK (%) ↑ | **92.5** | – | – | 86.4 FMPose3D, true 2D | **1 / 9** |
+| | AUC (%) ↑ | 53.3 | – | – | 54.6 FMPose3D, true 2D | 3 / 8 |
 
 <sub>
 MuPoTS-3D and BEDLAM tracking leave unannotated people out, as TRACE does; BEDLAM's labels omit people cut off at the picture's edges.
@@ -183,13 +183,14 @@ MPI-INF-3DHP: the other methods are the lifters of FMPose3D's Table 2, trained o
   offset gains 2 mm). Bodies come out 5% small whatever the focal length.
   AnyCalib reads the renders' focal length 22% off on average, yet the true
   one only lowers MPJPE to 64.4 mm.
-- **People sitting or lying** (MPI-INF-3DHP AUC 51.8 against 54.6; MPJPE
-  72.6 mm, against 60.6 for SAM 3D Body's own estimate on the frames it analyses).
-  The scene stage assumes people stand on the floor. On TS2, sitting people
-  score PCK 46.5 (SAM 3D Body alone: 87.2) and people on the floor MPJPE 129
-  mm (63), with PA-MPJPE close to SAM 3D Body's (61 and 56 against 57 and
-  50 mm): the body's shape is kept, its orientation is lost. Standing and
-  moving people score as SAM 3D Body does (sports: PCK 98.5 against 99.0).
+- **People sitting** (MPI-INF-3DHP AUC 53.3 against 54.6; MPJPE 71.3 mm,
+  against 60.6 for SAM 3D Body's own estimate on the frames it analyses).
+  The scene stage assumes people stand on the floor. On TS2, seated people
+  score PCK 46.5 (SAM 3D Body alone: 87.2) and MPJPE 138 mm (93), with
+  PA-MPJPE close to SAM 3D Body's (61 against 57 mm): the body's shape is
+  kept, its orientation is lost. People lying on the floor score PCK 84.5
+  (95.9). Standing and moving people score as SAM 3D Body does (sports: PCK
+  98.5 against 99.0).
 - **TrackID3x3** (72.0 against 85.5). Every player keeps the right label (249
   of 252 first-frame matches); the loss is position. Kinesia's box is the
   person's mask, whose bottom sits about 3 px above the annotated box, some
@@ -368,17 +369,17 @@ studio without (TS3–4); outdoors: TS5–6.
 | GraphSH | | true | 81.5 | 81.7 | 75.2 | 80.1 | 45.8 | – |
 | PerturbPE | | true | 80.0 | 79.0 | 84.0 | 82.0 | – | – |
 | Zeng et al. | | true | – | – | 84.6 | 82.1 | 46.2 | – |
-| UGRN | | true | **86.2** | 84.7 | 81.9 | 84.1 | 53.7 | – |
+| UGRN | | true | 86.2 | 84.7 | 81.9 | 84.1 | 53.7 | – |
 | ProPose | | true | 83.9 | 85.5 | 83.4 | 84.4 | 52.1 | – |
 | FMPose3D | CVPR'26 | true | 86.1 | 87.1 | 86.5 | 86.4 | **54.6** | – |
 | SAM 3D Body alone, matched framesˢ | | video | 97.3 | 97.7 | 98.0 | 97.5 | 59.9 | 60.6 |
-| **Kinesia** | | video | 84.7 | **92.5** | **94.9** | **90.0** | 51.8 | 72.6 |
-| *Kinesia, matched frames* | | video | *89.8* | *95.6* | *95.2* | *93.2* | *53.7* | *72.6* |
+| **Kinesia** | | video | **90.9** | **92.5** | **95.1** | **92.5** | 53.3 | 71.3 |
+| *Kinesia, matched frames* | | video | *91.5* | *95.6* | *95.4* | *93.9* | *54.1* | *71.3* |
 
 The published rows are FMPose3D's Table 2; all are trained on Human3.6M and
 lift the true 2D joints, which never miss a frame. Kinesia counts a frame
 where it finds nobody within 40 px of the true 2D joints as every joint
-wrong (3.5% of frames); "matched frames" leaves them out.
+wrong (1.5% of frames); "matched frames" leaves them out.
 ˢ Kinesia's own SAM 3D Body pass, on the frames it analyses and finds the
 person (85.8% of frames: TS5–6 are filmed at 50 fps and analysed at 25);
 not ranked, as it is a part of Kinesia scored on fewer frames.

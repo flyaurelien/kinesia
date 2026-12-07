@@ -26,10 +26,13 @@ from . import export, filters, quat
 from .body_model import BodyModel
 from .ground import (
     Plane,
+    UPRIGHT,
     WorldFrame,
     find_floor,
     floor_factors,
     lowest_foot,
+    lowest_gathering,
+    lowest_point,
     smooth_scales,
 )
 from .identity import Observations, identify
@@ -48,6 +51,8 @@ SPRINT_HEIGHTS = 7.0  # the same across the picture, in person heights per secon
 OFF_FLOOR_SHARE = 0.3  # pieces whose feet miss the floor this often are not on it
 OFF_FLOOR_SEEN = 3  # ...judged on at least this many frames with the feet in the picture
 MIN_FLOOR_FEET = 20  # person-frames with their feet in the picture needed to measure the floor
+MAX_TILT = np.deg2rad(45.0)  # a floor this far from square to upright people is not the floor
+MIN_HEIGHT = 0.12  # metres: a floor nearer the camera than this holds the camera, it is not under it
 # A painted or printed figure never moves. Measured on murals, the 2D joints
 # stay within 0.5-1.8% of the figure's height for the whole clip and its
 # pixels within 0.7-3.3 grey levels of their median. A bystander standing still
@@ -328,21 +333,52 @@ def _keep_on_floor(rows: dict, piece: np.ndarray, depth: np.ndarray, reachable: 
     return keep
 
 
-def _floor(points_rc: np.ndarray, cut: np.ndarray) -> tuple[Plane, bool]:
-    """The floor, and whether it was measured on feet in the picture.
+def _floor(points_rc: np.ndarray, cut: np.ndarray) -> tuple[Plane, bool, bool]:
+    """The floor, whether it was measured on feet in the picture, and whether
+    it was set under people lying rather than fitted to their feet.
 
     When the picture cuts off almost everyone's feet (a camera framing people
     from the waist or the knees up), the floor is fitted to the feet SAM 3D
     Body guesses instead: it still gives the scene its "up" and its ground,
     but it cannot tell anyone's distance, so people keep their own, and it
     holds nobody's feet.
+
+    Someone alone who lies or sits on the floor most of the clip has no feet
+    to fit: their raised feet, whose depth errs along the camera rays, fit a
+    wall or a slope through the camera. A plane that far from square to
+    upright trunks, or that runs through the camera, is not the floor; the
+    floor is then square to upright trunks, under the lowest resting points.
     """
     trunk = points_rc[:, NECK] - 0.5 * (points_rc[:, LEFT_HIP] + points_rc[:, RIGHT_HIP])
-    up = np.median(trunk / np.linalg.norm(trunk, axis=1, keepdims=True).clip(1e-9), axis=0)
+    trunk = trunk / np.linalg.norm(trunk, axis=1, keepdims=True).clip(1e-9)
+    up = np.median(trunk, axis=0)
     up = up / np.linalg.norm(up)
-    if np.count_nonzero(~cut) >= MIN_FLOOR_FEET:
-        return find_floor(points_rc[~cut], up=up), True
-    return find_floor(points_rc, up=up), False
+    measured = np.count_nonzero(~cut) >= MIN_FLOOR_FEET
+    points = points_rc[~cut] if measured else points_rc
+    plane = find_floor(points, up=up)
+    upright = _upright(trunk)
+    if plane.normal @ upright >= np.cos(MAX_TILT) and plane.offset >= MIN_HEIGHT:
+        return plane, measured, False
+    lowest = lowest_point(points, -upright)
+    below = -(lowest @ upright)
+    return Plane(upright, max(lowest_gathering(below, np.linalg.norm(lowest, axis=1)), 0.0)), measured, True
+
+
+def _upright(trunk: np.ndarray) -> np.ndarray:
+    """The direction upright trunks (unit vectors) point: the scene's "up".
+
+    Someone lying holds their trunk level, so only upright trunks count:
+    judged first against the picture's own up, cameras being close to level,
+    then against the direction found. With no upright trunk, the picture's up.
+    """
+    up = np.array([0.0, -1.0, 0.0])  # image up in camera coordinates
+    for _ in range(3):
+        upright = trunk @ up > np.cos(UPRIGHT)
+        if not upright.any():
+            break
+        up = np.median(trunk[upright], axis=0)
+        up = up / np.linalg.norm(up)
+    return up
 
 
 def _positions(rows: dict, points_rc: np.ndarray, depth: np.ndarray, world: WorldFrame, rate: float, piece: np.ndarray) -> np.ndarray:
@@ -425,10 +461,10 @@ def build_scene(folder: Path, body_dir: Path | None = None, log=print) -> dict:
     rows = {key: value[~picture] for key, value in rows.items()}
     points_rc = rows["kp3d"].astype(np.float64) + rows["cam_t"].astype(np.float64)[:, None, :]
     cut = rows["box"][:, 3] >= tracks.height - 2  # feet below the picture: their position is a guess
-    plane, measured = _floor(points_rc, cut)
+    plane, measured, lying = _floor(points_rc, cut)
     if not measured:
         log("feet out of the picture: the floor is guessed, people keep their own distance and their feet are not held on it")
-    lowest = lowest_foot(points_rc, -plane.normal)
+    lowest = (lowest_point if lying else lowest_foot)(points_rc, -plane.normal)
     depth, reachable = floor_factors(lowest, plane)
     if not fixed_camera or not measured:  # no floor to measure: keep SAM 3D Body's own distance and size
         depth, reachable = np.ones_like(depth), np.ones_like(reachable)

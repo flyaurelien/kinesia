@@ -4,8 +4,8 @@ import unittest
 
 import numpy as np
 
-from kinesia.scene.ground import Plane, WorldFrame, depth_scales, find_floor, fit_plane, smooth_scales
-from kinesia.scene.keypoints import FEET
+from kinesia.scene.ground import Plane, WorldFrame, depth_scales, find_floor, fit_plane, lowest_point, smooth_scales
+from kinesia.scene.keypoints import FEET, LEFT_HIP, LEFT_SHOULDER, NECK, RIGHT_HIP
 
 
 class GroundTest(unittest.TestCase):
@@ -46,6 +46,17 @@ class GroundTest(unittest.TestCase):
         plane = find_floor(points, up=up)
         self.assertGreater(plane.normal @ up, 0.999)
         self.assertAlmostEqual(plane.offset, 1.5, delta=0.05)
+
+    def test_the_trunk_rests_on_the_floor_only_for_someone_lying(self):
+        down = np.array([0.0, 1.0, 0.0])
+        body = np.zeros((2, 70, 3))
+        body[:, list(FEET)] = [0.0, 1.0, 3.0]  # feet 1 m below the camera
+        body[0, NECK], body[0, [LEFT_HIP, RIGHT_HIP]] = [0.0, 0.0, 3.0], [0.0, 0.5, 3.0]  # upright
+        body[0, LEFT_SHOULDER] = [0.0, 1.2, 3.0]  # an estimate below the feet does not count
+        body[1, NECK], body[1, [LEFT_HIP, RIGHT_HIP]] = [0.5, 1.4, 3.0], [0.0, 1.4, 3.0]  # lying, legs raised
+        low = lowest_point(body, down)
+        np.testing.assert_allclose(low[0], [0.0, 1.0, 3.0])
+        self.assertAlmostEqual(low[1, 1], 1.4)
 
     def test_world_frame_is_z_up_with_the_floor_at_zero(self):
         plane = Plane(np.array([0.0, -1.0, 0.0]), 1.5)

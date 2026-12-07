@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 
 from kinesia.scene import build
-from kinesia.scene.keypoints import LEFT_HIP, NECK, RIGHT_HIP
+from kinesia.scene.keypoints import FEET, LEFT_HIP, LEFT_SHOULDER, NECK, RIGHT_HIP, RIGHT_SHOULDER
 
 RATE = 25.0
 FOCAL, CX, CY = 1500.0, 960.0, 540.0
@@ -222,7 +222,7 @@ class FloorFitTest(unittest.TestCase):
         points = self.standing(200, np.random.default_rng(0))
         cut = np.zeros(200, dtype=bool)
         cut[:150] = True
-        plane, measured = build._floor(points, cut)
+        plane, measured, _ = build._floor(points, cut)
         self.assertTrue(measured)
         self.assertAlmostEqual(plane.offset, 1.5, delta=0.05)
 
@@ -230,9 +230,40 @@ class FloorFitTest(unittest.TestCase):
         points = self.standing(200, np.random.default_rng(1))
         cut = np.ones(200, dtype=bool)
         cut[:2] = False  # too few feet in the picture to measure anything
-        plane, measured = build._floor(points, cut)
+        plane, measured, _ = build._floor(points, cut)
         self.assertFalse(measured)
         self.assertAlmostEqual(plane.offset, 1.5, delta=0.05)
+
+    def test_someone_lying_at_one_spot_gives_the_floor_not_a_wall(self):
+        # One person, 2.5 m from a camera pitched 12 degrees down, 1.2 m above
+        # the floor: lying across the picture, raising their legs, three
+        # frames out of four; standing at the same spot otherwise. Their depth
+        # errs by up to 30% along the camera rays, so their lowest points also
+        # fit a plane through the camera that holds the rays.
+        rng = np.random.default_rng(2)
+        n = 400
+        lying = np.arange(n) % 4 != 0
+        points = np.zeros((n, 70, 3))
+        spot = np.array([0.1, 1.2, 2.5])  # on the floor, camera y pointing down
+        raise_legs = rng.uniform(0.0, np.deg2rad(80), n)
+        for t in range(n):
+            if lying[t]:  # body along x, back on the floor, legs raised towards -y
+                back = spot + [0.0, -0.05, 0.0]
+                points[t, [LEFT_HIP, RIGHT_HIP]] = back + [0.0, 0.0, -0.1], back + [0.0, 0.0, 0.1]
+                points[t, [LEFT_SHOULDER, RIGHT_SHOULDER, NECK]] = back + [-0.5, 0.0, 0.0]
+                points[t, list(FEET)] = back + 0.9 * np.array([np.cos(raise_legs[t]), -np.sin(raise_legs[t]), 0.0])
+            else:
+                points[t, list(FEET)] = spot
+                points[t, [LEFT_HIP, RIGHT_HIP]] = spot + [0.0, -0.9, 0.0]
+                points[t, NECK] = spot + [0.0, -1.45, 0.0]
+        points *= rng.uniform(0.7, 1.3, n)[:, None, None]  # depth error along the rays
+        pitch = np.deg2rad(12)
+        turn = np.array([[1, 0, 0], [0, np.cos(pitch), -np.sin(pitch)], [0, np.sin(pitch), np.cos(pitch)]])
+        points = points @ turn.T
+        plane, measured, _ = build._floor(points, np.zeros(n, dtype=bool))
+        self.assertTrue(measured)
+        self.assertGreater(plane.normal @ (turn @ [0.0, -1.0, 0.0]), np.cos(np.deg2rad(10)))
+        self.assertAlmostEqual(plane.offset, 1.2, delta=0.4)  # under the lowest points, whose depth errs
 
 
 if __name__ == "__main__":

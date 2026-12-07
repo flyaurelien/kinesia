@@ -21,9 +21,14 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import filters
-from .keypoints import FEET
+from .keypoints import FEET, LEFT_HIP, LEFT_SHOULDER, NECK, RIGHT_HIP, RIGHT_SHOULDER
 
 MIN_SCALE, MAX_SCALE = 0.6, 1.7
+# What rests on the floor: the feet, or the trunk of someone lying. Not the
+# hands: when people bend, their estimate can dip below the feet.
+RESTING = (*FEET, LEFT_HIP, RIGHT_HIP, LEFT_SHOULDER, RIGHT_SHOULDER)
+UPRIGHT = np.deg2rad(45.0)  # a trunk this close to "up" belongs to someone standing or sitting
+TOLERANCE = 0.12  # metres: how far from the floor a foot nearby may be found (fit_plane's threshold)
 MIN_SPREAD = 0.25  # metres (std) the feet must cover across their main direction for the floor's tilt to be measured
 
 
@@ -88,6 +93,22 @@ def lowest_foot(points_cam: np.ndarray, down: np.ndarray) -> np.ndarray:
     return feet[np.arange(len(feet)), pick]
 
 
+def lowest_point(points_cam: np.ndarray, down: np.ndarray) -> np.ndarray:
+    """The lowest resting keypoint of each person-frame along ``down``: (N, 70, 3) -> (N, 3).
+
+    For someone upright (standing, or seated on a chair) that is a foot. For
+    someone whose trunk lies level it is whatever is lowest of the feet, hips
+    and shoulders: lying with raised legs, the feet are not on the floor.
+    """
+    trunk = points_cam[:, NECK] - 0.5 * (points_cam[:, LEFT_HIP] + points_cam[:, RIGHT_HIP])
+    upright = -(trunk @ down) > np.cos(UPRIGHT) * np.linalg.norm(trunk, axis=1)
+    out = np.empty((len(points_cam), 3))
+    for keys, rows in ((FEET, upright), (RESTING, ~upright)):
+        body = points_cam[rows][:, keys, :]
+        out[rows] = body[np.arange(len(body)), np.argmax(body @ down, axis=1)]
+    return out
+
+
 def find_floor(points_world: np.ndarray, sample: int = 20000, seed: int = 0, up: np.ndarray | None = None) -> Plane:
     """Fit the floor to foot keypoints (N, 70, 3), given in rotation-compensated camera coordinates.
 
@@ -121,6 +142,27 @@ def find_floor(points_world: np.ndarray, sample: int = 20000, seed: int = 0, up:
                 normal, offset = -normal, -offset
             plane = Plane(normal, offset)
     return plane
+
+
+def lowest_gathering(below: np.ndarray, distance: np.ndarray, iterations: int = 50) -> float:
+    """Where the lowest points gather, ``below`` the camera along "up" (metres).
+
+    Starts among the lowest tenth (raised feet do not count) and moves to the
+    middle of the points around it, within the floor's tolerance (mean
+    shift): the floor runs through the feet on it, not under all of them,
+    whose depth errs as much up as down.
+    """
+    tolerance = TOLERANCE * np.clip(distance / NEAR, 1.0, FAR_FACTOR)
+    centre = float(np.percentile(below, 90))
+    for _ in range(iterations):
+        near = np.abs(below - centre) < tolerance
+        if not near.any():
+            break
+        moved = float(np.mean(below[near]))
+        if abs(moved - centre) < 1e-4:
+            break
+        centre = moved
+    return centre
 
 
 def floor_factors(lowest_world: np.ndarray, plane: Plane) -> tuple[np.ndarray, np.ndarray]:
