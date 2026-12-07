@@ -1,6 +1,6 @@
 ---
-name: kinesia
-description: Set up Kinesia on this computer from a fresh clone and open the web app, so the person only has to drop a video. Use when someone opens this repository for the first time, asks to install, set up, start or run Kinesia, or wants to analyse a video with it.
+name: kinesia-setup
+description: Set up Kinesia on this computer from a fresh clone and open the web app. Use when someone opens this repository for the first time or asks to install, set up or start Kinesia. To analyse a given video, use kinesia-analyze.
 ---
 
 # Set up and start Kinesia
@@ -75,7 +75,8 @@ Run `uv run kinesia app` in the background (it stays running) and wait until
 it answers on http://127.0.0.1:4001. Open that address for the person, or
 give it to them.
 
-Then tell them, in their language:
+Then tell them, in their language, that `/kinesia-analyze <path to a video>`
+analyses a video and adds it to the app, or that they can do it in the app:
 
 - click **New analysis**, then drop a video on the box (or click it to
   choose one): a fixed camera (tripod or stand), MP4, MOV, M4V, AVI, MKV or
@@ -87,16 +88,6 @@ Then tell them, in their language:
 Without an NVIDIA GPU the dialog says analyses cannot run here: the app still
 opens analyses made on another computer (copy their `output/<run-id>/`
 folder).
-
-## 7. Command line, if they prefer
-
-```bash
-uv run kinesia new <video> [--name NAME] [--first-people] [--moving-camera]
-uv run kinesia process <run-id>
-uv run kinesia list
-```
-
-Options are explained in the README's "Installation and use" section.
 
 ## Rules
 

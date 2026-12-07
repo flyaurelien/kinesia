@@ -576,9 +576,13 @@ uv run kinesia app      # http://127.0.0.1:4001
 ```
 
 With [Claude Code](https://code.claude.com/docs/en/overview), open the
-cloned folder and type `/kinesia`: it checks what the computer can run,
-installs it, starts the app and tells you where to drop your video. You
-still accept the model licenses and sign in to Hugging Face yourself.
+cloned folder and use its two skills:
+
+- `/kinesia-setup` checks what the computer can run, installs it and starts
+  the app. You still accept the model licenses and sign in to Hugging Face
+  yourself.
+- `/kinesia-analyze <path to a video>` analyses that video and adds it to the
+  app, where you follow its progress and open it in 3D.
 
 | Machine | View analyses, build 3D scenes | Analyse a new video |
 | --- | :---: | :---: |
