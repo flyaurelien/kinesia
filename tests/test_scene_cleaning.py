@@ -132,6 +132,18 @@ class FloorTest(unittest.TestCase):
         self.assertFalse(keep[n:].any())
         np.testing.assert_allclose(depth[5:8], np.linspace(0.9, 1.1, n)[5:8], atol=1e-9)
 
+    def test_nobody_is_left_out_when_nobody_reaches_the_floor(self):
+        n = 40
+        rows = {"frame": np.arange(n)}
+        piece = np.zeros(n, dtype=int)
+        depth = np.full(n, 1.7)
+        reachable = np.zeros(n, dtype=bool)
+        reachable[:5] = True  # alone, sitting most of the clip
+        depth[:5] = 1.0
+        cut = np.zeros(n, dtype=bool)
+        self.assertTrue(build._keep_on_floor(rows, piece, depth, reachable, cut).all())
+        np.testing.assert_allclose(depth, 1.0)  # unreachable frames take the reachable ones' factor
+
     def test_one_glimpse_of_feet_at_the_edge_does_not_put_someone_off_the_floor(self):
         n = 16
         rows = {"frame": np.arange(n)}

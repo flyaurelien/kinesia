@@ -299,15 +299,25 @@ def _keep_on_floor(rows: dict, piece: np.ndarray, depth: np.ndarray, reachable: 
     surface and is left out, once its feet were seen a few times: a single
     glimpse of feet at the picture's edge decides nothing. Elsewhere, frames
     whose factor is unknown (feet cut off by the picture, or hidden) take it
-    from the neighbouring frames.
+    from the neighbouring frames. When no piece would reach the floor, the
+    floor is what is wrong (someone alone who sits or lies most of the clip),
+    and nobody is left out.
     """
     keep = piece >= 0
     reliable = reachable & ~cut
-    for p in np.unique(piece[keep]):
+    pieces = np.unique(piece[keep])
+    off = []
+    for p in pieces:
         index = np.flatnonzero(piece == p)
-        index = index[np.argsort(rows["frame"][index], kind="stable")]
         seen = ~cut[index]
         if seen.sum() >= OFF_FLOOR_SEEN and np.mean(~reachable[index][seen]) > OFF_FLOOR_SHARE:
+            off.append(p)
+    if len(off) == len(pieces):
+        off = []
+    for p in pieces:
+        index = np.flatnonzero(piece == p)
+        index = index[np.argsort(rows["frame"][index], kind="stable")]
+        if p in off:
             keep[index] = False
             continue
         good = reliable[index]
