@@ -172,13 +172,19 @@ def run_many(
         from .tracking import build_predictor, track_video
 
         emit("stage", stage="tracking", state="loading")
-        predictor = build_predictor(
-            sam31_checkpoint, sam3_source, max_objects=max_objects
-        )
+        if device == "mps":
+            from . import mlx
+
+            predictor = mlx.build_tracker()
+        else:
+            predictor = build_predictor(sam31_checkpoint, sam3_source, max_objects=max_objects)
 
         def track(a: Analysis, predictor=predictor) -> None:
             emit("stage", stage="tracking", state="running", total=a.frames)
-            tracker = track_roster if a.request.get("tracker") == "roster" else track_video
+            if device == "mps":
+                from .mlx import track as tracker
+            else:
+                tracker = track_roster if a.request.get("tracker") == "roster" else track_video
             result = tracker(
                 predictor,
                 a.video,
@@ -208,7 +214,8 @@ def run_many(
         emit_memory("tracking", device)
         # SAM 3's constructors enter bf16 autocast "for the entire process" and
         # never leave it; nothing after tracking should run under it.
-        torch.set_autocast_enabled("cuda", False)
+        if device == "cuda":
+            torch.set_autocast_enabled("cuda", False)
 
     from ..tracks import read_tracks
 

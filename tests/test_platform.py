@@ -47,10 +47,11 @@ class DoctorTest(unittest.TestCase):
              mock.patch.object(device, "device_memory_gb", return_value=24.0):  # fmt: skip
             return LocalRunner.check()
 
-    def test_a_mac_is_told_what_it_can_do(self):
-        report = self.check("mps", "Apple M4 Max (MPS)")
-        self.assertEqual((report["ok"], report["label"], report["device"]), (False, "Apple M4 Max (MPS)", "mps"))
-        self.assertIn("view analyses", report["detail"])
+    def test_a_mac_without_the_packages_is_sent_to_setup(self):
+        with mock.patch.object(pipeline.importlib.util, "find_spec", return_value=None):
+            report = self.check("mps", "Apple M4 Max (MPS)")
+        self.assertEqual((report["ok"], report["label"], report["device"]), (False, "Setup needed", "mps"))
+        self.assertIn("mlx_vlm", report["detail"])
 
     def test_no_accelerator_is_not_an_error(self):
         with mock.patch.object(device, "pick_device", side_effect=RuntimeError(device.NO_DEVICE)):
@@ -92,12 +93,17 @@ class ProcessTest(unittest.TestCase):
 
 
 class SetupTest(unittest.TestCase):
-    def test_gpu_stages_are_installed_with_an_nvidia_gpu_only(self):
+    def test_gpu_stages_are_installed_where_they_can_run(self):
         self.assertTrue(setup.wants_gpu_stages("cuda"))
-        self.assertFalse(setup.wants_gpu_stages("mps"))
+        self.assertTrue(setup.wants_gpu_stages("mps"))
         self.assertFalse(setup.wants_gpu_stages(None))
         self.assertFalse(setup.wants_gpu_stages("cuda", scene_only=True))
-        self.assertFalse(setup.wants_gpu_stages("mps"))
+
+    def test_a_mac_gets_mlx_and_neither_sam3_nor_triton(self):
+        with_dependencies, without_dependencies = setup.gpu_packages("Darwin")
+        self.assertTrue(any(name.startswith("mlx-vlm") for name in without_dependencies))
+        self.assertTrue(any(name.startswith("anycalib @") for name in without_dependencies))
+        self.assertFalse(any(name.startswith(("sam3", "torch=")) for name in with_dependencies + without_dependencies))
 
     def test_windows_gets_triton_and_torch_is_never_replaced(self):
         with_dependencies, without_dependencies = setup.gpu_packages("Windows")

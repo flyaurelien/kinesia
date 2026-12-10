@@ -145,5 +145,25 @@ class LocalRunnerTest(unittest.TestCase):
         self.assertEqual(json.loads((folder / "status.json").read_text())["pid"], worker.pid)
 
 
+
+class FolderAndProgressTest(unittest.TestCase):
+    def test_a_folder_gives_one_analysis_per_video_with_its_progress(self):
+        with tempfile.TemporaryDirectory() as root, mock.patch.dict(os.environ, {"KINESIA_RUNS_ROOT": f"{root}/output"}):
+            clips = Path(root) / "clips"
+            clips.mkdir()
+            for name in ("take.mp4", "take.mov", "notes.txt", "._take.mp4"):
+                (clips / name).write_bytes(b"x")
+            with mock.patch("builtins.print") as printed:
+                self.assertEqual(cli.main(["new", str(clips)]), 0)
+            ids = [call.args[0] for call in printed.call_args_list]
+            self.assertEqual(len(set(ids)), 2)
+            self.assertIn("0% | new |", cli.progress_line(ids[0]))
+            Status(pipeline.run_dir(ids[0]) / "status.json").update(
+                "running", stage="bodies", progress={"done": 5, "total": 10}, steps=pipeline.LOCAL_STEPS,
+                started_at="2026-01-01T00:00:00+00:00",
+            )
+            self.assertIn("58% | Bodies 5/10 |", cli.progress_line(ids[0]))
+
+
 if __name__ == "__main__":
     unittest.main()

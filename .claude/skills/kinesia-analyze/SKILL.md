@@ -1,12 +1,12 @@
 ---
 name: kinesia-analyze
-description: Analyse a video file on this computer with Kinesia and add it to the web app. Use when the person gives a video (a path or a file) and wants it analysed, processed or reconstructed in 3D. To install Kinesia first, use kinesia-setup.
-argument-hint: <path to a video> [options]
+description: Analyse a video file, or every video of a folder, with Kinesia and add it to the web app. Use when the person gives a video or a folder (a path or a file) and wants it analysed, processed or reconstructed in 3D. To install Kinesia first, use kinesia-setup.
+argument-hint: <path to a video or a folder of videos> [options]
 ---
 
-# Analyse a video
+# Analyse videos
 
-The video: $ARGUMENTS
+The video or folder: $ARGUMENTS
 
 If no path was given, ask for it. Run every command from the repository root
 and quote the path (it may hold spaces). The video itself is only read: the
@@ -18,8 +18,9 @@ analysis works on a copy in `output/<run-id>/`.
 uv run kinesia doctor
 ```
 
-If it is not `ok`, stop and say why: `kinesia-setup` installs what is missing;
-a computer without an NVIDIA GPU can only view analyses.
+If it is not `ok`: when something is only missing (packages, models, ffmpeg),
+follow `kinesia-setup` first, then come back here. When this computer cannot
+analyse at all, stop and say why.
 
 ## 2. Create the analysis
 
@@ -27,7 +28,7 @@ a computer without an NVIDIA GPU can only view analyses.
 uv run kinesia new "<video>"
 ```
 
-It prints the run id. Add an option only when the person's words call for it:
+It prints one run id per line: one for a file, one per video of a folder. Add an option only when the person's words call for it:
 
 | They say | Option |
 | --- | --- |
@@ -37,20 +38,30 @@ It prints the run id. Add an option only when the person's words call for it:
 | a crowd, dozens of people | `--tracker roster` |
 | the focal length in pixels | `--focal PIXELS` |
 
-## 3. Process it
+## 3. Process and show progress
 
 ```bash
 uv run kinesia process <run-id>
 ```
 
-Run it in the background: it takes minutes. If it fails, report the last lines
-of its output; running the same command again resumes where it stopped.
-`uv run kinesia cancel <run-id>` stops it and frees the GPU.
+Run it in the background: it takes minutes. With several runs, process them one
+after the other (they share the GPU). While it runs, about once a minute:
 
-## 4. Open the app
+```bash
+uv run kinesia progress <run-id> [<run-id> ...]
+```
 
-Once the process is running, if http://127.0.0.1:4001 does not answer, run
-`uv run kinesia app` in the background (it stays running). Give the person
-http://127.0.0.1:4001/runs/<run-id>: the page follows each step. When the
-analysis ends, say how many people were found (`people` in
-`output/<run-id>/scene/scene.json`).
+and paste its lines, as they are, in a code block in your reply: a progress bar,
+the step and the time spent for each video. Say nothing else between two updates.
+
+If a run fails, report the last lines of its output; running the same command
+again resumes where it stopped. `uv run kinesia cancel <run-id>` stops it and
+frees the GPU.
+
+## 4. Open the result
+
+When a run is done, if http://127.0.0.1:4001 does not answer, run
+`uv run kinesia app` in the background (it stays running). Then give the person,
+for each video: the link http://127.0.0.1:4001/runs/<run-id> (open it for them),
+the inference time (the final `kinesia progress` line) and the number of people
+(`people` in `output/<run-id>/scene/scene.json`).

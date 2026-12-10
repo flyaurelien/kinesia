@@ -3,6 +3,8 @@
     kinesia setup                                      # install everything this computer can run
     kinesia app [--port 4001]                          # start the web app
     kinesia new input/match.mp4 --name "Sunday match"   # prints the run id
+    kinesia new input/clips                            # one analysis per video of a folder
+    kinesia progress <run-id>...                       # progress bar and elapsed time
     kinesia process <run-id>                           # GPU stages, then the 3D scene
     kinesia cancel <run-id>                            # stop it (the GPU is freed)
     kinesia scene <run-id>                             # rebuild the 3D scene
@@ -24,6 +26,7 @@ from pathlib import Path
 from .paths import run_dir, runs_root
 from .settings import FOCAL_MODELS, load_local_env
 
+VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v", ".avi", ".mkv", ".webm"}  # the web app's too
 MAX_PEOPLE = 128  # the web app's limit too (components/library/new-analysis.tsx)
 
 
@@ -44,7 +47,11 @@ def new_run(source: Path, name: str | None = None, request: dict | None = None) 
     if not source.is_file():
         raise FileNotFoundError(source)
     label = name or source.stem.replace("_", " ").replace("-", " ").strip() or "Video"
-    run_id = f"{slug(label)}-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    base = run_id = f"{slug(label)}-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    count = 1
+    while run_dir(run_id).exists():  # a folder may hold take.mp4 and take.mov
+        count += 1
+        run_id = f"{base}-{count}"
     folder = run_dir(run_id)
     folder.mkdir(parents=True)
     target = folder / f"source{source.suffix.lower() or '.mp4'}"
@@ -60,6 +67,36 @@ def new_run(source: Path, name: str | None = None, request: dict | None = None) 
     (folder / "run.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     (folder / "status.json").write_text(json.dumps({"state": "new", "history": []}))
     return run_id
+
+
+def progress_line(run_id: str, width: int = 20) -> str:
+    """One analysis on one line: a bar over its steps, the current step, the time spent."""
+    from .pipeline import Status
+
+    status = Status(run_dir(run_id) / "status.json")
+    state, steps = status.get("state", "new"), status.get("steps") or []
+    current = status.get("stage") if state == "running" else state
+    keys = [step["key"] for step in steps]
+    detail, fraction = state, 0.0
+    if state == "done":
+        fraction = 1.0
+    elif current in keys:
+        index = keys.index(current)
+        progress = status.get("progress") or {}
+        part = progress["done"] / progress["total"] if progress.get("total") else 0.0
+        fraction = (index + part) / len(keys)
+        count = f" {progress['done']}/{progress['total']}" if progress.get("total", 0) > 1 else ""
+        detail = steps[index]["label"] + count
+    elif state == "failed":
+        detail = f"failed: {status.get('message', '')}"
+    elapsed = ""
+    if started := status.get("started_at"):
+        ended = status.get("finished_at") or (status.get("updated_at") if state in {"failed", "cancelled"} else None)
+        seconds = int((datetime.fromisoformat(ended) if ended else datetime.now().astimezone()).timestamp()
+                      - datetime.fromisoformat(started).timestamp())  # fmt: skip
+        elapsed = f" | {seconds // 60} min {seconds % 60:02d} s"
+    filled = int(fraction * width)
+    return f"[{'#' * filled}{'-' * (width - filled)}] {fraction:4.0%} | {detail}{elapsed} | {run_id}"
 
 
 def known_run(run_id: str) -> bool:
@@ -81,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     app = sub.add_parser("app", help="start the web app")
     app.add_argument("--port", type=int, default=4001)
 
-    create = sub.add_parser("new", help="create an analysis from a video file")
+    create = sub.add_parser("new", help="create an analysis from a video file, or one per video of a folder")
     create.add_argument("video", type=Path)
     create.add_argument("--name")
     create.add_argument("--max-people", type=people_limit, help=f"at most this many people (1 to {MAX_PEOPLE})")
@@ -101,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
     for command in ("process", "cancel", "status", "scene"):
         sub.add_parser(command).add_argument("run_id")
 
+    sub.add_parser("progress", help="a progress bar and the time spent, one line per analysis").add_argument("run_ids", nargs="+")
+
     describe = sub.add_parser("appearance", help="describe the people of an older analysis here, then rebuild its scene")
     describe.add_argument("run_id")
     describe.add_argument("--device", default="auto", help="cuda, mps or cpu (default: the best one available)")
@@ -113,9 +152,23 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     load_local_env()
 
-    if args.command == "new" and not args.video.is_file():
-        print(f"kinesia: no such video: {args.video}", file=sys.stderr)
-        return 1
+    if args.command == "new":
+        if args.video.is_dir():
+            videos = sorted(p for p in args.video.iterdir() if p.suffix.lower() in VIDEO_SUFFIXES and not p.name.startswith("."))
+            if args.name or args.focal:
+                parser.error("--name and --focal apply to one video, not to a folder")
+        else:
+            videos = [args.video] if args.video.is_file() else []
+        if not videos:
+            print(f"kinesia: no such video: {args.video}", file=sys.stderr)
+            return 1
+    if args.command == "progress":
+        unknown = [run_id for run_id in args.run_ids if not known_run(run_id)]
+        if unknown:
+            print(f"kinesia: no analysis named {', '.join(unknown)} (see `kinesia list`)", file=sys.stderr)
+            return 1
+        print("\n".join(map(progress_line, args.run_ids)))
+        return 0
     if hasattr(args, "run_id") and not known_run(args.run_id):
         print(f"kinesia: no analysis named {args.run_id} (see `kinesia list`)", file=sys.stderr)
         return 1
@@ -144,7 +197,8 @@ def main(argv: list[str] | None = None) -> int:
             from .video import probe
 
             request["focal"] = {"pixels": args.focal, "width": probe(args.video).width}
-        print(new_run(args.video, args.name, request))
+        for video in videos:
+            print(new_run(video, args.name, request))
         return 0
     if args.command == "list":
         for folder in sorted(runs_root().glob("*/run.json")):

@@ -19,7 +19,8 @@ Run `uname -s` and `nvidia-smi --query-gpu=name,memory.total --format=csv,nohead
 | --- | --- |
 | Linux with an NVIDIA GPU of 32 GB or more | everything: analyse new videos and view them |
 | Windows with such a GPU | expected to work, not tested; WSL2 is safer |
-| macOS, or no NVIDIA GPU | view analyses and rebuild 3D scenes; analysing a new video needs CUDA |
+| Mac with Apple silicon, 32 GB or more | everything, slower than a recent NVIDIA GPU |
+| No NVIDIA GPU, Intel Mac | view analyses and rebuild 3D scenes only |
 
 Tell the person which row they are in before going on. On a smaller NVIDIA
 GPU, say that long or crowded videos may run out of memory.
@@ -42,7 +43,7 @@ system and ask before running it, since it changes the system:
 uv sync --frozen
 ```
 
-## 4. Gated models (NVIDIA GPU only)
+## 4. Gated models (NVIDIA GPU or Apple silicon)
 
 SAM 3.1 and SAM 3D Body are gated on Hugging Face. Check the sign-in with
 `uv run hf auth whoami`. If it is not signed in, the person must, themselves:
@@ -54,7 +55,9 @@ SAM 3.1 and SAM 3D Body are gated on Hugging Face. Check the sign-in with
 Never ask for, type or read the token yourself. Wait until they say it is
 done, then check `uv run hf auth whoami` again.
 
-Without a GPU, skip this step: setup installs only what the viewer needs.
+On a computer that can only view, skip this step: setup installs only what
+the viewer needs. A Mac needs the same sign-in for SAM 3D Body; its copy of
+SAM 3.1 comes from `mlx-community/sam3.1-bf16`.
 
 ## 5. Install
 
@@ -62,8 +65,8 @@ Without a GPU, skip this step: setup installs only what the viewer needs.
 uv run kinesia setup
 ```
 
-It installs the GPU packages and the model files (several GB; run it in the
-background and report progress) when a CUDA GPU is found, the body model,
+It installs the GPU packages and the model files (about 10 GB or more; run it in
+the background and report progress) when a CUDA GPU or Apple silicon is found, the body model,
 and the web app's packages. It ends with a summary of what this computer can
 run; relay it. If it fails, read the last lines of its output, fix the cause
 (a missing tool, a license not accepted, no disk space) and run it again: it

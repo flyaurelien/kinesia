@@ -33,6 +33,21 @@ except:
     warnings.warn("Momentum is not enabled")
 
 
+class _OnCPU:
+    """MHR computes in float64, which Apple Metal lacks: run it on the CPU.
+
+    Not a Module, so moving the model to "mps" leaves it where it is.
+    """
+
+    def __init__(self, mhr):
+        self.mhr = mhr
+
+    def __call__(self, *args):
+        device = args[0].device
+        out = self.mhr(*(a.cpu() for a in args))
+        return tuple(o.to(device, torch.float32) for o in out)
+
+
 class MHRHead(nn.Module):
 
     def __init__(
@@ -118,6 +133,8 @@ class MHRHead(nn.Module):
 
         for param in self.mhr.parameters():
             param.requires_grad = False
+        if not torch.cuda.is_available() and torch.backends.mps.is_available():
+            self.__dict__["mhr"] = _OnCPU(self._modules.pop("mhr"))
 
     def get_zero_pose_init(self, factor=1.0):
         # Initialize pose token with zero-initialized learnable params

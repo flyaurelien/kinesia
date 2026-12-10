@@ -268,6 +268,49 @@ class Roster:
         return names
 
 
+def link_frames(
+    writer: TracksWriter,
+    video: Path,
+    detect_frame: Callable[[np.ndarray], list[_Detection]],
+    *,
+    frame_count: int,
+    width: int,
+    height: int,
+    on_frame: Callable[[int, int], None] | None = None,
+) -> dict:
+    """Link what ``detect_frame`` finds in each frame of ``video`` and write it."""
+    from ..video import read_frames
+
+    roster = Roster()
+    per_frame: list[int] = []
+    done = 0
+    for index, frame in read_frames(video):
+        found = detect_frame(frame)
+        ids = roster.step([d.box for d in found])
+        record = FrameTracks(index, [], [], [], [])
+        for track_id, d in zip(ids, found):
+            full = d.full(height, width)
+            box = mask_ops.clean_box(full, d.bounds)
+            if box is None:
+                continue
+            record.ids.append(int(track_id))
+            record.scores.append(d.score)
+            record.boxes.append(list(box))
+            record.rles.append(mask_ops.encode(full, d.bounds))
+        writer.write(record)
+        per_frame.append(len(record.ids))
+        done += 1
+        if on_frame:
+            on_frame(done, frame_count)
+    if done != frame_count:
+        raise RuntimeError(f"read {done} frames of {frame_count}")
+    return {
+        "frames": done,
+        "masklets": roster.born,
+        "people_per_frame": {"median": int(np.median(per_frame)) if per_frame else 0, "max": max(per_frame, default=0)},
+    }
+
+
 def track_roster(
     predictor,
     video: Path,
@@ -288,35 +331,13 @@ def track_roster(
     writer = TracksWriter(output, {**header, "width": width, "height": height, "prompt": prompt, "tracker": "roster"})
     started = time.monotonic()
     torch.cuda.reset_peak_memory_stats()
-    roster = Roster()
-    per_frame: list[int] = []
     try:
         with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16), still_mode(predictor):
             probes = [frame for index, frame in read_frames(video) if index in {0, frame_count // 2, max(frame_count - 1, 0)}]
             side, size = tile_side(predictor, probes, prompt)
             count = len(tiles(width, height, side))
-            done = 0
-            for index, frame in read_frames(video):
-                found = detect(predictor, frame, prompt, side)
-                ids = roster.step([d.box for d in found])
-                record = FrameTracks(index, [], [], [], [])
-                for track_id, d in zip(ids, found):
-                    full = d.full(height, width)
-                    bounds = (d.bounds[0], d.bounds[1], d.bounds[2], d.bounds[3])
-                    box = mask_ops.clean_box(full, bounds)
-                    if box is None:
-                        continue
-                    record.ids.append(int(track_id))
-                    record.scores.append(d.score)
-                    record.boxes.append(list(box))
-                    record.rles.append(mask_ops.encode(full, bounds))
-                writer.write(record)
-                per_frame.append(len(record.ids))
-                done += 1
-                if on_frame:
-                    on_frame(done, frame_count)
-        if done != frame_count:
-            raise RuntimeError(f"read {done} frames of {frame_count}")
+            linked = link_frames(writer, video, lambda frame: detect(predictor, frame, prompt, side),
+                                 frame_count=frame_count, width=width, height=height, on_frame=on_frame)  # fmt: skip
     except BaseException:
         writer.abort()
         raise
@@ -324,12 +345,10 @@ def track_roster(
     torch.cuda.synchronize()
     return {
         "tracker": "roster",
-        "frames": done,
         "seconds": round(time.monotonic() - started, 1),
         "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2),
         "tile_side_px": side,
         "tiles": count,
         "median_person_px": round(size, 1),
-        "masklets": roster.born,
-        "people_per_frame": {"median": int(np.median(per_frame)) if per_frame else 0, "max": max(per_frame, default=0)},
+        **linked,
     }

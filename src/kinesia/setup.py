@@ -7,6 +7,8 @@ It looks at the computer and installs what it can run:
 
 * everywhere: the body model the 3D scenes are built with, and the web app's
   packages;
+* on an Apple silicon Mac: the same, except SAM 3.1, which comes as
+  ``mlx-vlm`` and the ``mlx-community/sam3.1-bf16`` conversion, and MoGe-2;
 * with an NVIDIA GPU: the Python packages of the GPU stages (SAM 3.1, SAM 3D
   Body, AnyCalib, MoGe-2) and their model files, in ``models/``:
 
@@ -57,6 +59,13 @@ TORCH_PACKAGES = [
     "utils3d @ git+https://github.com/EasternJournalist/utils3d.git@3fab839f0be9931dac7c8488eb0e1600c236e183",
 ]  # fmt: skip
 GPU_IMPORTS = "import sam3.model_builder, sam_3d_body, anycalib, moge.model.v2, kinesia.inference.job"
+# Apple silicon runs SAM 3.1 through mlx-vlm, and the rest on Metal. mlx-vlm is
+# installed without its dependencies: it asks for a newer OpenCV than the lock file's.
+MAC_PACKAGES = PACKAGES + ["mlx>=0.32.4", "transformers>=5.14", "jinja2", "sentencepiece", "requests"]
+MAC_TORCH_PACKAGES = ["mlx-vlm==0.8.4"] + [
+    name for name in TORCH_PACKAGES if not name.startswith(("sam3 ", "moge ", "utils3d "))
+]
+MAC_IMPORTS = "import mlx_vlm.models.sam3_1.generate, sam_3d_body, anycalib, kinesia.inference.job"
 
 SYSTEMS = {"Darwin": "macOS"}
 BODY_FILES = ("model_config.yaml", "model.ckpt", "assets/mhr_model.pt")
@@ -77,12 +86,14 @@ def accelerator() -> str | None:
 
 
 def wants_gpu_stages(device: str | None, *, scene_only: bool = False) -> bool:
-    """Whether to install the GPU stages: with an NVIDIA GPU, unless told otherwise."""
-    return device == "cuda" and not scene_only
+    """Whether to install the GPU stages: with an NVIDIA GPU or Apple silicon, unless told otherwise."""
+    return device in ("cuda", "mps") and not scene_only
 
 
 def gpu_packages(system: str) -> tuple[list[str], list[str]]:
     """The GPU stages' packages on ``system``: those installed with, and without, their dependencies."""
+    if system == "Darwin":
+        return MAC_PACKAGES, MAC_TORCH_PACKAGES
     return (PACKAGES + WINDOWS_PACKAGES if system == "Windows" else PACKAGES), TORCH_PACKAGES
 
 
@@ -106,7 +117,7 @@ def install_packages() -> None:
         subprocess.run([*install, "--constraint", str(locked), *with_dependencies], check=True)
     subprocess.run([*install, "--no-deps", *without_dependencies], check=True)
     check = subprocess.run(
-        [sys.executable, "-c", GPU_IMPORTS], env=inference_environment(), capture_output=True, text=True, check=False
+        [sys.executable, "-c", MAC_IMPORTS if platform.system() == "Darwin" else GPU_IMPORTS], env=inference_environment(), capture_output=True, text=True, check=False
     )
     if check.returncode != 0:
         raise RuntimeError(f"the GPU stages' packages do not import here ({check.stderr.strip().splitlines()[-1]})")
@@ -179,9 +190,15 @@ def install_models(gpu_stages: bool, offline: bool) -> None:
     try:
         install_body(offline)
         if gpu_stages:
-            install_file("facebook/sam3.1", "sam3.1_multiplex.pt", root / "sam3.1", offline, "SAM 3.1")
+            if platform.system() == "Darwin":
+                from .inference.mlx import SAM31, fetch
+
+                print(f"ready: SAM 3.1 (MLX) -> {fetch(SAM31, offline)}", flush=True)
+            else:
+                install_file("facebook/sam3.1", "sam3.1_multiplex.pt", root / "sam3.1", offline, "SAM 3.1")
             install_file("javrtg/AnyCalib", "anycalib_pinhole.pt", root / "anycalib", offline, "AnyCalib")
-            install_file("Ruicheng/moge-2-vitl-normal", "model.pt", root / "moge-2-vitl-normal", offline, "MoGe-2")
+            if platform.system() != "Darwin":  # MoGe-2 is not installed on a Mac: AnyCalib only
+                install_file("Ruicheng/moge-2-vitl-normal", "model.pt", root / "moge-2-vitl-normal", offline, "MoGe-2")
             install_dinov3_source(offline)
             install_file(
                 "timm/vit_huge_plus_patch16_dinov3.lvd1689m", "model.safetensors", root / "dinov3-vith16plus", offline, "DINOv3 ViT-H+"

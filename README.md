@@ -583,14 +583,25 @@ cloned folder and use its two skills:
 - `/kinesia-setup` checks what the computer can run, installs it and starts
   the app. You still accept the model licenses and sign in to Hugging Face
   yourself.
-- `/kinesia-analyze <path to a video>` analyses that video and adds it to the
-  app, where you follow its progress and open it in 3D.
+- `/kinesia-analyze <path to a video or a folder>` analyses it, shows a
+  progress bar with the time spent, and gives you the link to the result in 3D.
 
 | Machine | View analyses, build 3D scenes | Analyse a new video |
 | --- | :---: | :---: |
 | Linux, NVIDIA GPU ≥ 32 GB | yes | yes (tested: A100 40 GB) |
 | Windows, NVIDIA GPU ≥ 32 GB | yes | expected, not tested; WSL2 is safer |
-| macOS, or no NVIDIA GPU | yes | no (SAM 3.1 and SAM 3D Body need CUDA) |
+| Mac with Apple silicon, 32 GB or more | yes | yes, slower (see below) |
+| No NVIDIA GPU, Intel Mac | yes | no |
+
+On Apple silicon, SAM 3D Body, AnyCalib and DINOv3 run on Metal (SAM 3D
+Body's body model on the CPU), and SAM 3.1's detector runs through
+[`mlx-vlm`](https://github.com/Blaizzy/mlx-vlm) with the
+[`mlx-community/sam3.1-bf16`](https://huggingface.co/mlx-community/sam3.1-bf16)
+conversion. Its people are detected on every frame and linked, without SAM
+3.1's video tracker (`--tracker` and `--max-people` do not apply), and far
+people can be missed. On the same tracks and focal length, its bodies match
+the CUDA run within 2.3 mm (mean keypoint distance after aligning the pelvis,
+48 people of one clip). The pipeline has not been benchmarked on a Mac.
 
 **Requirements:** [`uv`](https://docs.astral.sh/uv/), `git`, `ffmpeg`,
 Node.js 24. SAM 3.1 and SAM 3D Body are gated: accept their licenses on
@@ -599,8 +610,9 @@ Hugging Face ([facebook/sam3.1](https://huggingface.co/facebook/sam3.1),
 and run `uv run hf auth login` before `kinesia setup`.
 
 ```bash
-uv run kinesia new <video> [--name NAME] [--focal PIXELS | --focal-model anycalib|moge-2] [--first-people] [--moving-camera] [--tracker video|roster] [--min-person-height PIXELS]
+uv run kinesia new <video|folder> [--name NAME] [--focal PIXELS | --focal-model anycalib|moge-2] [--first-people] [--moving-camera] [--tracker video|roster] [--min-person-height PIXELS]
 uv run kinesia process <run-id>     # GPU stages, then the 3D scene; resumes where it stopped
+uv run kinesia progress <run-id>... # progress bar and time spent
 uv run kinesia scene <run-id>       # rebuild the 3D scene only
 uv run kinesia cancel <run-id>      # stop; the GPU is freed
 uv run kinesia doctor               # what this machine can run

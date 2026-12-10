@@ -35,13 +35,13 @@ FIELDS = {
 def load_model(body_dir: str, device: str):
     """Load SAM 3D Body on ``device``, without the unused hand-crop decoder.
 
-    The released model runs on CUDA only: its code moves tensors to CUDA by
-    name, and its body model computes in float64, which Apple Metal lacks.
+    On Apple silicon (``mps``) its body model, which computes in float64, runs
+    on the CPU (see ``vendor/.../mhr_head.py``).
     """
     import torch
 
-    if device != "cuda":
-        raise RuntimeError("SAM 3D Body needs an NVIDIA GPU with CUDA")
+    if device not in ("cuda", "mps"):
+        raise RuntimeError("SAM 3D Body needs an NVIDIA GPU with CUDA or an Apple silicon Mac")
     from sam_3d_body import SAM3DBodyEstimator, load_sam_3d_body
 
     model, cfg = load_sam_3d_body(

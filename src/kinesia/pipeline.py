@@ -55,10 +55,10 @@ STAGE_MESSAGES = {
 # version) gets just that stage when processed again.
 GPU_RESULTS = ("tracks.jsonl.gz", "camera.json", "bodies.npz", "appearance.npz")
 
-# What a machine without an NVIDIA GPU is told, by the doctor and by a refused analysis.
+# What a machine that cannot analyse is told, by the doctor and by a refused analysis.
 VIEWER_ONLY = (
     "This computer can view analyses and build their 3D scenes. Analysing a new video needs an NVIDIA GPU "
-    "with CUDA: SAM 3.1 and SAM 3D Body run on CUDA only."
+    "with CUDA, or an Apple silicon Mac."
 )
 
 # The steps the processing screen shows, as (state or GPU stage, label, detail).
@@ -258,12 +258,13 @@ class Runner:
 
 
 class LocalRunner(Runner):
-    """The GPU stages on this machine's NVIDIA GPU."""
+    """The GPU stages on this machine: an NVIDIA GPU, or an Apple silicon Mac."""
 
     job_module = "kinesia.inference.job"
     # What the GPU stages import, beyond the locked environment (``kinesia setup``);
     # MoGe-2 is only imported by runs created with ``--focal-model moge-2``.
     packages = ("sam3", "triton", "anycalib", "timm", "roma")
+    mac_packages = ("mlx_vlm", "anycalib", "timm", "roma")  # SAM 3.1 runs through MLX on Apple silicon
 
     @classmethod
     def check(cls) -> dict:
@@ -274,18 +275,29 @@ class LocalRunner(Runner):
             gpu, memory = device_name(device), device_memory_gb(device)
         except Exception as error:  # noqa: BLE001 - reported, not raised
             return {"ok": False, "device": None, "label": "No GPU", "detail": f"{VIEWER_ONLY} ({error})"}
-        if device != "cuda":
+        if device not in ("cuda", "mps"):
             return {"ok": False, "device": device, "label": gpu, "detail": VIEWER_ONLY}
 
         def not_ready(label: str, detail: str) -> dict:
             return {"ok": False, "device": device, "label": label, "detail": detail}
 
         checkout = os.environ.get("SAM3_SOURCE", "").strip()  # then sam3 is not an installed package
-        packages = [name for name in cls.packages if importlib.util.find_spec(name) is None and not (checkout and name == "sam3")]
+        wanted = cls.mac_packages if device == "mps" else cls.packages
+        packages = [name for name in wanted if importlib.util.find_spec(name) is None and not (checkout and name == "sam3")]
         if packages:
             return not_ready("Setup needed", f"Run `kinesia setup`: missing Python packages {', '.join(packages)}")
         optional = set(list(FOCAL_MODELS.values())[1:])  # checked by the runs that ask for them
-        missing = [f"{name} ({path})" for name, path in model_files().items() if name not in optional and not path.exists()]
+        files = model_files()
+        if device == "mps":
+            from .inference.mlx import SAM31, fetch
+
+            del files["SAM31_CHECKPOINT"]
+        missing = [f"{name} ({path})" for name, path in files.items() if name not in optional and not path.exists()]
+        if device == "mps":
+            try:
+                fetch(SAM31, offline=True)
+            except Exception:  # noqa: BLE001 - not downloaded, or only partly
+                missing.append(SAM31[0])
         if missing:
             return not_ready("Models missing", "Run `kinesia setup`. Not found: " + ", ".join(missing))
         tools = [name for name in ("ffmpeg", "ffprobe") if shutil.which(name) is None]
