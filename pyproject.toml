@@ -1,6 +1,6 @@
 [project]
 name = "kinesia"
-version = "0.2.0"
+version = "0.2.1"
 description = "Multi-person 3D motion capture from a single video"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
