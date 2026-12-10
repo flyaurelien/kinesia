@@ -45,7 +45,7 @@ placement on MuPoTS-3D (MRPE 342 mm against 252, third of 8; 3DPCK_abs 5.5
 against 50.9, fifth of 6). On
 MPI-INF-3DHP, from the video alone, Kinesia reaches PCK 92.5 (86.4, FMPose3D
 given the true 2D joints) but AUC 53.3 (54.6): its scene stage, made for
-people standing on a floor, turns seated bodies away from SAM 3D Body's own,
+people standing on a floor, mostly turns seated bodies away from SAM 3D Body's own,
 better pose.
 
 ## Contents
@@ -132,6 +132,7 @@ MoGe-2 ([arXiv:2507.02546](https://arxiv.org/abs/2507.02546), Table A.1).
 | | PCOD, depth order (%) ↑ | **99.6** | 99.6 | 99.6 | 99.3 SAM-Body4D†; 98.8 Multi-HMR 2† | **1 / 8** |
 | | MRPE, root position (mm) ↓ | 342 | 405 | 249 | 252 Veges & Lorincz | 3 / 8 |
 | | 3DPCK_abs (%) ↑ | 5.5 | 7.8 | 22.1 | 50.9 POTR-3D | 5 / 6 |
+| | PCK_root, 25 cm (%) ↑ | 29.4 | 35.7 | 60.4 | 62.3 Luvizon et al. | 6 / 6 |
 | | IDF1 (%) ↑ | **99.9** | 99.9 | 99.9 | 99.2 SAM-Body4D†; 97.4 DETRAM | **1 / 9** |
 | | HOTA (%) ↑ | **82.3** | 82.4 | 82.4 | 80.7 SAM-Body4D†; 78.2 Multi-HMR 2† | **1 / 9** |
 | | ID switches ↓ | **0** | 0 | 0 | 0 TRACE, CoMotion, DETRAM, SAM-Body4D† | **1 / 9** |
@@ -203,36 +204,37 @@ MPI-INF-3DHP: the other methods are the lifters of FMPose3D's Table 2, trained o
 <summary><b>Full tables</b></summary>
 
 **Table 2. MuPoTS-3D, pose and placement.** 3DPCK and 3DPCK_abs: % of joints
-within 150 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
+within 150 mm; PCK_root: % of people whose root is within 250 mm; MPJPE, PA-MPJPE, MRPE and N-MRPE in mm; PCOD in %.
 
-| Method | Venue | 3DPCK ↑ | 3DPCK matched ↑ | MPJPE ↓ | PA-MPJPE ↓ | 3DPCK_abs ↑ | MRPE ↓ | N-MRPE ↓ | PCOD ↑ |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| LCR-Net | CVPR'17 | 53.8 | 62.4 | – | – | – | – | – | – |
-| Mehta et al. | 3DV'18 | 65.0 | 69.8 | – | – | – | – | – | – |
-| Moon et al. | ICCV'19 | 81.8 | 82.5 | – | – | 31.8 | – | – | 92.6 |
-| CRMH | CVPR'20 | 69.1 | 72.2 | – | – | – | – | – | – |
-| SMAP | ECCV'20 | 73.5 | 80.5 | – | – | 38.7 | – | – | 97.0 |
-| Veges & Lorincz | ICONIP'20 | 85.3ᶠ | – | 103ᶠ | – | – | **252**ᶠ | 221ᶠ | – |
-| ROMP | ICCV'21 | 69.9 | 72.2 | – | – | – | 1688 | – | 91.2 |
-| 3DCrowdNet | CVPR'22 | 72.7 | 73.3 | – | – | – | – | – | – |
-| BEV | CVPR'22 | 70.2 | 75.2 | – | – | – | 1884 | – | 91.3 |
-| Luvizon et al. | CGF'23 | 78.9 | – | – | – | – | 266 | – | – |
-| POTR-3D | ICCV'23 | 83.7 | – | – | – | **50.9**ᵃ | – | – | – |
-| Multi-HMR | ECCV'24 | 85.0 | 89.3 | – | – | – | 1125ᵇ | – | 95.1ᵇ |
-| NLF-L | NeurIPS'24 | – | **95.5** | 54.9ʰ | – | – | – | – | – |
-| SAT-HMR | CVPR'25 | 89.0 | 90.1 | – | – | – | – | – | – |
-| MA-HMR | CVPR-F'26 | 87.0 | 89.8 | – | – | – | – | – | – |
-| DGG-HMR | ICML'26 | 86.2 | 90.1 | – | – | – | – | – | – |
-| MUG | IJCV'26 | 78.0 | 78.9 | – | – | – | – | – | – |
-| InterMesh | arXiv'26 | 89.9 | 90.3 | – | – | – | – | – | – |
-| FMPose3D, run hereᵖ | CVPR'26 | 56.7 | 61.3 | 193.5 | 133.4 | – | – | – | – |
-| Multi-HMR 2, run hereᵛ | arXiv'26 | 87.9 | 90.0 | 106.5 | 71.7 | 9.1 | 346 | 247 | 98.8 |
-| SAM-Body4D, run here | arXiv'25 | 92.9 | 93.8 | 94.3 | **63.3** | 5.0 | 383 | 210 | 99.3 |
-| **Kinesia** | | **93.3** | 93.4 | **94.1** | 63.7 | 5.5 | 342 | **193** | **99.6** |
-| *Kinesia, MoGe-2 focal length*ᵍ | | *93.4* | *93.6* | *94.0* | *63.7* | *7.8* | *405* | *213* | *99.6* |
-| *Kinesia, camera's focal length*ʲ | | *93.4* | *93.6* | *94.0* | *63.7* | *22.1* | *249* | *189* | *99.6* |
+| Method | Venue | 3DPCK ↑ | 3DPCK matched ↑ | MPJPE ↓ | PA-MPJPE ↓ | 3DPCK_abs ↑ | PCK_root ↑ | MRPE ↓ | N-MRPE ↓ | PCOD ↑ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| LCR-Net | CVPR'17 | 53.8 | 62.4 | – | – | – | – | – | – | – |
+| Mehta et al. | 3DV'18 | 65.0 | 69.8 | – | – | – | – | – | – | – |
+| Moon et al. | ICCV'19 | 81.8 | 82.5 | – | – | 31.8 | 31.0 | – | – | 92.6 |
+| CRMH | CVPR'20 | 69.1 | 72.2 | – | – | – | – | – | – | – |
+| SMAP | ECCV'20 | 73.5 | 80.5 | – | – | 38.7 | 45.5 | – | – | 97.0 |
+| Veges & Lorincz | ICONIP'20 | 85.3ᶠ | – | 103ᶠ | – | – | – | **252**ᶠ | 221ᶠ | – |
+| ROMP | ICCV'21 | 69.9 | 72.2 | – | – | – | – | 1688 | – | 91.2 |
+| 3DCrowdNet | CVPR'22 | 72.7 | 73.3 | – | – | – | – | – | – | – |
+| BEV | CVPR'22 | 70.2 | 75.2 | – | – | – | – | 1884 | – | 91.3 |
+| Luvizon et al. | CGF'23 | 78.9 | – | – | – | – | **62.3** | 266 | – | – |
+| POTR-3D | ICCV'23 | 83.7 | – | – | – | **50.9**ᵃ | – | – | – | – |
+| Multi-HMR | ECCV'24 | 85.0 | 89.3 | – | – | – | – | 1125ᵇ | – | 95.1ᵇ |
+| NLF-L | NeurIPS'24 | – | **95.5** | 54.9ʰ | – | – | – | – | – | – |
+| SAT-HMR | CVPR'25 | 89.0 | 90.1 | – | – | – | – | – | – | – |
+| MA-HMR | CVPR-F'26 | 87.0 | 89.8 | – | – | – | – | – | – | – |
+| DGG-HMR | ICML'26 | 86.2 | 90.1 | – | – | – | – | – | – | – |
+| MUG | IJCV'26 | 78.0 | 78.9 | – | – | – | – | – | – | – |
+| InterMesh | arXiv'26 | 89.9 | 90.3 | – | – | – | – | – | – | – |
+| FMPose3D, run hereᵖ | CVPR'26 | 56.7 | 61.3 | 193.5 | 133.4 | – | – | – | – | – |
+| Multi-HMR 2, run hereᵛ | arXiv'26 | 87.9 | 90.0 | 106.5 | 71.7 | 9.1 | 35.3 | 346 | 247 | 98.8 |
+| SAM-Body4D, run here | arXiv'25 | 92.9 | 93.8 | 94.3 | **63.3** | 5.0 | 32.5 | 383 | 210 | 99.3 |
+| **Kinesia** | | **93.3** | 93.4 | **94.1** | 63.7 | 5.5 | 29.4 | 342 | **193** | **99.6** |
+| *Kinesia, MoGe-2 focal length*ᵍ | | *93.4* | *93.6* | *94.0* | *63.7* | *7.8* | *35.7* | *405* | *213* | *99.6* |
+| *Kinesia, camera's focal length*ʲ | | *93.4* | *93.6* | *94.0* | *63.7* | *22.1* | *60.4* | *249* | *189* | *99.6* |
 
 ᵃ All people, a stricter count than matched people.
+PCK_root: Luvizon et al.'s Table 1 also gives XNect, 31.6, a method not listed here.
 ᵇ Without the camera; 514 and 97.9 with it. ROMP and BEV are without it.
 ᶠ All poses, the occluded ones included; on detected poses only 86.8, 100 and 225, and N-MRPE 189 on visible poses.
 ʰ NLF-L predicts the benchmark's own joints.

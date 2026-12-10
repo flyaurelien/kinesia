@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -11,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from kinesia import pipeline
+from kinesia import cli, pipeline
 from kinesia.pipeline import LocalRunner, Status
 
 FAKE_JOB = textwrap.dedent('''
@@ -131,6 +132,17 @@ class LocalRunnerTest(unittest.TestCase):
         self.assertEqual(status["state"], "failed")
         self.assertTrue(status["message"].startswith("Apple M4 Max (MPS)"))
         self.assertFalse(self.pid_file.exists())
+
+    def test_a_second_process_is_refused_while_a_worker_runs(self):
+        folder = self.tmp / "runs" / "busy"
+        folder.mkdir(parents=True)
+        (folder / "run.json").write_text("{}")
+        worker = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", "kinesia", "process", "busy"])
+        self.addCleanup(worker.wait)
+        self.addCleanup(worker.kill)
+        (folder / "status.json").write_text(json.dumps({"state": "running", "pid": worker.pid}))
+        self.assertEqual(cli.main(["process", "busy"]), 1)
+        self.assertEqual(json.loads((folder / "status.json").read_text())["pid"], worker.pid)
 
 
 if __name__ == "__main__":

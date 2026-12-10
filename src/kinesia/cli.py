@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
@@ -180,7 +181,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in {"process", "cancel"}:
         import signal
 
-        from .pipeline import runner_class
+        from .pipeline import Status, is_process, runner_class
+
+        if args.command == "process":
+            pid = int(Status(run_dir(args.run_id) / "status.json").get("pid") or 0)
+            if pid != os.getpid() and is_process(pid, "kinesia", "process", args.run_id):
+                print(f"kinesia: {args.run_id} is already being processed (pid {pid})", file=sys.stderr)
+                return 1
 
         # Stopping the worker must still run its cleanup (it stops the GPU job).
         # Windows ends the worker at once instead; `cancel` then stops the job itself.
