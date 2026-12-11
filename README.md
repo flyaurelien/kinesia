@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo/kinesia.svg" width="120" alt="Kinesia logo: a runner drawn as body keypoints inside a camera viewfinder marked REC"></p>
+
 <h1 align="center">Kinesia</h1>
 
 <p align="center"><b>Multi-person 3D human pose and motion capture from a single, fixed-camera video.</b></p>

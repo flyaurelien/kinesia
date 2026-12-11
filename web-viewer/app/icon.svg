@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<style>svg{color:#111}@media (prefers-color-scheme:dark){svg{color:#f2f2f2}}</style>
+<path stroke-width="3" d="M10 28V10H28 M100 10H118V28 M118 100V118H100 M28 118H10V100"/>
+<circle cx="20" cy="21" r="4" fill="#E5322D" stroke="none"/>
+<text x="28" y="25" fill="#E5322D" stroke="none" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="0.5">REC</text>
+<path stroke-width="4" d="M66 40 L58 70 M66 40 L84 52 L96 44 M66 40 L50 48 L40 62 M58 70 L78 82 L74 104 M58 70 L46 90 L28 92"/>
+<g fill="currentColor" stroke="none"><circle cx="71" cy="26" r="7.5"/>
+<circle cx="66" cy="40" r="4.5"/>
+<circle cx="84" cy="52" r="4.5"/>
+<circle cx="96" cy="44" r="5"/>
+<circle cx="50" cy="48" r="4.5"/>
+<circle cx="40" cy="62" r="5"/>
+<circle cx="58" cy="70" r="5"/>
+<circle cx="78" cy="82" r="4.5"/>
+<circle cx="74" cy="104" r="5"/>
+<circle cx="46" cy="90" r="4.5"/>
+<circle cx="28" cy="92" r="5"/></g>
+</svg>

@@ -90,15 +90,9 @@ select {
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #2d5bff, #7b61ff);
-  display: grid;
-  place-items: center;
-  color: white;
-  font-size: 13px;
-  font-weight: 700;
+  width: 28px;
+  height: 28px;
+  flex: none;
 }
 
 .topbar-spacer {
