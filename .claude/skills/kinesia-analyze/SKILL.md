@@ -12,63 +12,70 @@ If no path was given, ask for it. Run every command from the repository root
 and quote the path (it may hold spaces). The video itself is only read: the
 analysis works on a copy in `output/<run-id>/`.
 
-## 1. What can run it?
+## 1. Which machine is this?
 
 ```bash
 uv run kinesia doctor
 ```
 
-It names the machine the analysis would run on. When it names a runner of
-`local.env` (`KINESIA_RUNNER`) rather than this computer's GPU, also run
+It names the GPU the analysis would run on (an NVIDIA GPU, an Apple silicon
+Mac, or none); you know the system (macOS, Linux, Windows). When it names a runner of `local.env`
+(`KINESIA_RUNNER`) rather than this computer's GPU, also run
 `KINESIA_RUNNER= uv run kinesia doctor` to know whether this computer can run
 it too. When something is only missing here (packages, models, ffmpeg), follow
 `kinesia-setup` first, then come back.
 
-## 2. Create the analysis
+Count each video's frames (duration times frame rate):
 
 ```bash
-uv run kinesia new "<video>"
+ffprobe -v error -select_streams v:0 -show_entries format=duration:stream=avg_frame_rate -of default=nw=1 "<video>"
 ```
 
-It prints one run id per line: one for a file, one per video of a folder. Add an option only when the person's words call for it:
+## 2. Ask how to run it
 
-| They say | Option |
+Ask with your multiple-choice question tool, all questions in one card, in the
+person's language. Skip a question their words already answer.
+
+**Where to run it?** Offer only what exists, fastest first, each with its
+estimated time in its description:
+
+| This computer | Choices |
 | --- | --- |
-| a name for it | `--name "NAME"` |
-| the camera pans or is hand-held | `--moving-camera` |
-| only the people there at the start | `--first-people` |
-| a crowd, dozens of people | `--tracker roster` |
-| the focal length in pixels | `--focal PIXELS` |
+| Apple silicon Mac | this Mac; a machine with an NVIDIA GPU over SSH |
+| Linux with an NVIDIA GPU | this computer; another NVIDIA machine over SSH |
+| Windows with an NVIDIA GPU | this computer (WSL2 is safer); another NVIDIA machine over SSH |
+| no usable GPU (Intel Mac, no NVIDIA) | a machine with an NVIDIA GPU over SSH; it can still view analyses here |
 
-Each video's frames are its duration times its frame rate:
+Add **the runner in `local.env`** when one is set. For SSH, ask the host
+afterwards (as in `ssh <host>`).
 
-```bash
-ffprobe -v error -select_streams v:0 -show_entries format=duration:stream=avg_frame_rate -of default=nw=1 "output/<run-id>/source.mp4"
-```
-
-## 3. Ask where to run it, with the time it will take
-
-Ask the person, in one question, where to run it. Offer only what exists:
-
-- **This computer**, when step 1 found it can analyse.
-- **The runner in `local.env`**, when one is set.
-- **Another machine of theirs with an NVIDIA GPU** (a server or a cloud VM they
-  reach over SSH): always offer it; they give the SSH host.
-
-Give each choice its estimate, from the frames of all the videos and an assumed
-4 people per frame (say it is an assumption; crowds take longer):
-
-`T ≈ frames × (a + b × people)`
+Estimate, for all the videos, with an assumed 4 people per frame (say so;
+crowds take longer): `T ≈ frames × (a + b × people) + 1 min per video`
 
 | Machine | a (s / frame) | b (s / person / frame) | Source |
 | --- | ---: | ---: | --- |
 | NVIDIA A100 40 GB | 0.6 | 0.06 | measured, MuPoTS-3D runs (README, Compute) |
-| Apple M4 Max | 2.5 | 2.5 | measured once, 480 frames, machine under load |
+| Apple M4 Max | 1.8 | 0.8 | measured, 51 frames, 4 people (2.5 and 2.5 with the GPU busy with other work) |
 
-Add about 1 min of model loading per video. For another GPU or another Apple
-chip there is no measurement: give the closest row and say it is a rough
-guess (a smaller Apple chip is slower). Example: 20 s at 24 fps (480 frames),
-4 people: A100 about 8 min, M4 Max about 1 h 40 min.
+For another GPU or another Apple chip there is no measurement: give the
+closest row and say it is a rough guess (a smaller Apple chip is slower).
+Example: 20 s at 24 fps (480 frames), 4 people: A100 about 8 min, M4 Max
+about 40 min.
+
+**Does the camera move?** Fixed (tripod, still phone): no option. Pans or
+hand-held: `--moving-camera`.
+
+**Which people?** Everyone who appears: no option. Only those there at the
+start: `--first-people`. A crowd, dozens of people: `--tracker roster`.
+
+## 3. Create the analysis
+
+```bash
+uv run kinesia new "<video>" [options from step 2]
+```
+
+It prints one run id per line: one for a file, one per video of a folder.
+`--name "NAME"` gives it a name, `--focal PIXELS` a known focal length.
 
 ## 4. Open the app
 
@@ -110,7 +117,7 @@ Kinesia must be set up there once: clone this repository there
 on it through `ssh <host>` (it needs `uv run hf auth login` there with the
 person's own token: let them type it). Then:
 
-1. Copy each run made in step 2 there, so it keeps its id:
+1. Copy each run made in step 3 there, so it keeps its id:
    `rsync -a output/<run-id>/ <host>:<clone>/output/<run-id>/`.
 2. Start `uv run kinesia process <run-id>` there with `nohup`, so it survives
    the SSH session, and follow it with `ssh <host>` and `uv run kinesia progress`,

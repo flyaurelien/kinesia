@@ -583,8 +583,10 @@ cloned folder and use its two skills:
 - `/kinesia-setup` checks what the computer can run, installs it and starts
   the app. You still accept the model licenses and sign in to Hugging Face
   yourself.
-- `/kinesia-analyze <path to a video or a folder>` analyses it, shows a
-  progress bar with the time spent, and gives you the link to the result in 3D.
+- `/kinesia-analyze <path to a video or a folder>` asks where to run it (this
+  computer or a GPU machine over SSH, each with its estimated time), opens its
+  page in the app, shows a progress bar with the time spent, and gives you the
+  link to the result in 3D.
 
 | Machine | View analyses, build 3D scenes | Analyse a new video |
 | --- | :---: | :---: |
