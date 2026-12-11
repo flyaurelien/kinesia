@@ -38,7 +38,16 @@ It prints one run id per line: one for a file, one per video of a folder. Add an
 | a crowd, dozens of people | `--tracker roster` |
 | the focal length in pixels | `--focal PIXELS` |
 
-## 3. Process and show progress
+## 3. Open the app
+
+If http://127.0.0.1:4001 does not answer, run `uv run kinesia app` in the
+background (it stays running) and wait until it answers. Then open
+http://127.0.0.1:4001/runs/<run-id> for the person (`open` on macOS, `xdg-open`
+on Linux, `start` on Windows); with several runs, open the first. The page
+shows the video and the progress of each step, and turns into the 3D viewer
+when the run is done.
+
+## 4. Process and show progress
 
 ```bash
 uv run kinesia process <run-id>
@@ -58,10 +67,8 @@ If a run fails, report the last lines of its output; running the same command
 again resumes where it stopped. `uv run kinesia cancel <run-id>` stops it and
 frees the GPU.
 
-## 4. Open the result
+## 5. Give the result
 
-When a run is done, if http://127.0.0.1:4001 does not answer, run
-`uv run kinesia app` in the background (it stays running). Then give the person,
-for each video: the link http://127.0.0.1:4001/runs/<run-id> (open it for them),
-the inference time (the final `kinesia progress` line) and the number of people
+When a run is done, give the person, for each video: the link
+http://127.0.0.1:4001/runs/<run-id>, the inference time (the final `kinesia progress` line) and the number of people
 (`people` in `output/<run-id>/scene/scene.json`).
