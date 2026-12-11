@@ -580,7 +580,7 @@ uv run kinesia app      # http://127.0.0.1:4001
 ```
 
 With [Claude Code](https://code.claude.com/docs/en/overview), open the
-cloned folder and use its two skills:
+cloned folder and use its skills:
 
 - `/kinesia-setup` checks what the computer can run, installs it and starts
   the app. You still accept the model licenses and sign in to Hugging Face
@@ -589,6 +589,10 @@ cloned folder and use its two skills:
   computer or a GPU machine over SSH, each with its estimated time), opens its
   page in the app, shows a progress bar with the time spent, and gives you the
   link to the result in 3D.
+- `/kinesia-blender [run id] [what it should look like]` rebuilds an analysis
+  in [Blender](https://www.blender.org/) through the Blender connector: the
+  floor, the camera that filmed it and each person's animated keypoints. It
+  then dresses the people as characters and renders a still or a video.
 
 | Machine | View analyses, build 3D scenes | Analyse a new video |
 | --- | :---: | :---: |
