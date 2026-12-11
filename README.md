@@ -591,7 +591,8 @@ cloned folder and use its skills:
   link to the result in 3D.
 - `/kinesia-blender [run id] [what it should look like]` rebuilds an analysis
   in [Blender](https://www.blender.org/) through the Blender connector: the
-  floor, the camera that filmed it and each person's animated keypoints. It
+  floor, the camera that filmed it, and each person's body mesh on a 127-bone
+  armature (hands and feet included) that moves exactly as in the web app. It
   then dresses the people as characters and renders a still or a video.
 
 | Machine | View analyses, build 3D scenes | Analyse a new video |

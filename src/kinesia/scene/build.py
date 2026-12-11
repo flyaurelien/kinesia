@@ -544,7 +544,7 @@ def build_scene(folder: Path, body_dir: Path | None = None, log=print) -> dict:
             "rotation": np.round(quat.from_matrix(world.rotation), 6).tolist(),
         },
         "floor": {"camera_height": round(float(plane.offset), 3), "measured": measured},
-        "mesh": {"file": "mesh.bin", "layout": mesh_layout, "vertices": int(model.faces.max()) + 1},
+        "mesh": {"file": "mesh.bin", "layout": mesh_layout, "vertices": int(model.faces.max()) + 1, "joints": model.joint_names},
         "people_file": "people.bin",
         "encoding": {
             "quat_scale": export.QUAT_SCALE,
