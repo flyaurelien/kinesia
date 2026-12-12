@@ -2,9 +2,9 @@
 
 <h1 align="center">Kinesia</h1>
 
-<p align="center"><b>Multi-person 3D human pose and motion capture from a single, fixed-camera video.</b></p>
+<p align="center"><b>Open-source, multi-person, markerless motion capture and 3D reconstruction from monocular video.</b></p>
 
-<p align="center"><sub>3D human pose estimation · human mesh recovery · markerless motion capture · multi-person tracking · re-identification · no training</sub></p>
+<p align="center"><sub>3D human pose estimation · human mesh recovery · markerless motion capture · multi-person tracking · re-identification · motion retargeting in Blender · no training</sub></p>
 
 <p align="center">
   <a href="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/flyaurelien/kinesia/actions/workflows/ci.yml/badge.svg"></a>
@@ -15,11 +15,26 @@
 </p>
 
 <p align="center">
+  <img src="docs/mocap-dance.webp" width="100%" alt="Top: four dancers in a garage, the input video. Bottom left: the same dancers reconstructed as coloured 3D bodies on one floor. Bottom right: their motion retargeted in Blender onto Einstein, Freud, Socrates and a Tesla robot.">
+</p>
+
+<p align="center"><sub>
+Input video, 3D scene reconstruction and avatar retargeting in Blender (<code>/kinesia-mocap</code>): 15 s, four dancers, analysed on an Apple M4 Max.
+Source video from <a href="https://mixkit.co/free-stock-video/full-shot-of-a-group-of-friends-dancing-40356/">Mixkit</a>.
+Characters on Sketchfab by gb.prof.69
+(<a href="https://sketchfab.com/3d-models/einstein-a5d3e96caa5242edbc355bb7b6f46ee7">Einstein</a>,
+<a href="https://sketchfab.com/3d-models/freud-bbb42149df4043c4a264d75f01a8c58b">Freud</a> and
+<a href="https://sketchfab.com/3d-models/socrate-9d46837c95b841ce83a93eecc70d3225">Socrates</a>, the last two CC BY 4.0)
+and donalleniii (<a href="https://sketchfab.com/3d-models/tesla-bot-a65fe7cd17814149936912300fb8620b">Tesla Bot</a>, CC BY-NC 4.0);
+lighting from <a href="https://polyhaven.com/a/studio_small_09">Poly Haven</a> (CC0).
+</sub></p>
+
+<p align="center">
   <img src="docs/demo.webp" width="100%" alt="Left: a night streetball game in which every player's mask is outlined and numbered. Right: the same players reconstructed as 3D bodies in one scene, in the same colours, while the camera slowly orbits.">
 </p>
 
 <p align="center"><sub>
-One fixed camera, 18 s at 1080p, up to 13 players at a time, each rebuilt in 3D on one shared floor.
+One fixed camera, 16 s at 1080p (shown at 12 frames per second), up to 13 players at a time, each rebuilt in 3D on one shared floor.
 Source video by Khanh Hoang Minh on
 <a href="https://www.pexels.com/video/a-group-of-people-playing-basketball-at-night-19570048/">Pexels</a>.
 </sub></p>
@@ -709,7 +724,7 @@ Model weights come from their publishers; none are redistributed here.
 
 ```bibtex
 @software{kinesia2026,
-  title  = {Kinesia: Multi-Person 3D Motion Capture from a Single Fixed-Camera Video},
+  title  = {Kinesia: Open-Source, Multi-Person, Markerless Motion Capture and 3D Reconstruction from Monocular Video},
   author = {{Kinesia contributors}},
   year   = {2026},
   url    = {https://github.com/flyaurelien/kinesia}
