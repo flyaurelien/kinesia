@@ -594,7 +594,7 @@ cloned folder and use its skills:
   missing): the floor, the camera that filmed it, and each person driving a
   rigged character you give (`.glb` or `.fbx`, e.g. from Mixamo or Sketchfab)
   or the Kinesia body, feet on the floor. It renders a video, optionally with
-  the camera slowly turning around the people, and side-by-side cuts.
+  the camera slowly turning around the people, and keeps the Blender scene.
 
 | Machine | View analyses, build 3D scenes | Analyse a new video |
 | --- | :---: | :---: |

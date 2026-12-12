@@ -83,7 +83,7 @@ centimetres is normal. If it stops with "no bone found", the rig is not
 humanoid or uses names it does not know: show the bone names it printed and
 ask for another character.
 
-Kinesia bodies only (also the mannequin version for side-by-side videos):
+Kinesia bodies only (coloured mannequins):
 
 ```bash
 blender -b --factory-startup --python .claude/skills/kinesia-mocap/kinesia_scene.py -- output/<run-id>
@@ -125,21 +125,15 @@ frames) and render all of it with the same command without the frame numbers.
 Rendered frames are kept: running it again resumes, and several machines can
 share the clip by giving each a first-last range.
 
-## 7. Videos
+## 7. Video
 
-From the frames, at the analysis's frame rate (`fps` in `scene.json`), without
-any text on the image:
+Encode the frames at the analysis's frame rate (`fps` in `scene.json`):
 
 ```bash
 ffmpeg -framerate <fps> -i output/<run-id>/blender/frames-<name>/f_%04d.png \
-  -c:v libx264 -preset slow -profile:v high -b:v 25M -maxrate 28M -bufsize 50M \
-  -pix_fmt yuv420p -movflags +faststart output/<run-id>/blender/<name>.mp4
+  -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart \
+  output/<run-id>/blender/<name>.mp4
 ```
 
-For a comparison, cut the source video to the same frames
-(`-frames:v <n>` on `output/<run-id>/video.mp4`) and stack it with the renders
-(`hstack`/`vstack` filters). Social networks refuse very wide videos (LinkedIn:
-aspect ratio between 1:2.4 and 2.4:1, at most 30 Mb/s): three 1080 × 608
-panels stacked (1080 × 1824) suit phones, and the original above two half-size
-renders (1920 × 1620) suits a computer. Give the paths of what was made, and
-the credits of the characters used.
+Give the paths of the video and of the `.blend` scene (they can open it in
+Blender and change anything), and the credits of the characters used.
