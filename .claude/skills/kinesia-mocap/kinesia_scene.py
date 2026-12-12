@@ -9,7 +9,7 @@ It makes the floor, the camera that filmed the video, and for each person:
 
 Inside Blender (its Python has numpy):
 
-    exec(open("<repo>/.claude/skills/kinesia-blender/kinesia_scene.py").read())
+    exec(open("<repo>/.claude/skills/kinesia-mocap/kinesia_scene.py").read())
     result = build("<repo>/output/<run-id>")
 
 From a shell, to write ``output/<run-id>/blender/<run-id>.blend``:
@@ -343,7 +343,7 @@ def build(run_dir, body=True, figure=False, clear=True, check=True):
         entry = {"label": person["label"], "collection": coll.name, "color": person["color"],
                  "frames": [int(frames.min()), int(frames.max())], "empties": {}, "figure": []}  # fmt: skip
 
-        def hide_outside(obj):
+        def hide_outside(obj, visible=visible):
             _keys(obj, "hide_viewport", all_frames, 1 - visible, CONSTANT)
             _keys(obj, "hide_render", all_frames, 1 - visible, CONSTANT)
 

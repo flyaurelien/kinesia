@@ -589,11 +589,12 @@ cloned folder and use its skills:
   computer or a GPU machine over SSH, each with its estimated time), opens its
   page in the app, shows a progress bar with the time spent, and gives you the
   link to the result in 3D.
-- `/kinesia-blender [run id] [what it should look like]` rebuilds an analysis
-  in [Blender](https://www.blender.org/) through the Blender connector: the
-  floor, the camera that filmed it, and each person's body mesh on a 127-bone
-  armature (hands and feet included) that moves exactly as in the web app. It
-  then dresses the people as characters and renders a still or a video.
+- `/kinesia-mocap [run id] [characters and look]` turns an analysis into
+  motion capture in [Blender](https://www.blender.org/) (installed if
+  missing): the floor, the camera that filmed it, and each person driving a
+  rigged character you give (`.glb` or `.fbx`, e.g. from Mixamo or Sketchfab)
+  or the Kinesia body, feet on the floor. It renders a video, optionally with
+  the camera slowly turning around the people, and side-by-side cuts.
 
 | Machine | View analyses, build 3D scenes | Analyse a new video |
 | --- | :---: | :---: |
