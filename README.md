@@ -1,8 +1,7 @@
-<p align="center"><img src="docs/logo/kinesia.svg" width="120" alt="Kinesia logo: a runner drawn as body keypoints inside a camera viewfinder marked REC"></p>
-
-<h1 align="center">Kinesia</h1>
-
-<p align="center"><b>Open-source, multi-person, markerless motion capture and 3D reconstruction from monocular video.</b></p>
+<h1 align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/wordmark-dark.svg">
+  <img src="docs/logo/wordmark.svg" width="640" alt="Kinesia: open-source, multi-person, markerless motion capture and 3D reconstruction from monocular video">
+</picture></h1>
 
 <p align="center"><sub>3D human pose estimation · human mesh recovery · markerless motion capture · multi-person tracking · re-identification · motion retargeting in Blender · no training</sub></p>
 
