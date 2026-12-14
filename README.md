@@ -13,8 +13,9 @@
   <a href="#2-results"><img alt="BEDLAM: 13 ID switches" src="https://img.shields.io/badge/BEDLAM-13%20ID%20switches-2b7bba.svg"></a>
 </p>
 
+<!-- Safari plays long animated WebPs in slow motion. Only Safari accepts video/mp4 in <picture>, so this type gives it the GIF. -->
 <p align="center">
-  <img src="docs/mocap-dance.webp" width="100%" alt="Top: four dancers in a garage, the input video. Bottom left: the same dancers reconstructed as coloured 3D bodies on one floor. Bottom right: their motion retargeted in Blender onto Einstein, Freud, Socrates and a Tesla robot.">
+  <picture><source type="video/mp4" srcset="docs/mocap-dance.gif"><img src="docs/mocap-dance.webp" width="100%" alt="Top: four dancers in a garage, the input video. Bottom left: the same dancers reconstructed as coloured 3D bodies on one floor. Bottom right: their motion retargeted in Blender onto Einstein, Freud, Socrates and a Tesla robot."></picture>
 </p>
 
 <p align="center"><sub>
@@ -29,7 +30,7 @@ lighting from <a href="https://polyhaven.com/a/studio_small_09">Poly Haven</a> (
 </sub></p>
 
 <p align="center">
-  <img src="docs/demo.webp" width="100%" alt="Left: a night streetball game in which every player's mask is outlined and numbered. Right: the same players reconstructed as 3D bodies in one scene, in the same colours, while the camera slowly orbits.">
+  <picture><source type="video/mp4" srcset="docs/demo.gif"><img src="docs/demo.webp" width="100%" alt="Left: a night streetball game in which every player's mask is outlined and numbered. Right: the same players reconstructed as 3D bodies in one scene, in the same colours, while the camera slowly orbits."></picture>
 </p>
 
 <p align="center"><sub>
@@ -86,7 +87,7 @@ better pose.
 <td><sub><b>Street dance, five dancers.</b> One identity each for the whole clip.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/football.webp" width="100%" alt="An amateur football game with about fifteen players in bibs (left) and the players as 3D bodies (right)."></td>
+<td><picture><source type="video/mp4" srcset="docs/football.gif"><img src="docs/football.webp" width="100%" alt="An amateur football game with about fifteen players in bibs (left) and the players as 3D bodies (right)."></picture></td>
 <td><img src="docs/cooking.webp" width="100%" alt="A cook mixing a batter behind a kitchen counter (left) and his full 3D body, legs included (right)."></td>
 </tr>
 <tr>
@@ -94,7 +95,7 @@ better pose.
 <td><sub><b>Cooking.</b> The counter hides the legs; the body model predicts them.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/sprint-start.webp" width="100%" alt="Two sprinters leaving the starting position on a track (left) and their two 3D bodies (right)."></td>
+<td><picture><source type="video/mp4" srcset="docs/sprint-start.gif"><img src="docs/sprint-start.webp" width="100%" alt="Two sprinters leaving the starting position on a track (left) and their two 3D bodies (right)."></picture></td>
 <td><img src="docs/squat-coaching.webp" width="100%" alt="A woman squatting with a barbell while her coach watches from behind (left) and both 3D bodies (right)."></td>
 </tr>
 <tr>
