@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 import type { OverlayFile } from "@/lib/scene/types";
 import type { PlaybackClock } from "@/lib/viewer/clock";
@@ -115,7 +115,7 @@ export function VideoPanel({ src, width, height, clock, overlay, colors, hidden,
   }
 
   return (
-    <div className="video-panel" style={{ aspectRatio: `${width} / ${height}` }}>
+    <div className="video-panel" style={{ aspectRatio: `${width} / ${height}`, "--aspect": width / height } as CSSProperties}>
       <video ref={video} src={src} muted playsInline preload="auto" />
       <canvas ref={canvas} width={width} height={height} onClick={click} />
     </div>

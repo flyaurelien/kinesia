@@ -381,17 +381,17 @@ function Floor({ bounds }: { bounds: THREE.Box3 }) {
     <group position={[position.x, 0, position.z]}>
       <mesh rotation-x={-Math.PI / 2} receiveShadow position={[0, -0.001, 0]}>
         <planeGeometry args={[400, 400]} />
-        <shadowMaterial opacity={0.14} />
+        <shadowMaterial opacity={0.14} depthWrite={false} /> {/* no depth: it would fight the grid 1 mm above it */}
       </mesh>
       <Grid
         args={[400, 400]}
         cellSize={1}
-        cellThickness={0.7}
-        cellColor="#cdd3dc"
+        cellThickness={1}
+        cellColor="#bcc4cf"
         sectionSize={5}
-        sectionThickness={1.2}
-        sectionColor="#a9b2bf"
-        fadeDistance={90}
+        sectionThickness={1.6}
+        sectionColor="#8e99a8"
+        fadeDistance={45}
         fadeStrength={1.4}
         infiniteGrid
       />

@@ -12,8 +12,8 @@ import numpy as np
 
 from . import filters
 from .keypoints import (
-    LEFT_ANKLE, LEFT_ELBOW, LEFT_HIP, LEFT_KNEE, LEFT_SHOULDER, LEFT_WRIST, NECK,
-    RIGHT_ANKLE, RIGHT_ELBOW, RIGHT_HIP, RIGHT_KNEE, RIGHT_SHOULDER, RIGHT_WRIST,
+    LEFT_ANKLE, LEFT_BIG_TOE, LEFT_ELBOW, LEFT_HEEL, LEFT_HIP, LEFT_KNEE, LEFT_SHOULDER, LEFT_WRIST, NECK,
+    RIGHT_ANKLE, RIGHT_BIG_TOE, RIGHT_ELBOW, RIGHT_HEEL, RIGHT_HIP, RIGHT_KNEE, RIGHT_SHOULDER, RIGHT_WRIST,
 )  # fmt: skip
 from .motion import PersonMotion
 
@@ -24,6 +24,10 @@ SERIES = {
     "right_knee": "Right knee flexion (deg)",
     "left_hip": "Left hip flexion (deg)",
     "right_hip": "Right hip flexion (deg)",
+    "left_ankle": "Left ankle dorsiflexion (deg)",
+    "right_ankle": "Right ankle dorsiflexion (deg)",
+    "left_shoulder": "Left shoulder elevation (deg)",
+    "right_shoulder": "Right shoulder elevation (deg)",
     "left_elbow": "Left elbow flexion (deg)",
     "right_elbow": "Right elbow flexion (deg)",
     "trunk_lean": "Trunk lean (deg)",
@@ -46,6 +50,16 @@ def _hip_flexion(shoulder_mid: np.ndarray, hip: np.ndarray, knee: np.ndarray) ->
     return 180.0 - np.degrees(np.arccos(np.clip(cos, -1, 1)))
 
 
+def _angle(u: np.ndarray, v: np.ndarray) -> np.ndarray:
+    cos = np.sum(u * v, axis=-1) / (np.linalg.norm(u, axis=-1) * np.linalg.norm(v, axis=-1)).clip(1e-9)
+    return np.degrees(np.arccos(np.clip(cos, -1, 1)))
+
+
+def _dorsiflexion(knee: np.ndarray, ankle: np.ndarray, heel: np.ndarray, toe: np.ndarray) -> np.ndarray:
+    """90 minus the angle between the shank and the foot (heel to big toe): 0 standing, positive toes up."""
+    return 90.0 - _angle(knee - ankle, toe - heel)
+
+
 def person_metrics(motion: PersonMotion, rate: float) -> dict:
     kp = motion.keypoints
     pelvis = 0.5 * (kp[:, LEFT_HIP] + kp[:, RIGHT_HIP])
@@ -66,6 +80,11 @@ def person_metrics(motion: PersonMotion, rate: float) -> dict:
     series["right_knee"] = _flexion(kp[:, RIGHT_HIP], kp[:, RIGHT_KNEE], kp[:, RIGHT_ANKLE])
     series["left_hip"] = _hip_flexion(shoulders, kp[:, LEFT_HIP], kp[:, LEFT_KNEE])
     series["right_hip"] = _hip_flexion(shoulders, kp[:, RIGHT_HIP], kp[:, RIGHT_KNEE])
+    series["left_ankle"] = _dorsiflexion(kp[:, LEFT_KNEE], kp[:, LEFT_ANKLE], kp[:, LEFT_HEEL], kp[:, LEFT_BIG_TOE])
+    series["right_ankle"] = _dorsiflexion(kp[:, RIGHT_KNEE], kp[:, RIGHT_ANKLE], kp[:, RIGHT_HEEL], kp[:, RIGHT_BIG_TOE])
+    down = pelvis - kp[:, NECK]  # the trunk, pointing down: 0 with the arm hanging, 90 held out level
+    series["left_shoulder"] = _angle(kp[:, LEFT_ELBOW] - kp[:, LEFT_SHOULDER], down)
+    series["right_shoulder"] = _angle(kp[:, RIGHT_ELBOW] - kp[:, RIGHT_SHOULDER], down)
     series["left_elbow"] = _flexion(kp[:, LEFT_SHOULDER], kp[:, LEFT_ELBOW], kp[:, LEFT_WRIST])
     series["right_elbow"] = _flexion(kp[:, RIGHT_SHOULDER], kp[:, RIGHT_ELBOW], kp[:, RIGHT_WRIST])
     up = kp[:, NECK] - pelvis

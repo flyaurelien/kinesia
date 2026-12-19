@@ -154,10 +154,24 @@
 
 .layout-pip .video-dock {
   position: absolute;
+  top: 24px;
   right: 24px;
   bottom: 24px;
   width: min(34%, 460px);
   z-index: 5;
+  justify-content: flex-end;
+  align-items: flex-end;
+  pointer-events: none;
+  container-type: size; /* so a tall (portrait) video shrinks to the stage's height */
+}
+
+.layout-pip .video-dock > * {
+  pointer-events: auto;
+}
+
+.layout-pip .video-panel {
+  width: min(100cqw, calc(min(100cqh - 34px, 62cqh) * var(--aspect))); /* a portrait clip stays under two thirds of the stage's height */
+  flex: none;
 }
 
 .layout-hidden .video-dock {
@@ -268,12 +282,6 @@
   color: var(--accent-text);
 }
 
-.panel-note {
-  margin: 0;
-  padding: 0 16px 8px;
-  font-size: 12.5px;
-}
-
 .people-list {
   list-style: none;
   margin: 0;
@@ -380,7 +388,6 @@
   font-weight: 550;
 }
 
-.series-picker,
 .jumps {
   display: flex;
   flex-wrap: wrap;
@@ -411,15 +418,120 @@
   color: white;
 }
 
-.chart {
+/* ---------- biomechanics, under the timeline ---------- */
+
+.biomech {
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.biomech-head {
+  display: grid;
+  grid-template-columns: var(--lane-label) minmax(0, 1fr);
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.biomech-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  font-size: 13px;
+  border-right: 1px solid var(--border);
+}
+
+.biomech-title span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.biomech-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 8px 12px;
+}
+
+.biomech-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.biomech-group .pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.biomech-legend {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.biomech-rows {
+  max-height: 30vh; /* the 3D view keeps most of a short window */
+  overflow-y: auto;
+}
+
+.biomech-empty {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 11.5px;
+}
+
+.measure-row {
+  display: grid;
+  grid-template-columns: var(--lane-label) minmax(0, 1fr);
+  border-bottom: 1px solid var(--surface-2);
+}
+
+.measure-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px calc(44px + 8px) 8px 10px;
+  border-right: 1px solid var(--border);
+  font-size: 12px;
   position: relative;
-  padding: 0 12px 10px;
+  z-index: 0;
+}
+
+.measure-values {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.measure-values em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  margin-right: 3px;
+  opacity: 0.8;
+}
+
+.measure-chart {
+  position: relative;
+  margin-left: -44px; /* the value axis sits in the label column */
+  width: calc(100% + 44px);
   cursor: pointer;
+  z-index: 1;
 }
 
 .chart-playhead {
   position: absolute;
-  left: 12px;
+  left: 0;
   width: 1.5px;
   background: var(--accent);
   pointer-events: none;
@@ -503,9 +615,13 @@
   margin-left: auto;
 }
 
+.timeline {
+  --lane-label: 180px; /* the label column, shared by the lanes and the biomechanics rows so their time axes line up */
+}
+
 .lanes-wrap {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
+  grid-template-columns: var(--lane-label) minmax(0, 1fr);
   max-height: 168px;
   overflow-y: auto;
   border-radius: var(--radius-sm);

@@ -10,7 +10,7 @@ import type { Edits } from "@/lib/scene/types";
 import { PlaybackClock } from "@/lib/viewer/clock";
 import { Back, Body, Bones, Camera, Grid, Orbit, Swap, Tag, Target, Trail, Trash, Video } from "../icons";
 import { GpuBadge } from "../topbar";
-import { MotionPanel, exportAllMotion } from "./motion-panel";
+import { BiomechanicsPanel, MotionPanel, exportAllMotion } from "./motion-panel";
 import { PeoplePanel } from "./people-panel";
 import { Stage, type CameraMode, type Display } from "./stage";
 import { Timeline } from "./timeline";
@@ -248,7 +248,9 @@ export function Viewer({ run, onRenamed, onDelete }: Props) {
             hidden={hidden}
             selected={selected}
             onSelect={setSelected}
-          />
+          >
+            <BiomechanicsPanel data={data} clock={clock} selected={selected} labels={labels} />
+          </Timeline>
         </>
       )}
     </div>

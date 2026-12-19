@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 import { clock as formatClock } from "@/lib/format";
 import type { PersonEntry } from "@/lib/scene/types";
@@ -17,6 +17,7 @@ type Props = {
   hidden: Set<number>;
   selected: number | null;
   onSelect: (id: number | null) => void;
+  children?: ReactNode;
 };
 
 function usePlaying(clock: PlaybackClock) {
@@ -33,7 +34,7 @@ function usePlaying(clock: PlaybackClock) {
   return state;
 }
 
-export function Timeline({ clock, frames, people, labels, hidden, selected, onSelect }: Props) {
+export function Timeline({ clock, frames, people, labels, hidden, selected, onSelect, children }: Props) {
   const { playing, rate } = usePlaying(clock);
   const track = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
@@ -141,6 +142,7 @@ export function Timeline({ clock, frames, people, labels, hidden, selected, onSe
           <div className="playhead" ref={head} />
         </div>
       </div>
+      {children}
     </div>
   );
 }
