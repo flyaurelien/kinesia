@@ -1,6 +1,6 @@
 "use client";
 
-import { Grid, OrbitControls } from "@react-three/drei";
+import { Grid, Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
@@ -374,6 +374,31 @@ function Lights({ bounds }: { bounds: THREE.Box3 }) {
   );
 }
 
+/** The recording camera as a small frustum, pointing where it looked: up is the triangle on top. */
+function RecordingCamera({ data }: { data: LoadedScene }) {
+  const { focal, position, rotation } = data.scene.camera;
+  const points = useMemo(() => {
+    const d = 0.35; // metres to the image plane
+    const w = (d * data.scene.width) / 2 / focal;
+    const h = (d * data.scene.height) / 2 / focal;
+    const c = [[-w, -h, d], [w, -h, d], [w, h, d], [-w, h, d]] as const; // camera axes: x right, y down, z forward
+    const up = [[-w * 0.5, -h * 1.1, d], [0, -h * 1.45, d], [w * 0.5, -h * 1.1, d]] as const;
+    const segments: (readonly number[])[] = [];
+    for (let i = 0; i < 4; i++) segments.push([0, 0, 0], c[i], c[i], c[(i + 1) % 4]);
+    segments.push(up[0], up[1], up[1], up[2]);
+    return segments.map((v) => new THREE.Vector3(v[0], v[1], v[2]));
+  }, [data.scene.width, data.scene.height, focal]);
+  const quaternion = useMemo(
+    () => WORLD_TO_THREE.clone().multiply(new THREE.Quaternion(rotation[0], rotation[1], rotation[2], rotation[3])),
+    [rotation],
+  );
+  return (
+    <group position={toThree(...position)} quaternion={quaternion}>
+      <Line points={points} segments color="#1d2330" lineWidth={2} />
+    </group>
+  );
+}
+
 function Floor({ bounds }: { bounds: THREE.Box3 }) {
   const centre = bounds.getCenter(new THREE.Vector3());
   const position = toThree(centre.x, centre.y, 0);
@@ -426,6 +451,7 @@ export function Stage(props: Props) {
       <People {...props} objects={objects} />
       <Labels layer={layer} objects={objects} hidden={props.hidden} selected={props.selected} labels={props.labels} show={props.display.labels} />
       {props.cameraMode === "camera" && props.video && <VideoBackdrop video={props.video} data={data} />}
+      {props.cameraMode !== "camera" && <RecordingCamera data={data} />}
       <Rig data={data} clock={props.clock} selected={props.selected} cameraMode={props.cameraMode} objects={objects} bounds={bounds} />
     </Canvas>
     <canvas ref={layer} className="label-layer" />

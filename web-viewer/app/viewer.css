@@ -157,7 +157,7 @@
   top: 24px;
   right: 24px;
   bottom: 24px;
-  width: min(34%, 460px);
+  width: min(40%, 600px);
   z-index: 5;
   justify-content: flex-end;
   align-items: flex-end;
@@ -170,7 +170,7 @@
 }
 
 .layout-pip .video-panel {
-  width: min(100cqw, calc(min(100cqh - 34px, 62cqh) * var(--aspect))); /* a portrait clip stays under two thirds of the stage's height */
+  width: min(100cqw, calc(min(100cqh - 34px, 80cqh) * var(--aspect))); /* a portrait clip leaves the stage's bottom fifth free */
   flex: none;
 }
 
